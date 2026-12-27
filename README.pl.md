@@ -44,7 +44,7 @@ Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
 
 Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest dostępna z zewnątrz. Dla Dockera zobacz `compose.example.yaml`.
 
-**Jeśli przed SableWardenem stoi Caddy, nginx, Traefik lub Cloudflare**, wpisz jego adres w `trusted_proxies`. Bez tego wszyscy odwiedzający wyglądają jak jeden adres. Wpisuj tylko proxy, które kontrolujesz, bo zaufane proxy decyduje, jaki adres widzi SableWarden. Dla Cloudflare wpisz słowo `cloudflare`.
+**Jeśli przed SableWardenem stoi Caddy, nginx, Traefik lub Cloudflare**, wpisz jego adres w `trusted_proxies`. Bez tego wszyscy odwiedzający wyglądają jak jeden adres. Wpisuj tylko proxy, które kontrolujesz, bo zaufane proxy decyduje, jaki adres widzi SableWarden. Dla Cloudflare wpisz słowo `cloudflare`. Caddy za Cloudflare [wymaga jeszcze jednego ustawienia](docs/pl/cloudflare.md#gdy-na-serwerze-jest-caddy-lub-nginx).
 
 ## Jak ocenia
 

@@ -58,8 +58,53 @@ sablewarden cloudflare rules
 ## Trzy rzeczy, o których łatwo zapomnieć
 
 1. **Pomarańczowa chmura.** W ustawieniach DNS strona musi mieć status Proxied. Inaczej goście omijają Cloudflare i reguły nic nie dają. Panel Cię ostrzeże.
-2. **`trusted_proxies` ze słowem `cloudflare`.** Inaczej SableWarden widzi tylko adresy Cloudflare i nikogo nie może zablokować. Nie dodawaj go, gdy goście nie przychodzą przez Cloudflare.
+2. **`trusted_proxies` ze słowem `cloudflare`.** Inaczej SableWarden widzi tylko adresy Cloudflare i nikogo nie może zablokować. Nie dodawaj go, gdy goście nie przychodzą przez Cloudflare. Gdy pośrodku jest Caddy lub nginx, [zobacz niżej](#gdy-na-serwerze-jest-caddy-lub-nginx).
 3. **Boczne wejście.** Kto zna adres serwera, może ominąć Cloudflare. Ustaw zaporę tak, żeby porty 80 i 443 przyjmowały połączenia tylko z [adresów Cloudflare](https://www.cloudflare.com/ips/), albo użyj [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/). Same adresy nie dowodzą, że żądanie przeszło przez Twoje konto, więc mocniejsze jest [Authenticated Origin Pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/) z własnym certyfikatem.
+
+## Gdy na serwerze jest Caddy lub nginx
+
+Goście przechodzą wtedy przez Cloudflare, Twój serwer WWW i SableWardena. Ich prawdziwy adres zachowują dwa ustawienia.
+
+**1. SableWarden** musi ufać także serwerowi WWW, który stoi obok:
+
+```bash
+export SABLEWARDEN_TRUSTED_PROXIES=127.0.0.1,cloudflare
+```
+
+**2. Caddy** odrzuca adres gościa, jeśli nie ufa Cloudflare. Bez tego SableWarden widzi tylko adresy Cloudflare i nikogo nie może zablokować. Najpierw zapisz listę Cloudflare:
+
+```bash
+v4=$(curl -fsS https://www.cloudflare.com/ips-v4) && v6=$(curl -fsS https://www.cloudflare.com/ips-v6) &&
+echo trusted_proxies static $v4 $v6 | sudo tee /etc/caddy/cloudflare-proxies
+```
+
+Potem wstaw pierwszy blok na samej górze `/etc/caddy/Caddyfile`. Jeśli masz już taki blok, dopisz do niego tylko `servers`:
+
+```
+{
+	servers {
+		import /etc/caddy/cloudflare-proxies
+		trusted_proxies_strict
+	}
+}
+
+example.com {
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+Zanim przeładujesz Caddy, uruchom `sudo caddy validate --config /etc/caddy/Caddyfile`. Co jakiś czas zapisz listę ponownie, bo Cloudflare może ją zmienić.
+
+**nginx** nie potrzebuje listy, tylko tych linii w `location /`:
+
+```nginx
+proxy_pass http://127.0.0.1:8080;
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
+**Sprawdź to.** Otwórz swoją stronę z telefonu bez Wi-Fi, pod adresem `/.env`. Panel ma pokazać adres telefonu, a nie adres Cloudflare.
 
 ## Ograniczenia
 
