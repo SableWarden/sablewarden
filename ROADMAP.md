@@ -14,7 +14,7 @@ Off by default. The user connects a model with their own API key, or a local mod
 
 ## v0.4: proactive blue agents
 
-Status: the Scout is built and tested on local sites only. The other two are planned.
+Status: the Scout and the Decoy planner are built and tested on local sites only. The Watcher is planned.
 
 * **Scout** checks the owner's own site for exposed files, missing headers and old software. It works only on domains whose ownership was verified, reads only and exploits nothing.
 * **Decoy planner** proposes decoys that fit the site.
@@ -52,7 +52,7 @@ Domyślnie wyłączone. Użytkownik podłącza model własnym kluczem API albo m
 
 ## v0.4: proaktywni niebiescy agenci
 
-Stan: Zwiadowca jest gotowy, sprawdzony tylko na lokalnych stronach. Pozostali dwaj są w planach.
+Stan: Zwiadowca i Planista przynęt są gotowi, sprawdzeni tylko na lokalnych stronach. Obserwator jest w planach.
 
 * **Zwiadowca** sprawdza własną stronę użytkownika: ujawnione pliki, brakujące nagłówki, stare oprogramowanie. Działa tylko na domenach o potwierdzonej własności, wyłącznie czyta i niczego nie atakuje.
 * **Planista przynęt** proponuje przynęty pasujące do strony.

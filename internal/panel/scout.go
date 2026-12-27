@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/SableWarden/sablewarden/internal/ai"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
@@ -25,6 +26,7 @@ type scoutView struct {
 	Proof, ProofURL       string
 	Running               bool
 	Report                *scout.Report
+	Consult               *consultView
 }
 
 // LetScout turns on the check of the owner's site. The site comes only from the
@@ -38,6 +40,36 @@ func (p *Panel) scoutPage(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
+	p.showScout(w, http.StatusOK, "")
+}
+
+// explainScout sends the report to the model.
+func (p *Panel) explainScout(w http.ResponseWriter, r *http.Request) {
+	if !p.signedIn(r) || p.ai == nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+	v := p.loadScout()
+	if v.Consult == nil {
+		http.Redirect(w, r, "/scout", http.StatusSeeOther)
+		return
+	}
+	if problem := p.consult(r, "scout", v.Consult, func(ctx context.Context, c *consult) error {
+		reply, err := p.ai.AdviseSite(ctx, v.Consult.Text)
+		c.reply = &reply
+		return err
+	}); problem != "" {
+		p.showScout(w, http.StatusConflict, problem)
+		return
+	}
+	http.Redirect(w, r, "/scout", http.StatusSeeOther)
+}
+
+func (p *Panel) showScout(w http.ResponseWriter, status int, problem string) {
+	p.render(w, status, view{SignedIn: true, Error: problem, Scout: p.loadScout()})
+}
+
+func (p *Panel) loadScout() *scoutView {
 	v := &scoutView{}
 	if s := p.scout; s != nil {
 		p.mu.Lock()
@@ -57,10 +89,23 @@ func (p *Panel) scoutPage(w http.ResponseWriter, r *http.Request) {
 				v.Problem = "the report could not be read or saved, see the log"
 			} else if last != nil && last.Site == v.Site {
 				v.Report = last
+				v.Consult = p.scoutConsult(last, s.site.Host)
 			}
 		}
 	}
-	p.render(w, http.StatusOK, view{SignedIn: true, Scout: v})
+	return v
+}
+
+func (p *Panel) scoutConsult(r *scout.Report, host string) *consultView {
+	if p.ai == nil || len(r.Findings) == 0 {
+		return nil
+	}
+	var list []ai.SiteFinding
+	for _, f := range r.Findings {
+		t := scout.Describe(f.ID, p.lang)
+		list = append(list, ai.SiteFinding{Severity: f.Severity, Problem: t.Title, Where: f.Where, Detail: f.Detail, Fix: t.Fix, Hidden: f.Hidden})
+	}
+	return p.consultView("scout", "/scout/ai", "Explain with AI", ai.DescribeSite(list, r.Unchecked, host), p.ai.SiteInstructions())
 }
 
 // problem splits an error into a sentence that can be translated and its details.

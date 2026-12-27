@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 
 	"github.com/SableWarden/sablewarden/internal/canary"
@@ -72,6 +73,9 @@ func runScout(args []string) error {
 	}
 	decoys, err := decoy.New(minter, cfg.PanelPath, cfg.DisabledDecoys)
 	if err != nil {
+		return err
+	}
+	if err := decoys.Open(filepath.Join(cfg.DataDir, "decoys.json")); err != nil {
 		return err
 	}
 	keys := scout.NewKeys(secret)
