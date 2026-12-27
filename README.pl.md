@@ -1,6 +1,6 @@
 # SableWarden
 
-[English version](README.md)
+[English version](README.md) | [Plan](ROADMAP.md#plan)
 
 SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak ARTEX, oraz zwykłe skanery na stronie, którą sam hostujesz. Podkłada fałszywe sekrety, zauważa ich użycie i informuje Cię prostym językiem.
 

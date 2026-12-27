@@ -1,0 +1,65 @@
+# Roadmap
+
+Plans, not promises. [Wersja polska niżej.](#plan)
+
+## v0.3: bring your own AI
+
+Off by default. The user connects a model with their own API key, or a local model through an OpenAI compatible address.
+
+1. **Explain.** A button in the panel turns one incident into plain language: what happened, how serious it is, what to check next.
+2. **Ask.** Questions about the findings, answered only from the event and audit logs.
+3. **Suggest.** The AI proposes a block or an exception. A person confirms it with one click.
+
+## v0.4: proactive blue agents
+
+* **Scout** checks the owner's own site for exposed files, missing headers and old software. It works only on domains whose ownership was verified, reads only and exploits nothing.
+* **Decoy planner** proposes decoys that fit the site.
+* **Watcher** groups findings from many addresses into one attack and predicts the next step.
+
+## Rules for every AI feature
+
+* The model has no keys, no shell and no network of its own. It can only pick from a fixed list of actions.
+* Limits live in code. The model cannot change them, make a permanent change or remove an exception.
+* Logs contain text written by attackers. It is passed as data, and the answer is checked against a schema.
+* Before anything leaves the server, the panel shows what will be sent. Addresses are replaced with labels by default.
+* API keys come from the environment or a private file, and never appear in the panel, logs or alerts.
+* A daily request limit protects the user's bill, because an attacker can create many incidents.
+* Everything works without AI.
+
+## v1.0
+
+External security audit, stable configuration, signed releases.
+
+---
+
+# Plan
+
+To plany, nie obietnice.
+
+## v0.3: podłącz własne AI
+
+Domyślnie wyłączone. Użytkownik podłącza model własnym kluczem API albo model lokalny przez adres zgodny z OpenAI.
+
+1. **Wyjaśnij.** Przycisk w panelu opisuje incydent prostym językiem: co się stało, jak to poważne i co sprawdzić.
+2. **Zapytaj.** Pytania o wykryte zdarzenia, z odpowiedziami tylko na podstawie logu zdarzeń i audytu.
+3. **Zaproponuj.** AI proponuje blokadę lub wyjątek. Człowiek zatwierdza jednym kliknięciem.
+
+## v0.4: proaktywni niebiescy agenci
+
+* **Zwiadowca** sprawdza własną stronę użytkownika: ujawnione pliki, brakujące nagłówki, stare oprogramowanie. Działa tylko na domenach o potwierdzonej własności, wyłącznie czyta i niczego nie atakuje.
+* **Planista przynęt** proponuje przynęty pasujące do strony.
+* **Obserwator** łączy zdarzenia z wielu adresów w jeden atak i przewiduje następny krok.
+
+## Zasady dla każdej funkcji AI
+
+* Model nie ma kluczy, powłoki ani własnego dostępu do sieci. Wybiera tylko z ustalonej listy akcji.
+* Limity są w kodzie. Model nie może ich zmienić, wprowadzić trwałej zmiany ani usunąć wyjątku.
+* Logi zawierają tekst pisany przez atakujących. Trafia on do modelu jako dane, a odpowiedź jest sprawdzana ze schematem.
+* Zanim cokolwiek opuści serwer, panel pokazuje, co zostanie wysłane. Adresy są domyślnie zastępowane etykietami.
+* Klucze API pochodzą ze środowiska lub prywatnego pliku i nie pojawiają się w panelu, logach ani alertach.
+* Dzienny limit zapytań chroni rachunek użytkownika, bo atakujący może wywołać wiele incydentów.
+* Wszystko działa także bez AI.
+
+## v1.0
+
+Zewnętrzny audyt bezpieczeństwa, stabilna konfiguracja, podpisane wydania.
