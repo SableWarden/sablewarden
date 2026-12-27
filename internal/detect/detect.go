@@ -120,7 +120,7 @@ func (e *Engine) Seen(r Request) {
 		}
 		var out []Event
 		ua := strings.ToLower(r.UserAgent)
-		if agentUA(ua) {
+		if AgentUA(ua) {
 			out = c.add(out, now, SigAgentUA, 50, 0, "", "user agent of a known AI attack tool")
 		} else if s := scannerUA(ua); s != "" {
 			out = c.add(out, now, SigScannerUA, 20, 0, "", "user agent of the scanner "+s)
@@ -314,8 +314,10 @@ func Rank(level string) int {
 	return map[string]int{"low": 1, "medium": 2, "high": 3}[level]
 }
 
-// Published markers of ARTEX. Forks change them, so they only add to the behaviour.
-func agentUA(ua string) bool {
+// AgentUA knows the published markers of ARTEX. Forks change them, so they only add to
+// the behaviour.
+func AgentUA(ua string) bool {
+	ua = strings.ToLower(ua)
 	return strings.Contains(ua, "artex") || strings.HasPrefix(ua, "norma/") || strings.Contains(ua, "spa-api-recon")
 }
 

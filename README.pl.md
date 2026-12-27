@@ -81,6 +81,22 @@ ssh -L 9090:127.0.0.1:9090 ty@twoj-serwer
 
 Panel używa zwykłego HTTP, więc nie wystawiaj go do internetu. Adres zmienisz przez `SABLEWARDEN_PANEL`, a wartość `off` go wyłącza. Język panelu i alertów ustawia `SABLEWARDEN_ALERT_LANGUAGE`.
 
+### Ataki z wielu adresów
+
+Narzędzia do ataków często zmieniają adres. Obserwator łączy zdarzenia, które do siebie należą, więc widzisz jeden atak zamiast wielu gości: jak daleko zaszedł, jego przebieg krok po kroku i to, co zwykle dzieje się dalej. Jedno kliknięcie blokuje wszystkie jego adresy na godzinę.
+
+| Powód połączenia dwóch adresów | Pewność |
+|---|---|
+| Jeden użył podłożonego hasła, które dostał drugi | dowód |
+| Oba podają to samo narzędzie ataku AI, w odstępie poniżej godziny | prawdopodobne |
+| Ta sama sieć i ten sam program, w odstępie poniżej godziny | prawdopodobne |
+
+* Powód widać przy każdym adresie. Przeczytaj go przed blokadą, bo z jednego adresu mogą korzystać też inne osoby.
+* Hasło, które mógł wysłać spreparowany link, nigdy nie dołącza gościa do ataku.
+* Obserwator sam nikogo nie blokuje. Automatyczne blokady opisane wyżej nadal wymagają mocnych dowodów.
+* Prognoza wynika ze stałych reguł i nie potrzebuje AI. Podłączony model może opisać atak i podać własną prognozę, wybraną ze stałej listy. Dokładny tekst widzisz przed wysłaniem.
+* Korzysta z ostatnich 12 zdarzeń najwyżej 200 ostatnich gości.
+
 ## Sprawdź własną stronę
 
 Zwiadowca ogląda Twoją stronę z zewnątrz i wypisuje częste błędy: pliki z sekretami, publiczny katalog Git lub kopię zapasową, otwarte strony diagnostyczne, brakujące nagłówki bezpieczeństwa, niebezpieczne ciasteczka logowania, słabe HTTPS i wersje PHP bez poprawek bezpieczeństwa. Przy każdym wyniku jest rada, co zrobić. Kolejne sprawdzenie pokazuje, co jest nowe, a co naprawione.
@@ -172,6 +188,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 
 * Testy obejmują tylko symulowanych odwiedzających, nie prawdziwy atak ARTEX.
 * Agent, który nie otworzy przynęty i działa powoli, nie zostanie zauważony.
+* Atakujący, który zmieni adres i program, a nie użyje podłożonych danych, będzie widoczny jako osobni goście.
 * Wiele osób za jednym adresem (biuro, sieć komórkowa) ma wspólny wynik.
 * Podłożone dane są szukane tylko w pierwszych 64 KB treści i nie w treści skompresowanej.
 * SableWarden to kolejny element między odwiedzającymi a stroną, który może zawieść. Zacznij od strony testowej.
