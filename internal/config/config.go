@@ -25,11 +25,26 @@ type Config struct {
 	Alerts         Alerts   `json:"alerts"`
 	Blocking       Blocking `json:"blocking"`
 	Panel          string   `json:"panel"`
+	AI             AI       `json:"ai"`
 
 	UpstreamURL *url.URL       `json:"-"`
 	Trusted     []netip.Prefix `json:"-"`
 	Ignored     []netip.Prefix `json:"-"`
 	BlockFor    time.Duration  `json:"-"`
+}
+
+// AI connects a model of the owner's choice. It is off while Provider is empty.
+// The key is never part of the configuration file.
+type AI struct {
+	Provider       string `json:"provider"` // "anthropic" or "openai" for any compatible server
+	Model          string `json:"model"`
+	URL            string `json:"url"`
+	KeyFile        string `json:"key_file"`
+	DailyLimit     int    `json:"daily_limit"`
+	ShareAddresses bool   `json:"share_addresses"`
+
+	Key     string   `json:"-"`
+	BaseURL *url.URL `json:"-"`
 }
 
 // Blocking controls automatic blocks. They are off by default and always temporary.
@@ -58,6 +73,7 @@ func Default() Config {
 		Alerts:    Alerts{MinLevel: "high", Language: "en"},
 		Blocking:  Blocking{Duration: "15m", MaxActive: 100},
 		Panel:     "127.0.0.1:9090",
+		AI:        AI{DailyLimit: 50},
 	}
 }
 
@@ -88,6 +104,11 @@ func Load(file string) (Config, error) {
 		"SABLEWARDEN_WEBHOOK":         &c.Alerts.Webhook,
 		"SABLEWARDEN_BLOCK_DURATION":  &c.Blocking.Duration,
 		"SABLEWARDEN_PANEL":           &c.Panel,
+		"SABLEWARDEN_AI_PROVIDER":     &c.AI.Provider,
+		"SABLEWARDEN_AI_MODEL":        &c.AI.Model,
+		"SABLEWARDEN_AI_URL":          &c.AI.URL,
+		"SABLEWARDEN_AI_KEY":          &c.AI.Key,
+		"SABLEWARDEN_AI_KEY_FILE":     &c.AI.KeyFile,
 	} {
 		if v := os.Getenv(name); v != "" {
 			*dst = v
@@ -99,6 +120,13 @@ func Load(file string) (Config, error) {
 			return c, fmt.Errorf("SABLEWARDEN_BLOCKING must be true or false, not %q", v)
 		}
 		c.Blocking.Enabled = on
+	}
+	if v := os.Getenv("SABLEWARDEN_AI_DAILY_LIMIT"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil {
+			return c, fmt.Errorf("SABLEWARDEN_AI_DAILY_LIMIT must be a number, not %q", v)
+		}
+		c.AI.DailyLimit = n
 	}
 	if v := os.Getenv("SABLEWARDEN_TRUSTED_PROXIES"); v != "" {
 		c.TrustedProxies = strings.Split(v, ",")
@@ -143,10 +171,63 @@ func (c *Config) Validate() error {
 	if c.Blocking.MaxActive < 1 {
 		return errors.New("blocking.max_active must be at least 1")
 	}
+	if err := c.AI.validate(); err != nil {
+		return err
+	}
 	if (c.Alerts.TelegramToken == "") != (c.Alerts.TelegramChat == "") {
 		return errors.New("telegram needs both a token and a chat id")
 	}
 	return nil
+}
+
+func (a *AI) validate() error {
+	switch a.Provider {
+	case "":
+		return nil
+	case "anthropic":
+		if a.Model == "" {
+			a.Model = "claude-opus-5-6"
+		}
+		if a.URL == "" {
+			a.URL = "https://api.anthropic.com"
+		}
+	case "openai":
+		if a.Model == "" || a.URL == "" {
+			return errors.New("ai: provider openai needs a model and a url, for example http://127.0.0.1:11434/v1")
+		}
+	default:
+		return fmt.Errorf("ai.provider %q must be anthropic, openai or empty", a.Provider)
+	}
+	if a.DailyLimit < 1 {
+		return errors.New("ai.daily_limit must be at least 1")
+	}
+	if a.Key == "" && a.KeyFile != "" {
+		b, err := os.ReadFile(a.KeyFile)
+		if err != nil {
+			return fmt.Errorf("ai.key_file: %w", err)
+		}
+		a.Key = strings.TrimSpace(string(b))
+	}
+	if a.Key == "" && a.Provider == "anthropic" {
+		return errors.New("ai: set SABLEWARDEN_AI_KEY or ai.key_file")
+	}
+	u, err := url.Parse(a.URL)
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return errors.New("ai.url must be a plain http or https address without a password or parameters")
+	}
+	if u.Scheme == "http" && !local(u.Hostname()) {
+		return errors.New("ai.url must use https, because plain http would expose the key and the data. http is accepted only for a local address")
+	}
+	a.BaseURL = u
+	return nil
+}
+
+// local accepts private addresses and names without a dot, such as Docker services.
+func local(host string) bool {
+	if a, err := netip.ParseAddr(host); err == nil {
+		return a.IsLoopback() || a.IsPrivate()
+	}
+	return !strings.Contains(host, ".") || host == "host.docker.internal"
 }
 
 func parsePrefixes(in []string) ([]netip.Prefix, error) {

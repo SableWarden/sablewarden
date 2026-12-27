@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/SableWarden/sablewarden/internal/ai"
 	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/detect"
 )
@@ -29,6 +30,8 @@ const (
 	sessionLife = 12 * time.Hour
 	maxSessions = 100
 	maxRecent   = 200
+	maxHistory  = 12 // findings kept per visitor
+	maxLinked   = 24 // findings of linked visitors added to an incident
 )
 
 //go:embed page.html
@@ -40,13 +43,17 @@ var styleCSS []byte
 // Panel serves the page.
 type Panel struct {
 	blocks   *block.List
+	ai       *ai.Assistant // nil when it is off
+	audit    func(block.Action)
 	password string
 	lang     string
 	tmpl     *template.Template
 	mux      http.Handler
 
 	mu       sync.Mutex
-	recent   map[string]detect.Event
+	recent   map[string][]detect.Event // oldest first, never empty
+	analyses map[string]*analysis
+	running  bool
 	sessions map[[32]byte]time.Time
 }
 
@@ -68,15 +75,17 @@ func LoadPassword(dir string) (string, error) {
 	return p, nil
 }
 
-// New builds the panel.
-func New(b *block.List, password, lang string) *Panel {
-	p := &Panel{blocks: b, password: password, lang: lang, recent: map[string]detect.Event{}, sessions: map[[32]byte]time.Time{}}
+// New builds the panel. The assistant may be nil.
+func New(b *block.List, password, lang string, assistant *ai.Assistant, audit func(block.Action)) *Panel {
+	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, sessions: map[[32]byte]time.Time{}}
 	p.tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 		"t":    p.text,
 		"when": func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") },
 	}).Parse(pageHTML))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", p.home)
+	mux.HandleFunc("GET /incident", p.incident)
+	mux.HandleFunc("POST /explain", p.explain)
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Write(styleCSS)
@@ -152,14 +161,21 @@ func (p *Panel) Record(e detect.Event) {
 	if _, known := p.recent[e.Client]; !known && len(p.recent) >= maxRecent {
 		oldest := ""
 		for k, v := range p.recent {
-			if oldest == "" || v.Time.Before(p.recent[oldest].Time) {
+			if oldest == "" || latest(v).Time.Before(latest(p.recent[oldest]).Time) {
 				oldest = k
 			}
 		}
 		delete(p.recent, oldest)
+		delete(p.analyses, oldest)
 	}
-	p.recent[e.Client] = e
+	h := append(p.recent[e.Client], e)
+	if len(h) > maxHistory {
+		h = append([]detect.Event{}, h[len(h)-maxHistory:]...)
+	}
+	p.recent[e.Client] = h
 }
+
+func latest(h []detect.Event) detect.Event { return h[len(h)-1] }
 
 func (p *Panel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
@@ -223,6 +239,7 @@ type view struct {
 	Blocks      []block.Block
 	Exceptions  []block.Exception
 	Recent      []row
+	Incident    *incidentView
 }
 
 type row struct {
@@ -247,7 +264,7 @@ func (p *Panel) show(w http.ResponseWriter, status int, problem string) {
 	}
 	p.mu.Lock()
 	for _, e := range p.recent {
-		v.Recent = append(v.Recent, row{e, blocked[e.Client]})
+		v.Recent = append(v.Recent, row{latest(e), blocked[latest(e).Client]})
 	}
 	p.mu.Unlock()
 	sort.Slice(v.Recent, func(i, j int) bool { return v.Recent[i].Time.After(v.Recent[j].Time) })
@@ -284,40 +301,78 @@ var polish = map[string]string{
 	"Undo all":           "Cofnij wszystkie",
 	"Undo":               "Cofnij",
 	"An undone block stays off for 24 hours.": "Cofnięta blokada nie wróci przez 24 godziny.",
-	"Address":                    "Adres",
-	"Reason":                     "Powód",
-	"Ends (UTC)":                 "Koniec (UTC)",
-	"Stopped requests":           "Zatrzymane żądania",
-	"Suspicious visitors":        "Podejrzani goście",
-	"Nothing suspicious so far.": "Na razie nic podejrzanego.",
-	"Risk":                       "Ryzyko",
-	"Reasons":                    "Powody",
-	"Last request":               "Ostatnie żądanie",
-	"Last finding (UTC)":         "Ostatni sygnał (UTC)",
-	"Block for 1 hour":           "Zablokuj na 1 godzinę",
-	"Never block":                "Nigdy nie blokuj",
-	"blocked":                    "zablokowany",
-	"linked to":                  "powiązany z",
-	"Exceptions":                 "Wyjątki",
-	"No exceptions.":             "Brak wyjątków.",
-	"These addresses are watched but never blocked.": "Te adresy są obserwowane, ale nigdy blokowane.",
-	"IP address or range":                            "Adres IP lub zakres",
-	"Add":                                            "Dodaj",
-	"Remove":                                         "Usuń",
-	"until":                                          "do",
-	"no end":                                         "bez końca",
-	"low":                                            "niskie",
-	"medium":                                         "średnie",
-	"high":                                           "wysokie",
-	"manual":                                         "ręcznie",
-	"this is not an IP address":                      "To nie jest adres IP.",
-	"this is not an IP address or range":             "To nie jest adres IP ani zakres.",
-	detect.SigDecoy:                                  "otwarcie przynęty",
-	detect.SigCanary:                                 "użycie podłożonych danych",
-	detect.SigCanaryWeak:                             "podłożone dane, niepewne źródło",
-	detect.SigAgentUA:                                "podpis narzędzia ataku AI",
-	detect.SigScannerUA:                              "podpis skanera",
-	detect.SigErrors:                                 "wiele nieistniejących stron",
-	detect.SigBreadth:                                "wiele różnych stron",
-	detect.SigRate:                                   "tempo maszynowe",
+	"Address":                                "Adres",
+	"Reason":                                 "Powód",
+	"Ends (UTC)":                             "Koniec (UTC)",
+	"Stopped requests":                       "Zatrzymane żądania",
+	"Suspicious visitors":                    "Podejrzani goście",
+	"Nothing suspicious so far.":             "Na razie nic podejrzanego.",
+	"Risk":                                   "Ryzyko",
+	"Reasons":                                "Powody",
+	"Last request":                           "Ostatnie żądanie",
+	"Last finding (UTC)":                     "Ostatni sygnał (UTC)",
+	"Block for 1 hour":                       "Zablokuj na 1 godzinę",
+	"Never block":                            "Nigdy nie blokuj",
+	"blocked":                                "zablokowany",
+	"Back":                                   "Wróć",
+	"This visitor is no longer in the list.": "Tego gościa nie ma już na liście.",
+	"What happened":                          "Co się stało",
+	"Finding":                                "Zdarzenie",
+	"Time (UTC)":                             "Czas (UTC)",
+	"Request":                                "Żądanie",
+	"User agent":                             "User agent",
+	"AI explanation":                         "Wyjaśnienie AI",
+	"AI is off. Everything else works without it. The README shows how to connect your own model.": "AI jest wyłączone. Wszystko inne działa bez niego. README pokazuje, jak podłączyć własny model.",
+	"This text will be sent to":                              "Ten tekst zostanie wysłany do",
+	"model":                                                  "model",
+	"Addresses are replaced with labels.":                    "Adresy są zastąpione etykietami.",
+	"Real addresses are included.":                           "Zawiera prawdziwe adresy.",
+	"Fixed instructions for the model":                       "Stałe instrukcje dla modelu",
+	"Explain with AI":                                        "Wyjaśnij z AI",
+	"Explain again":                                          "Wyjaśnij ponownie",
+	"The model is working. This page refreshes by itself.":   "Model pracuje. Strona odświeża się sama.",
+	"There are newer findings than this explanation covers.": "Są nowsze zdarzenia niż te, które obejmuje to wyjaśnienie.",
+	"The AI can be wrong, and an attacker can try to mislead it. The score comes from fixed rules, not from the AI.": "AI może się mylić, a atakujący może próbować je oszukać. Wynik punktowy pochodzi ze stałych reguł, nie od AI.",
+	"What to do next":          "Co dalej",
+	"Risk according to the AI": "Ryzyko według AI",
+	"The AI suggests a block":  "AI proponuje blokadę",
+	"ai_agent":                 "agent AI",
+	"scanner":                  "skaner",
+	"person":                   "człowiek",
+	"innocent_visitor":         "niewinny gość",
+	"unclear":                  "niejasne",
+	"the incident has changed, check the text again before sending": "Incydent się zmienił. Sprawdź tekst ponownie przed wysłaniem.",
+	"another explanation is still running":                          "Trwa już inne wyjaśnianie.",
+	ai.ErrLimit.Error():                                             "Osiągnięto dzienny limit zapytań do AI.",
+	ai.ErrKey.Error():                                               "Usługa AI odrzuciła klucz API.",
+	ai.ErrModel.Error():                                             "Usługa AI nie zna tego modelu lub adresu.",
+	ai.ErrBusy.Error():                                              "Usługa AI jest zajęta lub wyczerpał się Twój limit u dostawcy. Spróbuj później.",
+	ai.ErrRequest.Error():                                           "Usługa AI nie przyjęła zapytania. Szczegóły są w logu.",
+	ai.ErrReach.Error():                                             "Nie udało się połączyć z usługą AI.",
+	ai.ErrTimeout.Error():                                           "Usługa AI odpowiadała zbyt długo.",
+	ai.ErrRefused.Error():                                           "Model odmówił odpowiedzi.",
+	ai.ErrBadAnswer.Error():                                         "Model dał nieprzydatną odpowiedź. Spróbuj ponownie.",
+	"linked to":                                                     "powiązany z",
+	"Exceptions":                                                    "Wyjątki",
+	"No exceptions.":                                                "Brak wyjątków.",
+	"These addresses are watched but never blocked.":                "Te adresy są obserwowane, ale nigdy blokowane.",
+	"IP address or range":                                           "Adres IP lub zakres",
+	"Add":                                                           "Dodaj",
+	"Remove":                                                        "Usuń",
+	"until":                                                         "do",
+	"no end":                                                        "bez końca",
+	"low":                                                           "niskie",
+	"medium":                                                        "średnie",
+	"high":                                                          "wysokie",
+	"manual":                                                        "ręcznie",
+	"this is not an IP address":                                     "To nie jest adres IP.",
+	"this is not an IP address or range":                            "To nie jest adres IP ani zakres.",
+	detect.SigDecoy:                                                 "otwarcie przynęty",
+	detect.SigCanary:                                                "użycie podłożonych danych",
+	detect.SigCanaryWeak:                                            "podłożone dane, niepewne źródło",
+	detect.SigAgentUA:                                               "podpis narzędzia ataku AI",
+	detect.SigScannerUA:                                             "podpis skanera",
+	detect.SigErrors:                                                "wiele nieistniejących stron",
+	detect.SigBreadth:                                               "wiele różnych stron",
+	detect.SigRate:                                                  "tempo maszynowe",
 }

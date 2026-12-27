@@ -79,6 +79,36 @@ ssh -L 9090:127.0.0.1:9090 you@your-server
 
 The panel speaks plain HTTP, so do not publish it on the internet. Change the address with `SABLEWARDEN_PANEL`, or set it to `off`.
 
+## Your own AI (optional)
+
+Off by default, and everything works without it. Connect a model and each visitor in the panel gets an **Explain with AI** button. It describes the incident in plain language and may suggest a one hour block, which you confirm with a click.
+
+A model on your own machine, for example with Ollama:
+
+```bash
+export SABLEWARDEN_AI_PROVIDER=openai SABLEWARDEN_AI_URL=http://127.0.0.1:11434/v1 SABLEWARDEN_AI_MODEL=your-model
+```
+
+Claude, with your own API key in a private file:
+
+```bash
+export SABLEWARDEN_AI_PROVIDER=anthropic SABLEWARDEN_AI_KEY_FILE=/path/to/key
+```
+
+Check the connection with a made up incident:
+
+```bash
+sablewarden test-ai
+```
+
+* `openai` means any service with a compatible chat completions address. `anthropic` uses `claude-opus-5-6` unless you set `SABLEWARDEN_AI_MODEL`. Its provider keeps data sent to this model for 30 days.
+* Nothing is sent until you press the button. The panel first shows the exact text and where it goes.
+* Visitor addresses become labels such as `visitor_A`. Emails and long tokens in paths are removed. Other personal data in a path can remain, so read the text before you send it. `ai.share_addresses` sends real addresses.
+* The model only returns text. It has no tools, cannot block anyone and cannot change a score. Its answer is checked and unknown values are rejected.
+* Attackers can write text into a path or user agent to mislead the model. Treat the answer as advice.
+* At most 50 explanations a day (`SABLEWARDEN_AI_DAILY_LIMIT`). The count starts again after a restart. Your provider may charge for each one.
+* The key can also be set as `SABLEWARDEN_AI_KEY`. Remote services must use HTTPS.
+
 ## Decoys
 
 `/.env`, `/.env.production`, `/.env.backup` and `/.git/config` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
@@ -99,7 +129,7 @@ One alert per visitor and level per hour, and at most 20 per hour in total. Ever
 
 ## Privacy
 
-Everything stays on your server, apart from the alerts you turn on. The log holds only suspicious requests: address, path, method and user agent, never bodies or query strings. The logs are limited to about 50 MB each by size, not by age. IP addresses are personal data under the GDPR, so mention this in your privacy policy.
+Everything stays on your server, apart from the alerts you turn on and the incidents you send to your AI. The log holds only suspicious requests: address, path, method and user agent, never bodies or query strings. The logs are limited to about 50 MB each by size, not by age. IP addresses are personal data under the GDPR, so mention this in your privacy policy.
 
 ## Known limits
 
@@ -108,6 +138,7 @@ Everything stays on your server, apart from the alerts you turn on. The log hold
 * Many people behind one address (an office, a mobile network) share one score.
 * Planted credentials are searched only in the first 64 KB of a body, and not in compressed bodies.
 * SableWarden is one more part that can fail between visitors and your site. Try it on a test site first.
+* The AI connection was tested with simulated services only.
 * No external security audit yet.
 
 ## Rules

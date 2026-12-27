@@ -4,6 +4,8 @@ Plans, not promises. [Wersja polska niżej.](#plan)
 
 ## v0.3: bring your own AI
 
+Status: Explain and suggested blocks are built. Ask and suggested exceptions come next.
+
 Off by default. The user connects a model with their own API key, or a local model through an OpenAI compatible address.
 
 1. **Explain.** A button in the panel turns one incident into plain language: what happened, how serious it is, what to check next.
@@ -37,6 +39,8 @@ External security audit, stable configuration, signed releases.
 To plany, nie obietnice.
 
 ## v0.3: podłącz własne AI
+
+Stan: gotowe jest Wyjaśnij i proponowanie blokad. Następne będą Zapytaj i proponowanie wyjątków.
 
 Domyślnie wyłączone. Użytkownik podłącza model własnym kluczem API albo model lokalny przez adres zgodny z OpenAI.
 
