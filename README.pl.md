@@ -6,6 +6,8 @@ SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak
 
 **Domyślnie tylko obserwuje.** Czasowe automatyczne blokady możesz włączyć, gdy zaufasz temu, co raportuje. Nie zastępuje aktualizacji, MFA, WAF ani rotacji sekretów.
 
+![Panel z przykładowymi danymi](docs/panel.pl.png)
+
 ## Wypróbuj
 
 Potrzebujesz Go 1.25 lub nowszego. Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
@@ -63,7 +65,7 @@ Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block
 
 ## Panel
 
-Panel pokazuje blokady, podejrzanych gości i wyjątki. Możesz cofnąć blokadę, zablokować adres ręcznie lub oznaczyć taki, którego nigdy nie wolno blokować. Cofnięta blokada nie wraca przez 24 godziny. Ręczne blokady działają też w trybie obserwacji. Każda akcja trafia do `audit.jsonl`.
+Panel pokazuje zdarzenia z ostatnich 24 godzin, blokady, podejrzanych gości i wyjątki. Możesz cofnąć blokadę, zablokować adres ręcznie lub oznaczyć taki, którego nigdy nie wolno blokować. Cofnięta blokada nie wraca przez 24 godziny. Ręczne blokady działają też w trybie obserwacji. Każda akcja trafia do `audit.jsonl`.
 
 Panel działa pod http://127.0.0.1:9090, tylko na samym serwerze. Hasło pokaże:
 
@@ -181,4 +183,4 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 
 Używaj tylko przed systemami, które należą do Ciebie lub które masz prawo chronić. SableWarden nigdy nie atakuje zwrotnie i nie dotyka komputera odwiedzającego.
 
-Licencja Apache 2.0.
+Licencja Apache 2.0. Panel zawiera kroje pisma Hubot Sans i JetBrains Mono na licencji SIL Open Font License, zobacz `internal/panel/fonts`.

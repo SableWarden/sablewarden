@@ -6,7 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	_ "embed"
+	"embed"
 	"errors"
 	"fmt"
 	"html/template"
@@ -39,8 +39,8 @@ const (
 //go:embed page.html
 var pageHTML string
 
-//go:embed style.css
-var styleCSS []byte
+//go:embed style.css icon.svg fonts/*.woff2
+var static embed.FS
 
 // Panel serves the page.
 type Panel struct {
@@ -62,6 +62,7 @@ type Panel struct {
 	scout    *scouting // nil when no site is set
 	planning *planning
 	consults map[string]*consult
+	quarters map[int64]quarter
 	sessions map[[32]byte]time.Time
 }
 
@@ -85,10 +86,11 @@ func LoadPassword(dir string) (string, error) {
 
 // New builds the panel. The assistant may be nil. Its questions read the logs in dir.
 func New(b *block.List, password, lang string, assistant *ai.Assistant, audit func(block.Action), dir string) *Panel {
-	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, dir: dir, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, consults: map[string]*consult{}, sessions: map[[32]byte]time.Time{}}
+	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, dir: dir, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, consults: map[string]*consult{}, quarters: map[int64]quarter{}, sessions: map[[32]byte]time.Time{}}
 	p.tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 		"t":        p.text,
 		"describe": func(id string) scout.Text { return scout.Describe(id, lang) },
+		"tech":     func(s string) string { return technologies[s] },
 		"when":     func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") },
 	}).Parse(pageHTML))
 	mux := http.NewServeMux()
@@ -102,10 +104,20 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("POST /scout", p.scoutRun)
 	mux.HandleFunc("POST /scout/ai", p.explainScout)
 	p.decoyRoutes(mux)
-	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/css; charset=utf-8")
-		w.Write(styleCSS)
-	})
+	for path, kind := range map[string]string{"/style.css": "text/css; charset=utf-8", "/icon.svg": "image/svg+xml", "/fonts/{name}": "font/woff2"} {
+		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
+			b, err := static.ReadFile(strings.TrimPrefix(r.URL.Path, "/"))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", kind)
+			if kind == "font/woff2" {
+				w.Header().Set("Cache-Control", "max-age=604800")
+			}
+			w.Write(b)
+		})
+	}
 	mux.HandleFunc("POST /login", p.login)
 	mux.HandleFunc("POST /logout", p.action(func(r *http.Request) error {
 		if c, err := r.Cookie(cookieName); err == nil {
@@ -180,6 +192,7 @@ func parseRange(s string) (netip.Prefix, error) {
 func (p *Panel) Record(e detect.Event) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.note(e, time.Now())
 	if _, known := p.recent[e.Client]; !known && len(p.recent) >= maxRecent {
 		oldest := ""
 		for k, v := range p.recent {
@@ -201,7 +214,7 @@ func latest(h []detect.Event) detect.Event { return h[len(h)-1] }
 
 func (p *Panel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "same-origin")
 	h.Set("Cache-Control", "no-store")
@@ -256,6 +269,8 @@ func (p *Panel) action(fn func(*http.Request) error) http.HandlerFunc {
 
 type view struct {
 	Lang, Error string
+	Page        string // the current entry of the menu
+	Trace       *traceView
 	SignedIn    bool
 	Auto        bool
 	Blocks      []block.Block
@@ -290,6 +305,8 @@ func (p *Panel) show(w http.ResponseWriter, status int, problem string) {
 		blocked[b.Client.String()] = true
 	}
 	p.mu.Lock()
+	trace := p.trace(time.Now())
+	v.Trace = &trace
 	for _, e := range p.recent {
 		v.Recent = append(v.Recent, row{latest(e), blocked[latest(e).Client]})
 	}
@@ -299,6 +316,16 @@ func (p *Panel) show(w http.ResponseWriter, status int, problem string) {
 }
 
 func (p *Panel) render(w http.ResponseWriter, status int, v view) {
+	switch {
+	case v.Scout != nil:
+		v.Page = "scout"
+	case v.Decoys != nil:
+		v.Page = "decoys"
+	case v.Ask != nil:
+		v.Page = "ask"
+	case v.Incident == nil:
+		v.Page = "home"
+	}
 	v.Lang, v.AIOn, v.PlanOn = p.lang, p.ai != nil, p.planning != nil
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
@@ -314,8 +341,24 @@ func (p *Panel) text(s string) string {
 	return strings.ReplaceAll(s, "_", " ")
 }
 
+var technologies = map[string]string{"wordpress": "WordPress", "laravel": "Laravel", "php": "PHP", "node": "Node.js", "python": "Python", "java": "Java", "dotnet": ".NET"}
+
 var polish = map[string]string{
 	"Decoys": "Przynęty",
+
+	"Overview": "Przegląd",
+
+	"Menu": "Menu",
+
+	"Skip to content": "Przejdź do treści",
+
+	"Protecting your site": "Chronię stronę",
+
+	"Watching your site": "Obserwuję stronę",
+
+	"Findings in the last 24 hours": "Zdarzenia z ostatnich 24 godzin",
+
+	"now": "teraz",
 
 	"Active decoys": "Aktywne przynęty",
 
@@ -331,7 +374,7 @@ var polish = map[string]string{
 
 	"Look again": "Sprawdź ponownie",
 
-	"Your site seems to use": "Twoja strona wygląda na opartą o",
+	"Your site seems to use": "Strona prawdopodobnie używa",
 
 	"The technology of your site was not recognised.": "Nie rozpoznano technologii strony.",
 
