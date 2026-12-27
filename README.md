@@ -44,7 +44,7 @@ The demo starts its own test site and needs no setup.
 
 Send your visitors to port 8080 and make sure the application itself cannot be reached from outside. For Docker, see `compose.example.yaml`.
 
-**If Caddy, nginx, Traefik or Cloudflare stands in front of SableWarden**, list its address in `trusted_proxies`. Without that, all visitors look like one address. List only proxies you control, because a trusted proxy decides which address SableWarden sees. For Cloudflare write the word `cloudflare`.
+**If Caddy, nginx, Traefik or Cloudflare stands in front of SableWarden**, list its address in `trusted_proxies`. Without that, all visitors look like one address. List only proxies you control, because a trusted proxy decides which address SableWarden sees. For Cloudflare write the word `cloudflare`. Caddy behind Cloudflare [needs one more setting](docs/cloudflare.md#with-caddy-or-nginx-on-your-server).
 
 ## How it decides
 
