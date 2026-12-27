@@ -9,8 +9,6 @@ import (
 	"io/fs"
 	"os"
 	"sync"
-
-	"github.com/SableWarden/sablewarden/internal/detect"
 )
 
 // Keep is the number of rotated files kept beside the current one.
@@ -91,8 +89,8 @@ func (l *Log) Close() error {
 	return l.f.Close()
 }
 
-// Read calls fn for each stored event, oldest first. Damaged lines are counted.
-func Read(path string, fn func(detect.Event)) (bad int, err error) {
+// Read calls fn for each stored record, oldest first. Damaged lines are counted.
+func Read[T any](path string, fn func(T)) (bad int, err error) {
 	files := []string{}
 	for i := Keep; i >= 1; i-- {
 		files = append(files, rotated(path, i))
@@ -110,7 +108,7 @@ func Read(path string, fn func(detect.Event)) (bad int, err error) {
 		sc := bufio.NewScanner(f)
 		sc.Buffer(nil, 1<<20)
 		for sc.Scan() {
-			var e detect.Event
+			var e T
 			if json.Unmarshal(sc.Bytes(), &e) != nil {
 				bad++
 				continue

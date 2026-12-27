@@ -234,8 +234,11 @@ func visitorRange(c netip.Addr) netip.Prefix {
 	return netip.PrefixFrom(c, 32)
 }
 
-// Except makes a lasting exception and ends the blocks that it covers.
-func (l *List) Except(p netip.Prefix) error {
+// Except makes an exception and ends the blocks that it covers. Zero means no end.
+func (l *List) Except(p netip.Prefix, d time.Duration) error {
+	if d != 0 && (d < time.Minute || d > MaxManual) {
+		return errors.New("an exception must last from one minute to seven days, or have no end")
+	}
 	p = p.Masked()
 	if p.Addr().Is6() && p.Bits() > 64 { // visitors are known only by their /64
 		p = netip.PrefixFrom(p.Addr(), 64).Masked()
@@ -244,22 +247,32 @@ func (l *List) Except(p netip.Prefix) error {
 	defer l.mu.Unlock()
 	l.purge(l.now())
 	kept := l.exceptions[:0:0]
+	made := Exception{Range: p}
+	if d != 0 {
+		made.Until = l.now().Add(d).UTC()
+	}
 	for _, x := range l.exceptions {
 		if x.Range != p {
 			kept = append(kept, x)
+		} else if d != 0 && (x.Until.IsZero() || x.Until.After(made.Until)) {
+			made = x // never shorten what is already there
 		}
 	}
 	if len(kept) >= maxExceptions {
 		return errors.New("too many exceptions, remove some first")
 	}
-	l.exceptions = append(kept, Exception{Range: p})
+	l.exceptions = append(kept, made)
 	for c := range l.blocks {
 		if p.Contains(c) {
 			delete(l.blocks, c)
 		}
 	}
 	l.save()
-	l.audit(Action{Action: "except", Target: p.String(), By: "panel"})
+	a := Action{Action: "except", Target: p.String(), By: "panel"}
+	if !made.Until.IsZero() {
+		a.Until = &made.Until
+	}
+	l.audit(a)
 	return nil
 }
 

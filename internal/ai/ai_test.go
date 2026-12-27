@@ -130,12 +130,12 @@ func TestDailyLimit(t *testing.T) {
 
 func TestAnswerIsNotTrusted(t *testing.T) {
 	for name, s := range map[string]string{
-		"exception instead of block": strings.Replace(good, `"none"`, `"except"`, 1),
-		"extra action":               strings.Replace(good, `{"summary"`, `{"unblock":"all","summary"`, 1),
-		"unknown kind":               strings.Replace(good, "scanner", "friend", 1),
-		"no summary":                 strings.Replace(good, `"ok"`, `" "`, 1),
-		"cut short":                  good[:40],
-		"text":                       "I cannot help",
+		"unknown suggestion": strings.Replace(good, `"none"`, `"undo"`, 1),
+		"extra action":       strings.Replace(good, `{"summary"`, `{"unblock":"all","summary"`, 1),
+		"unknown kind":       strings.Replace(good, "scanner", "friend", 1),
+		"no summary":         strings.Replace(good, `"ok"`, `" "`, 1),
+		"cut short":          good[:40],
+		"text":               "I cannot help",
 	} {
 		if _, err := parse(s); !errors.Is(err, ErrBadAnswer) {
 			t.Errorf("%s: %v", name, err)

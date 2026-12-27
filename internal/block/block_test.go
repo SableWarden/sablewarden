@@ -93,11 +93,11 @@ func TestUndoAndExceptions(t *testing.T) {
 	if r := l.Enforce(ev(a.String())); r != "blocked" {
 		t.Fatal(r)
 	}
-	if err := l.Except(netip.MustParsePrefix("198.51.100.0/24")); err != nil || l.Check(a) != 0 {
+	if err := l.Except(netip.MustParsePrefix("198.51.100.0/24"), 0); err != nil || l.Check(a) != 0 {
 		t.Fatal("exception did not end the block", err)
 	}
 	l.Unexcept(netip.MustParsePrefix("198.51.100.0/24"))
-	l.Except(netip.MustParsePrefix("2001:db8:1:2::9/128"))
+	l.Except(netip.MustParsePrefix("2001:db8:1:2::9/128"), 0)
 	if r := l.Enforce(ev("2001:db8:1:2::")); r != "exception" {
 		t.Fatal("one IPv6 address must cover its /64:", r)
 	}
@@ -113,7 +113,7 @@ func TestStateSurvivesRestart(t *testing.T) {
 	l, _, _ := list(t, f, true, 5)
 	l.Enforce(ev("198.51.100.1"))
 	l.Add(ip("198.51.100.2"), time.Hour)
-	l.Except(netip.MustParsePrefix("192.0.2.0/24"))
+	l.Except(netip.MustParsePrefix("192.0.2.0/24"), 0)
 
 	again, _, _ := list(t, f, true, 5)
 	if b, x := again.Snapshot(); len(b) != 2 || len(x) != 1 {
@@ -126,5 +126,29 @@ func TestStateSurvivesRestart(t *testing.T) {
 	os.WriteFile(f, []byte("{"), 0o600)
 	if _, err := Open(Options{File: f}); err == nil {
 		t.Fatal("damaged state was ignored silently")
+	}
+}
+
+func TestTimedException(t *testing.T) {
+	l, _ := Open(Options{Auto: true, For: time.Hour, Max: 10, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	now := time.Now()
+	l.now = func() time.Time { return now }
+	p := netip.MustParsePrefix("198.51.100.7/32")
+	e := detect.Evidence{Client: p.Addr()}
+	if l.Except(p, time.Second) == nil || l.Except(p, 30*24*time.Hour) == nil {
+		t.Error("accepted a wrong duration")
+	}
+	l.Except(p, 24*time.Hour)
+	if got := l.Enforce(e); got != "exception" {
+		t.Error(got)
+	}
+	now = now.Add(25 * time.Hour)
+	if got := l.Enforce(e); got != "blocked" {
+		t.Error("the exception did not end:", got)
+	}
+	l.Except(p, 0)
+	l.Except(p, time.Hour) // must not shorten a lasting exception
+	if _, x := l.Snapshot(); len(x) != 1 || !x[0].Until.IsZero() {
+		t.Error(x)
 	}
 }

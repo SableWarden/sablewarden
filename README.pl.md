@@ -81,7 +81,9 @@ Panel używa zwykłego HTTP, więc nie wystawiaj go do internetu. Adres zmienisz
 
 ## Własne AI (opcjonalnie)
 
-Domyślnie wyłączone, a wszystko działa także bez niego. Po podłączeniu modelu przy każdym gościu w panelu pojawia się przycisk **Wyjaśnij z AI**. Opisuje on incydent prostym językiem i może zaproponować godzinną blokadę, którą zatwierdzasz kliknięciem.
+Domyślnie wyłączone, a wszystko działa także bez niego. Po podłączeniu modelu przy każdym gościu w panelu pojawia się przycisk **Wyjaśnij z AI**. Opisuje on incydent prostym językiem i może zaproponować godzinną blokadę albo wyjątek na 24 godziny, które zatwierdzasz kliknięciem.
+
+**Zapytaj AI** odpowiada na pytania o ostatni dzień, 7 lub 30 dni, na przykład „Jakie ataki były najpoważniejsze w tym tygodniu?”. Aby zapytać o jednego gościa, wpisz w pytaniu jego adres IP.
 
 Model na własnym komputerze, na przykład przez Ollama:
 
@@ -101,13 +103,15 @@ Sprawdź połączenie na zmyślonym incydencie:
 sablewarden test-ai
 ```
 
-* `openai` oznacza dowolną usługę ze zgodnym adresem chat completions. `anthropic` używa `claude-opus-5-6`, chyba że ustawisz `SABLEWARDEN_AI_MODEL`. Dostawca przechowuje dane wysłane do tego modelu przez 30 dni.
-* Nic nie jest wysyłane, dopóki nie naciśniesz przycisku. Panel najpierw pokazuje dokładny tekst i miejsce, do którego trafi.
+* `openai` oznacza dowolną usługę ze zgodnym adresem chat completions. `anthropic` używa `claude-opus-5-6`, chyba że ustawisz `SABLEWARDEN_AI_MODEL`. Dostawca przechowuje dane wysłane do tego modelu przez 30 dni. Gdy filtry bezpieczeństwa API Anthropic odrzucą zapytanie, może na nie odpowiedzieć inny model Claude.
+* Nic nie jest wysyłane, dopóki nie naciśniesz przycisku. Panel najpierw pokazuje dokładny tekst i miejsce, do którego trafi. Z pytaniem wysyłane są sumy, najgroźniejsi goście, ostatnie zdarzenia i ostatnie akcje, a nie cały log.
 * Adresy gości stają się etykietami, na przykład `visitor_A`. Adresy email i długie tokeny w ścieżkach są usuwane. Inne dane osobowe w ścieżce mogą zostać, więc przeczytaj tekst przed wysłaniem. `ai.share_addresses` wysyła prawdziwe adresy.
+* Liczy SableWarden, a nie model.
 * Model zwraca tylko tekst. Nie ma narzędzi, nie może nikogo zablokować ani zmienić wyniku. Jego odpowiedź jest sprawdzana, a nieznane wartości odrzucane.
-* Atakujący może wpisać w ścieżkę lub user agenta tekst, który ma zmylić model. Traktuj odpowiedź jako poradę.
-* Najwyżej 50 wyjaśnień dziennie (`SABLEWARDEN_AI_DAILY_LIMIT`). Licznik zeruje się po restarcie. Dostawca może naliczać opłatę za każde z nich.
+* Atakujący może wpisać w ścieżkę lub user agenta tekst, który ma zmylić model. Traktuj odpowiedź jako poradę. Wyjątek nigdy nie jest proponowany dla gościa z mocnymi dowodami ataku.
+* Najwyżej 50 zapytań dziennie (`SABLEWARDEN_AI_DAILY_LIMIT`). Licznik zeruje się po restarcie. Dostawca może naliczać opłatę za każde z nich.
 * Klucz można też podać jako `SABLEWARDEN_AI_KEY`. Usługi zdalne muszą używać HTTPS.
+* Model lokalny potrzebuje miejsca na około 16 000 tokenów kontekstu. Niektóre serwery mają domyślnie mniej i po cichu ucinają tekst.
 
 ## Przynęty
 

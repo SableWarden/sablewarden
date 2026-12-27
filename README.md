@@ -81,7 +81,9 @@ The panel speaks plain HTTP, so do not publish it on the internet. Change the ad
 
 ## Your own AI (optional)
 
-Off by default, and everything works without it. Connect a model and each visitor in the panel gets an **Explain with AI** button. It describes the incident in plain language and may suggest a one hour block, which you confirm with a click.
+Off by default, and everything works without it. Connect a model and each visitor in the panel gets an **Explain with AI** button. It describes the incident in plain language and may suggest a one hour block or a 24 hour exception, which you confirm with a click.
+
+**Ask AI** answers questions about the last 1, 7 or 30 days, for example "What were the most serious attacks this week?". Write an IP address in the question to ask about one visitor.
 
 A model on your own machine, for example with Ollama:
 
@@ -101,13 +103,15 @@ Check the connection with a made up incident:
 sablewarden test-ai
 ```
 
-* `openai` means any service with a compatible chat completions address. `anthropic` uses `claude-opus-5-6` unless you set `SABLEWARDEN_AI_MODEL`. Its provider keeps data sent to this model for 30 days.
-* Nothing is sent until you press the button. The panel first shows the exact text and where it goes.
+* `openai` means any service with a compatible chat completions address. `anthropic` uses `claude-opus-5-6` unless you set `SABLEWARDEN_AI_MODEL`. Its provider keeps data sent to this model for 30 days. When the safety filters of the Anthropic API decline a request, another Claude model may answer it.
+* Nothing is sent until you press the button. The panel first shows the exact text and where it goes. A question is sent with totals, the worst visitors, the latest findings and the latest actions, not with the whole log.
 * Visitor addresses become labels such as `visitor_A`. Emails and long tokens in paths are removed. Other personal data in a path can remain, so read the text before you send it. `ai.share_addresses` sends real addresses.
+* SableWarden does the counting, not the model.
 * The model only returns text. It has no tools, cannot block anyone and cannot change a score. Its answer is checked and unknown values are rejected.
-* Attackers can write text into a path or user agent to mislead the model. Treat the answer as advice.
-* At most 50 explanations a day (`SABLEWARDEN_AI_DAILY_LIMIT`). The count starts again after a restart. Your provider may charge for each one.
+* Attackers can write text into a path or user agent to mislead the model. Treat the answer as advice. A suggested exception is never offered for a visitor with strong evidence of an attack.
+* At most 50 requests a day (`SABLEWARDEN_AI_DAILY_LIMIT`). The count starts again after a restart. Your provider may charge for each one.
 * The key can also be set as `SABLEWARDEN_AI_KEY`. Remote services must use HTTPS.
+* A local model needs room for about 16,000 tokens of context. Some servers use less by default and silently cut the text.
 
 ## Decoys
 
