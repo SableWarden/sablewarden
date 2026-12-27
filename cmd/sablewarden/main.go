@@ -33,13 +33,14 @@ import (
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.4.3"
+const version = "0.5.0"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
 
   sablewarden run -upstream http://127.0.0.1:3000   protect a site
   sablewarden run -upstream URL -block                the same, with automatic blocking
+  sablewarden run -upstream URL -slow                 slow down suspicious visitors
   sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
   sablewarden scout -site https://example.com        check your own site for common mistakes
@@ -90,11 +91,13 @@ func run(args []string) error {
 	upstream := fs.String("upstream", "", "URL of the application to protect")
 	data := fs.String("data", "", "directory for the key and the event log (default data)")
 	blocking := fs.Bool("block", false, "block strong evidence of an attack for a limited time")
+	slow := fs.Bool("slow", false, "slow down suspicious visitors who ask too fast")
 	fs.Parse(args)
 	cfg, err := config.Load(*file)
 	if err != nil {
 		return err
 	}
+	cfg.Slow = cfg.Slow || *slow
 	cfg.Blocking.Enabled = cfg.Blocking.Enabled || *blocking
 	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, data: &cfg.DataDir} {
 		if *v != "" {
@@ -180,7 +183,7 @@ func run(args []string) error {
 		handler.LetScout(keys, cfg.SiteURL.Host)
 	}
 	srv := proxy.Server(handler)
-	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
+	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
 
 	var panelServer *http.Server
 	if cfg.Panel != "off" {

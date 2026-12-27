@@ -25,6 +25,15 @@ var texts = map[string]entry{
 	"backup": {"high",
 		Text{"A backup can be downloaded", "Move backups out of the public folder. If it held passwords or personal data, treat this as a leak."},
 		Text{"Kopię zapasową można pobrać", "Przenieś kopie poza publiczny katalog. Jeśli zawierała hasła lub dane osobowe, potraktuj to jako wyciek."}},
+	"secret_in_script": {"high",
+		Text{"A secret key is in the JavaScript that every visitor downloads", "Change the key at the service that issued it, then use it only on the server. Removing it from the code is not enough, because it was already public."},
+		Text{"Tajny klucz jest w kodzie JavaScript, który pobiera każdy gość", "Wymień klucz w usłudze, która go wydała, i używaj go tylko na serwerze. Samo usunięcie z kodu nie wystarczy, bo klucz był już publiczny."}},
+	"source_map": {"low",
+		Text{"The original source code of the frontend is public", "Turn off source maps for production, or keep them only in your error tracking service. Look for comments and addresses that should stay private."},
+		Text{"Oryginalny kod źródłowy frontendu jest publiczny", "Wyłącz source mapy na produkcji albo trzymaj je tylko w usłudze do śledzenia błędów. Sprawdź, czy nie ma tam prywatnych komentarzy i adresów."}},
+	"api_docs": {"low",
+		Text{"The description of the API is public", "Fine for a public API. Otherwise turn it off in production, because attack agents read it first. Check that every address in it asks for a login."},
+		Text{"Opis API jest publiczny", "To w porządku dla publicznego API. W innym razie wyłącz go na produkcji, bo agenci ataku czytają go najpierw. Sprawdź, czy każdy adres z opisu wymaga logowania."}},
 	"debug_page": {"medium",
 		Text{"A debugging page is public", "Turn the page off or allow it only from your own network."},
 		Text{"Strona diagnostyczna jest publiczna", "Wyłącz tę stronę albo zezwól na nią tylko z własnej sieci."}},
@@ -108,6 +117,9 @@ var probes = []probe{
 	{"secret_file", "/id_rsa", has("PRIVATE KEY-----")},
 	{"secret_file", "/.ssh/id_rsa", has("PRIVATE KEY-----")},
 	{"secret_file", "/actuator/env", has(`"propertySources"`)},
+	{"secret_file", "/.claude/.credentials.json", has("accessToken")},
+	{"secret_file", "/.kube/config", has("current-context")},
+	{"secret_file", "/appsettings.json", has("ConnectionStrings")},
 	{"git", "/.git/HEAD", regexp.MustCompile(`^(ref: refs/|[0-9a-f]{40}\s*$)`).Match},
 	{"git", "/.svn/wc.db", prefix("SQLite format 3\x00")},
 	{"backup", "/backup.sql", isSQL},
@@ -121,6 +133,13 @@ var probes = []probe{
 	{"debug_page", "/debug/pprof/", has("Types of profiles available")},
 	{"config_file", "/docker-compose.yml", regexp.MustCompile(`(?m)^services:\s*$`).Match},
 	{"config_file", "/compose.yaml", regexp.MustCompile(`(?m)^services:\s*$`).Match},
+	{"config_file", "/.mcp.json", isMCP},
+	{"config_file", "/.cursor/mcp.json", isMCP},
+	{"config_file", "/.vscode/mcp.json", isMCP},
+	{"api_docs", "/openapi.json", isAPI},
+	{"api_docs", "/swagger.json", isAPI},
+	{"api_docs", "/api-docs", isAPI},
+	{"api_docs", "/v3/api-docs", isAPI},
 	{"admin_tool", "/phpmyadmin/", has("phpMyAdmin")},
 	{"admin_tool", "/adminer.php", has("Adminer</")},
 	{"directory_listing", "/uploads/", isListing},
@@ -142,12 +161,16 @@ var (
 	envLine = regexp.MustCompile(`(?m)^(export )?[A-Z][A-Z0-9_]+=`)
 	html    = regexp.MustCompile(`(?i)<(html|body|!doctype)`)
 	sql     = regexp.MustCompile(`(?i)(CREATE TABLE|INSERT INTO|-- (MySQL|MariaDB|PostgreSQL) (database )?dump)`)
+	mcp     = regexp.MustCompile(`"(mcpServers|servers)"\s*:\s*\{`)
+	api     = regexp.MustCompile(`"(openapi|swagger)"\s*:\s*"[23]\.`)
 	listing = regexp.MustCompile(`(?i)<title>(Index of /|Directory listing for /)`)
 )
 
 func isEnv(b []byte) bool     { return envLine.Match(b) && !html.Match(b) }
 func isSQL(b []byte) bool     { return sql.Match(b) && !html.Match(b) }
 func isListing(b []byte) bool { return listing.Match(b) }
+func isMCP(b []byte) bool     { return mcp.Match(b) && !html.Match(b) }
+func isAPI(b []byte) bool     { return api.Match(b) && !html.Match(b) }
 
 var (
 	hasDigit  = regexp.MustCompile(`\d`)

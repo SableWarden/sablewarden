@@ -2,6 +2,9 @@
 package proxy
 
 import (
+	"bytes"
+	"compress/gzip"
+	"compress/zlib"
 	"context"
 	"encoding/base64"
 	"io"
@@ -38,6 +41,7 @@ type Handler struct {
 	log      *slog.Logger
 	rp       *httputil.ReverseProxy
 	warnOnce sync.Once
+	look     look
 
 	scout     *scout.Keys // nil when no site is set
 	scoutHost string
@@ -58,6 +62,9 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 				h.safely(func() { h.engine.Status(q, r.StatusCode) })
 				if r.StatusCode == http.StatusNotFound {
 					h.decoys.Missed(q.Path)
+				}
+				if !detect.Static(q.Path) {
+					h.look.learn(r)
 				}
 			}
 			return nil
@@ -130,14 +137,20 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		url, secrets := requestText(r)
 		h.scan(q, url, false)
 		h.scan(q, secrets, fromTool(r))
+		h.inspect(q, r)
 	})
 	if h.refused(w, visitor) { // this very request was the proof
 		return
 	}
 	if name := h.decoys.Match(r.URL.Path); name != "" {
 		h.safely(func() { h.engine.Decoy(q, name) })
+		h.look.wear(w.Header())
 		body := h.decoys.Serve(w, r, name, detect.Key(visitor))
 		h.safely(func() { h.scan(q, body, !crossSite(r)) })
+		return
+	}
+	// After the decoys: they cost the application nothing and may bring the proof.
+	if h.slowed(w, visitor) {
 		return
 	}
 	var spy *spyBody
@@ -148,7 +161,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Deferred because ReverseProxy panics when a client disconnects mid response.
 	defer func() {
 		if spy != nil {
-			h.safely(func() { h.scan(q, spy.text(), fromTool(r)) })
+			h.safely(func() {
+				text := spy.text(r.Header.Get("Content-Encoding"))
+				h.scan(q, text, fromTool(r))
+				h.engine.Content(q, "", detect.Attacks(bodyText(r, text), true))
+			})
 		}
 	}()
 	h.rp.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, q)))
@@ -174,6 +191,49 @@ func (h *Handler) refused(w http.ResponseWriter, visitor netip.Addr) bool {
 	w.Header().Set("Cache-Control", "no-store")
 	http.Error(w, "Access from your address is paused for a short time.\nIf you think this is a mistake, contact the owner of this site.", http.StatusForbidden)
 	return true
+}
+
+// slowed answers a suspicious visitor who asks too fast with "try later". Tools that
+// respect it, such as ARTEX with a noise profile, then pause for the whole site.
+func (h *Handler) slowed(w http.ResponseWriter, visitor netip.Addr) bool {
+	if !h.cfg.Slow || h.blocks.Exempt(detect.Key(visitor)) {
+		return false
+	}
+	wait, first := h.engine.Slow(visitor)
+	if wait <= 0 {
+		return false
+	}
+	if first {
+		h.log.Info("a suspicious visitor is slowed down", "client", detect.Key(visitor).String())
+	}
+	w.Header().Set("Retry-After", strconv.Itoa(int(wait/time.Second)+1))
+	w.Header().Set("Cache-Control", "no-store")
+	http.Error(w, "Too many requests. Try again in a minute.", http.StatusTooManyRequests)
+	return true
+}
+
+// inspect looks for the marks of attack tools and for common attacks outside the body.
+func (h *Handler) inspect(q detect.Request, r *http.Request) {
+	where := detect.Decode(r.URL.EscapedPath() + "?" + r.URL.RawQuery)
+	probe := detect.Probe(where)
+	for _, k := range detect.ProbeHeaders {
+		if r.Header.Get(k) != "" {
+			probe = k
+		}
+	}
+	kinds := detect.Attacks(where, false)
+	for _, v := range append(r.Header.Values("Authorization"), r.Header.Values("Cookie")...) {
+		kinds = append(kinds, detect.Attacks(v, true)...)
+	}
+	h.engine.Content(q, probe, kinds)
+}
+
+// bodyText undoes the encoding of ordinary forms.
+func bodyText(r *http.Request, text string) string {
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/x-www-form-urlencoded") {
+		return detect.Decode(text)
+	}
+	return text
 }
 
 func (h *Handler) scan(q detect.Request, text string, confirmed bool) {
@@ -250,10 +310,29 @@ func (s *spyBody) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func (s *spyBody) text() string {
+// text returns the copy. A compressed body is unpacked, up to the same limit.
+func (s *spyBody) text(encoding string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return string(s.buf)
+	var z io.Reader
+	switch strings.ToLower(strings.TrimSpace(encoding)) {
+	case "gzip", "x-gzip":
+		g, err := gzip.NewReader(bytes.NewReader(s.buf))
+		if err != nil {
+			return string(s.buf)
+		}
+		z = g
+	case "deflate":
+		d, err := zlib.NewReader(bytes.NewReader(s.buf))
+		if err != nil {
+			return string(s.buf)
+		}
+		z = d
+	default:
+		return string(s.buf)
+	}
+	b, _ := io.ReadAll(io.LimitReader(z, maxScan)) // the copy may end in the middle
+	return string(b)
 }
 
 func peer(r *http.Request) netip.Addr {

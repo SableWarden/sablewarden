@@ -503,6 +503,8 @@ var polish = map[string]string{
 
 	"settings of an AI coding tool": "ustawienia narzędzia AI do kodowania",
 
+	"a description of an internal API": "opis wewnętrznego API",
+
 	"Docker settings": "ustawienia Dockera",
 
 	"a copy of the database": "kopia bazy danych",
@@ -726,4 +728,9 @@ var polish = map[string]string{
 	detect.SigErrors:                                 "wiele nieistniejących stron",
 	detect.SigBreadth:                                "wiele różnych stron",
 	detect.SigRate:                                   "tempo maszynowe",
+	detect.SigProbe:                                  "ślad narzędzia ataku",
+	detect.SigPattern:                                "próba ataku",
+	detect.SigSlow:                                   "powolne szukanie ukrytych stron",
+	detect.SigLogins:                                 "wiele nieudanych logowań",
+	detect.SigDisguise:                               "ciągła zmiana przedstawianego programu",
 }

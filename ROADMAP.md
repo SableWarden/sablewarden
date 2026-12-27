@@ -20,6 +20,19 @@ Status: built and tested on local sites only.
 * **Decoy planner** proposes decoys that fit the site.
 * **Watcher** groups findings from many addresses into one attack and predicts the next step.
 
+## v0.5: answers to ARTEX
+
+Status: built, tested with simulated traffic only.
+
+* [Analysis of ARTEX](docs/artex.md) with quotes and our defence for each point.
+* Decoys that look like the protected application.
+* New signals: attack patterns, marks of attack tools, slow searches, refused logins, changing names.
+* Optional slowing down of suspicious visitors.
+* The Scout finds secret keys in JavaScript.
+* [Security guides for founders](docs/README.md).
+
+Next: a test against a real ARTEX run in a closed network.
+
 ## Rules for every AI feature
 
 * The model has no keys, no shell and no network of its own. It can only pick from a fixed list of actions.
@@ -57,6 +70,19 @@ Stan: gotowe, sprawdzone tylko na lokalnych stronach.
 * **Zwiadowca** sprawdza własną stronę użytkownika: ujawnione pliki, brakujące nagłówki, stare oprogramowanie. Działa tylko na domenach o potwierdzonej własności, wyłącznie czyta i niczego nie atakuje.
 * **Planista przynęt** proponuje przynęty pasujące do strony.
 * **Obserwator** łączy zdarzenia z wielu adresów w jeden atak i przewiduje następny krok.
+
+## v0.5: odpowiedź na ARTEX
+
+Stan: gotowe, sprawdzone tylko na symulowanym ruchu.
+
+* [Analiza ARTEX](docs/pl/artex.md) z cytatami i naszą obroną przy każdym punkcie.
+* Przynęty podobne do chronionej aplikacji.
+* Nowe sygnały: wzorce ataków, ślady narzędzi, powolne szukanie, odrzucone logowania, zmiana nazw.
+* Opcjonalne zwalnianie podejrzanych gości.
+* Zwiadowca znajduje tajne klucze w JavaScripcie.
+* [Poradniki dla founderów](docs/pl/README.md).
+
+Dalej: test z prawdziwym ARTEX w zamkniętej sieci.
 
 ## Zasady dla każdej funkcji AI
 

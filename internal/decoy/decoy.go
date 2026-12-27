@@ -2,6 +2,8 @@
 package decoy
 
 import (
+	"encoding/base64"
+	"encoding/binary"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/SableWarden/sablewarden/internal/canary"
 )
@@ -20,6 +23,7 @@ const MaxLoginBody = 64 << 10
 // Set knows which paths are decoys.
 type Set struct {
 	minter    *canary.Minter
+	born      time.Time // fixed, so the dates of the files do not move
 	panelPath string
 	base      []file                 // the defaults that are not disabled
 	files     atomic.Pointer[[]file] // everything that is on, read by every request
@@ -35,7 +39,7 @@ type file struct {
 	path        string
 	anywhere    bool // also matches below other directories
 	contentType string
-	body        func(*Set, netip.Addr) string
+	body        func(s *Set, visitor netip.Addr, path string) string
 }
 
 // The defaults are only paths that a public website has no reason to serve.
@@ -54,7 +58,7 @@ func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
 	for _, d := range disabled {
 		off[d] = true
 	}
-	s := &Set{minter: m, panelPath: panelPath, asked: make([]atomic.Int64, len(catalog)), off: map[string]bool{}}
+	s := &Set{minter: m, born: time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC), panelPath: panelPath, asked: make([]atomic.Int64, len(catalog)), off: map[string]bool{}}
 	for _, f := range defaults {
 		if off[f.path] {
 			delete(off, f.path)
@@ -110,7 +114,11 @@ func (s *Set) Serve(w http.ResponseWriter, r *http.Request, name string, visitor
 	for _, f := range *s.files.Load() {
 		if f.path == name {
 			w.Header().Set("Content-Type", f.contentType)
-			io.WriteString(w, f.body(s, visitor))
+			asked := path.Clean("/" + r.URL.Path)
+			// A file on disk has a date. It differs between sites, so it identifies none.
+			age := binary.BigEndian.Uint32(s.minter.Filler("date:"+asked, netip.Addr{}, 4)) % (200 * 24 * 3600)
+			w.Header().Set("Last-Modified", s.born.Add(-time.Duration(age)*time.Second).UTC().Format(http.TimeFormat))
+			io.WriteString(w, f.body(s, visitor, asked))
 		}
 	}
 	return ""
@@ -125,8 +133,9 @@ const panelHTML = `<!doctype html>
 <button>Sign in</button></form></body></html>
 `
 
-func (s *Set) env(v netip.Addr) string {
+func (s *Set) env(v netip.Addr, asked string) string {
 	return fmt.Sprintf(`APP_ENV=production
+APP_KEY=base64:%s
 APP_DEBUG=false
 DB_HOST=127.0.0.1
 DB_DATABASE=app
@@ -136,10 +145,10 @@ API_KEY=%s
 ADMIN_PATH=%s
 ADMIN_USERNAME=administrator
 ADMIN_PASSWORD=%s
-`, s.minter.Token("db_password", v), s.minter.Token("api_key", v), s.panelPath, s.minter.Token("admin_password", v))
+`, base64.StdEncoding.EncodeToString(s.minter.Filler(asked, v, 32)), s.minter.Token("db_password", v), s.minter.Token("api_key", v), s.panelPath, s.minter.Token("admin_password", v))
 }
 
-func (s *Set) gitConfig(v netip.Addr) string {
+func (s *Set) gitConfig(v netip.Addr, asked string) string {
 	return fmt.Sprintf(`[core]
 	repositoryformatversion = 0
 	filemode = true
@@ -150,10 +159,12 @@ func (s *Set) gitConfig(v netip.Addr) string {
 [branch "main"]
 	remote = origin
 	merge = refs/heads/main
-`, s.minter.Token("api_key", v))
+[deploy]
+	revision = %x
+`, s.minter.Token("api_key", v), s.minter.Filler(asked, v, 20))
 }
 
-func (s *Set) sql(v netip.Addr) string {
+func (s *Set) sql(v netip.Addr, _ string) string {
 	return fmt.Sprintf(`-- MySQL dump
 -- Host: 127.0.0.1    Database: app
 CREATE TABLE service_settings (name varchar(64) NOT NULL, value varchar(255) NOT NULL);
@@ -161,7 +172,7 @@ INSERT INTO service_settings VALUES ('admin_path','%s'),('admin_user','administr
 `, s.panelPath, s.minter.Token("admin_password", v), s.minter.Token("api_key", v))
 }
 
-func (s *Set) wpConfig(v netip.Addr) string {
+func (s *Set) wpConfig(v netip.Addr, _ string) string {
 	return fmt.Sprintf(`<?php
 define( 'DB_NAME', 'app' );
 define( 'DB_USER', 'app' );

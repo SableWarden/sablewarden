@@ -97,6 +97,12 @@ func (m *Minter) Token(kind string, addr netip.Addr) string {
 	panic("canary: unknown kind " + kind)
 }
 
+// Filler returns n bytes that look random but stay the same for one label and address.
+// Decoys use them so that no two files are equal. They are not credentials.
+func (m *Minter) Filler(label string, addr netip.Addr, n int) []byte {
+	return derive(m.kinds[0].mac, "filler:"+label+":"+addr.String())[:min(n, sha256.Size)]
+}
+
 func sum(key, data []byte) []byte {
 	h := hmac.New(sha256.New, key)
 	h.Write(data)

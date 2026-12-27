@@ -1,6 +1,6 @@
 # SableWarden
 
-[English version](README.md) | [Plan](ROADMAP.md#plan)
+[English version](README.md) | [Poradniki dla founderów](docs/pl/README.md) | [Analiza ARTEX](docs/pl/artex.md) | [Plan](ROADMAP.md#plan)
 
 SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak ARTEX, oraz zwykłe skanery na stronie, którą sam hostujesz. Podkłada fałszywe sekrety, zauważa ich użycie i informuje Cię prostym językiem.
 
@@ -41,7 +41,12 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 | Użycie podłożonych danych logowania w dowolnym miejscu strony | 100 |
 | User agent znanego narzędzia ataku AI | 50 |
 | Otwarcie przynęty | 40, potem 5 za każdą kolejną, najwyżej 55 |
+| Kilka rodzajów ataku w żądaniach, na przykład SQL injection | 20, potem 15 za każdy kolejny rodzaj, najwyżej 50 |
+| Ślad narzędzia ataku w adresie lub nagłówku | 40 |
 | User agent skanera | 20 |
+| 20 odrzuconych logowań w godzinę (status 401) | 20 |
+| 5 user agentów przy nieistniejących stronach i przynętach w godzinę | 20 |
+| 60 nieistniejących lub zabronionych stron w godzinę | 15 |
 | 20 nieistniejących lub zabronionych stron w minutę | 15 |
 | 40 różnych stron w minutę | 10 |
 | 300 żądań w minutę | 10 |
@@ -62,6 +67,10 @@ Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block
 * Adresy prywatne, zaufane proxy i Cloudflare nigdy nie są blokowane, bo błędne `trusted_proxies` mogłoby odciąć wszystkich. Atakujący przez Cloudflare WARP też nie zostaną więc zablokowani.
 * Otwarte już połączenia, na przykład WebSocket, nie są zrywane.
 * Udostępniaj stronę przez HTTPS. Tylko wtedy przeglądarki wysyłają nagłówki, które ujawniają spreparowane żądania.
+
+### Zwalnianie zamiast blokady
+
+`-slow` lub `SABLEWARDEN_SLOW=true` ogranicza gości, którzy mają co najmniej 50 punktów, do 60 stron na minutę, nie licząc obrazków i skryptów. Potem dostają status 429 i czas oczekiwania. Przynęty nadal odpowiadają. Pozostali nigdy nie są ograniczani, więc nie jest to ochrona przed zalaniem ruchem. Zwolnione mogą być też osoby, które mają ten sam adres co atakujący. Domyślnie wyłączone.
 
 ## Panel
 
@@ -99,7 +108,7 @@ Narzędzia do ataków często zmieniają adres. Obserwator łączy zdarzenia, kt
 
 ## Sprawdź własną stronę
 
-Zwiadowca ogląda Twoją stronę z zewnątrz i wypisuje częste błędy: pliki z sekretami, publiczny katalog Git lub kopię zapasową, otwarte strony diagnostyczne, brakujące nagłówki bezpieczeństwa, niebezpieczne ciasteczka logowania, słabe HTTPS i wersje PHP bez poprawek bezpieczeństwa. Przy każdym wyniku jest rada, co zrobić. Kolejne sprawdzenie pokazuje, co jest nowe, a co naprawione.
+Zwiadowca ogląda Twoją stronę z zewnątrz i wypisuje częste błędy: pliki z sekretami, publiczny katalog Git lub kopię zapasową, otwarte strony diagnostyczne, brakujące nagłówki bezpieczeństwa, niebezpieczne ciasteczka logowania, tajne klucze w JavaScripcie, publiczne opisy API, słabe HTTPS i wersje PHP bez poprawek bezpieczeństwa. Przy każdym wyniku jest rada, co zrobić. Kolejne sprawdzenie pokazuje, co jest nowe, a co naprawione.
 
 Ustaw publiczny adres, uruchom SableWarden i naciśnij **Sprawdź stronę** w panelu:
 
@@ -114,7 +123,7 @@ Możesz też uruchomić go w terminalu lub w CI, z tym samym katalogiem danych:
 ```
 
 * Działa tylko na stronie, która potwierdzi, że jest Twoja. Jeśli stoi przed nią SableWarden, dzieje się to samo z siebie. W innym przypadku Zwiadowca pokaże tekst, który trzeba umieścić w `/.well-known/sablewarden.txt`.
-* Tylko czyta: około 50 żądań GET, bez logowania, formularzy i exploitów. Nie przechodzi na inne strony.
+* Tylko czyta: około 60 żądań GET, bez logowania, formularzy i exploitów. Nie przechodzi na inne strony.
 * Widzi też prawdziwe pliki ukryte za przynętą. Raport nigdy nie zawiera treści plików ani wartości ciasteczek.
 * Sprawdza stałą listę na stronie głównej i pod znanymi ścieżkami. Pusty wynik nie dowodzi, że strona jest bezpieczna.
 * Zapora przed stroną może zablokować część żądań. Jeśli odpowie błędem 429 lub 5xx, te ścieżki trafią na listę niesprawdzonych, ale zwykłe 403 lub 404 wygląda tak, jakby pliku nie było.
@@ -158,6 +167,8 @@ sablewarden test-ai
 
 `/.env`, `/.env.production`, `/.env.backup` i `/.git/config` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
 
+ARTEX sprawdza, czy zgadnięty plik nie wygląda obco. Dlatego przynęty mają typowe nagłówki Twojej aplikacji, na przykład `Server`, i różnią się między katalogami. Ciasteczka nigdy nie są kopiowane. SableWarden uczy się nagłówków z ostatnich stron, więc po restarcie potrzebuje kilku wizyt.
+
 ### Przynęty pasujące do Twojej strony
 
 Otwórz **Przynęty** w panelu i naciśnij **Sprawdź moją stronę**. SableWarden czyta stronę główną aplikacji, zgaduje, na czym jest zbudowana, i proponuje do pięciu kolejnych przynęt ze stałej listy, na przykład stare ustawienia WordPressa albo ustawienia narzędzia AI do kodowania. Najpierw pokazuje ścieżki, o które goście już pytali.
@@ -182,15 +193,16 @@ Jeden alert na odwiedzającego i poziom na godzinę, łącznie najwyżej 20 na g
 
 ## Prywatność
 
-Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydentami, które wyślesz do swojego AI. Log zawiera tylko podejrzane żądania: adres, ścieżkę, metodę i user agenta, nigdy treść ani parametry zapytania. Logi ogranicza rozmiar (około 50 MB każdy), a nie wiek wpisów. Adresy IP to dane osobowe według RODO, więc uwzględnij to w polityce prywatności.
+Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydentami, które wyślesz do swojego AI. Log zawiera tylko podejrzane żądania: adres, ścieżkę, metodę i user agenta, nigdy treść ani parametry zapytania. Przy wzorcu ataku jest tylko jego rodzaj. Logi ogranicza rozmiar (około 50 MB każdy), a nie wiek wpisów. Adresy IP to dane osobowe według RODO, więc uwzględnij to w polityce prywatności.
 
 ## Znane ograniczenia
 
 * Testy obejmują tylko symulowanych odwiedzających, nie prawdziwy atak ARTEX.
-* Agent, który nie otworzy przynęty i działa powoli, nie zostanie zauważony.
+* Agent, który nie otworzy przynęty i trafi na mniej niż 60 nieistniejących stron w godzinę, nie zostanie zauważony.
+* Wzorce ataków obejmują tylko typowe postacie. Są zgłaszane, a nie zatrzymywane, i czasem pasuje do nich niewinny tekst.
 * Atakujący, który zmieni adres i program, a nie użyje podłożonych danych, będzie widoczny jako osobni goście.
 * Wiele osób za jednym adresem (biuro, sieć komórkowa) ma wspólny wynik.
-* Podłożone dane są szukane tylko w pierwszych 64 KB treści i nie w treści skompresowanej.
+* Podłożone dane są szukane tylko w pierwszych 64 KB treści także po rozpakowaniu gzip i deflate. Innej kompresji nie czytamy.
 * SableWarden to kolejny element między odwiedzającymi a stroną, który może zawieść. Zacznij od strony testowej.
 * Zwiadowca i propozycje przynęt były sprawdzane tylko na lokalnych stronach testowych.
 * Połączenie z AI sprawdzono tylko na symulowanych usługach.

@@ -1,6 +1,6 @@
 # SableWarden
 
-[Polska wersja](README.pl.md) | [Roadmap](ROADMAP.md)
+[Polska wersja](README.pl.md) | [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Roadmap](ROADMAP.md)
 
 SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 
@@ -41,7 +41,12 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | A planted credential is used, anywhere on the site | 100 |
 | User agent of a known AI attack tool | 50 |
 | A decoy is opened | 40, then 5 for each further one, at most 55 |
+| Several kinds of attack in requests, such as SQL injection | 20, then 15 for each further kind, at most 50 |
+| Mark of an attack tool in an address or header | 40 |
 | Scanner user agent | 20 |
+| 20 refused logins in an hour (status 401) | 20 |
+| 5 user agents among missing pages and decoys in an hour | 20 |
+| 60 missing or forbidden pages in an hour | 15 |
 | 20 missing or forbidden pages in a minute | 15 |
 | 40 different pages in a minute | 10 |
 | 300 requests in a minute | 10 |
@@ -62,6 +67,10 @@ Run in watch mode first. `sablewarden report` and the panel show `would_block` w
 * Private addresses, trusted proxies and Cloudflare are never blocked, because a wrong `trusted_proxies` could lock everyone out. Attackers who come through Cloudflare WARP are therefore not blocked either.
 * Connections that are already open, such as WebSockets, are not cut.
 * Serve the site over HTTPS. Browsers send the headers that expose forged requests only over HTTPS.
+
+### Slow down instead of blocking
+
+`-slow` or `SABLEWARDEN_SLOW=true` limits visitors who reached 50 points to 60 pages a minute, without pictures and scripts. After that they get status 429 and the time to wait. Decoys still answer. Everyone else is never limited, so this is no protection against floods. People behind the same address as an attacker can be slowed down too. It is off by default.
 
 ## Panel
 
@@ -99,7 +108,7 @@ Attack tools often change their address. The Watcher joins findings that belong 
 
 ## Check your own site
 
-The Scout looks at your site from the outside and lists common mistakes: files with secrets, a public Git folder or backup, open debugging pages, missing security headers, unsafe login cookies, weak HTTPS and PHP versions without security updates. Each result says what to do. The next run shows what is new and what was repaired.
+The Scout looks at your site from the outside and lists common mistakes: files with secrets, a public Git folder or backup, open debugging pages, missing security headers, unsafe login cookies, secret keys in JavaScript, public API descriptions, weak HTTPS and PHP versions without security updates. Each result says what to do. The next run shows what is new and what was repaired.
 
 Set the public address, start SableWarden and press **Check my site** in the panel:
 
@@ -114,7 +123,7 @@ Or run it in a terminal or in CI, with the same data directory:
 ```
 
 * It works only on a site that proves it is yours. If SableWarden stands in front of it, this happens by itself. Otherwise the Scout shows a text to publish in `/.well-known/sablewarden.txt`.
-* It only reads: about 50 GET requests, no logins, no forms, no exploits, and it does not follow links to other sites.
+* It only reads: about 60 GET requests, no logins, no forms, no exploits, and it does not follow links to other sites.
 * It also sees real files hidden behind a decoy. The report never holds the content of a file or the value of a cookie.
 * It checks a fixed list on the first page and at known paths. An empty result does not prove that the site is safe.
 * A firewall in front of the site may block some requests. Those paths are listed as not checked if the firewall answers with an error 429 or 5xx, but a plain 403 or 404 looks as if the file is not there.
@@ -158,6 +167,8 @@ sablewarden test-ai
 
 `/.env`, `/.env.production`, `/.env.backup` and `/.git/config` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
 
+ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
+
 ### Decoys that fit your site
 
 Open **Decoys** in the panel and press **Look at my site**. SableWarden reads the first page of your application, guesses what it is built with and proposes up to five more decoys from a fixed list, for example old WordPress settings or the settings of an AI coding tool. Paths that visitors already asked for come first.
@@ -182,15 +193,16 @@ One alert per visitor and level per hour, and at most 20 per hour in total. Ever
 
 ## Privacy
 
-Everything stays on your server, apart from the alerts you turn on and the incidents you send to your AI. The log holds only suspicious requests: address, path, method and user agent, never bodies or query strings. The logs are limited to about 50 MB each by size, not by age. IP addresses are personal data under the GDPR, so mention this in your privacy policy.
+Everything stays on your server, apart from the alerts you turn on and the incidents you send to your AI. The log holds only suspicious requests: address, path, method and user agent, never bodies or query strings. For an attack pattern it holds only the kind of attack. The logs are limited to about 50 MB each by size, not by age. IP addresses are personal data under the GDPR, so mention this in your privacy policy.
 
 ## Known limits
 
 * Tested with simulated visitors only, not against a real ARTEX run.
-* An agent that opens no decoy and moves slowly is not noticed.
+* An agent that opens no decoy and causes fewer than 60 missing pages in an hour is not noticed.
+* Attack patterns cover common forms only. They are reported, not stopped, and a harmless text can look like one.
 * An attacker who changes the address and the program, and uses no planted credential, appears as separate visitors.
 * Many people behind one address (an office, a mobile network) share one score.
-* Planted credentials are searched only in the first 64 KB of a body, and not in compressed bodies.
+* Planted credentials are searched only in the first 64 KB of a body, also after unpacking gzip and deflate. Other compression is not read.
 * SableWarden is one more part that can fail between visitors and your site. Try it on a test site first.
 * The Scout and the decoy proposals were tested on local test sites only.
 * The AI connection was tested with simulated services only.

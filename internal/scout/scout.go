@@ -27,6 +27,8 @@ const (
 	perRequest = 10 * time.Second
 	pause      = 100 * time.Millisecond
 	maxBody    = 64 << 10
+	maxScript  = 4 << 20
+	maxScripts = 10
 	maxFails   = 5 // unanswered requests in a row
 )
 
@@ -112,6 +114,7 @@ func Run(ctx context.Context, o Options) (*Report, error) {
 	r.versions(home)
 	r.cors(ctx)
 	r.transport(ctx, home)
+	r.scripts(ctx, home)
 	for i, p := range probes {
 		if ctx.Err() != nil || r.fails >= maxFails {
 			for _, rest := range probes[i:] {
@@ -131,6 +134,10 @@ func Run(ctx context.Context, o Options) (*Report, error) {
 
 // get asks for one path of the site and never follows a redirect.
 func (r *run) get(ctx context.Context, path string, h http.Header) (*answer, error) {
+	return r.read(ctx, path, h, maxBody)
+}
+
+func (r *run) read(ctx context.Context, path string, h http.Header, limit int64) (*answer, error) {
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
@@ -153,7 +160,7 @@ func (r *run) get(ctx context.Context, path string, h http.Header) (*answer, err
 		return nil, err
 	}
 	defer resp.Body.Close()
-	b, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+	b, err := io.ReadAll(io.LimitReader(resp.Body, limit))
 	if err != nil && len(b) == 0 {
 		return nil, err
 	}

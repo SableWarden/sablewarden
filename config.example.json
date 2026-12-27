@@ -9,6 +9,7 @@
   "disabled_decoys": [],
   "alerts": { "min_level": "high", "language": "en" },
   "blocking": { "enabled": false, "duration": "15m", "max_active": 100 },
+  "slow": false,
   "panel": "127.0.0.1:9090",
   "ai": { "provider": "", "model": "", "url": "", "key_file": "", "daily_limit": 50, "share_addresses": false }
 }

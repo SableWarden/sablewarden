@@ -25,6 +25,7 @@ type Config struct {
 	DisabledDecoys []string `json:"disabled_decoys"`
 	Alerts         Alerts   `json:"alerts"`
 	Blocking       Blocking `json:"blocking"`
+	Slow           bool     `json:"slow"` // answer suspicious visitors who ask too fast with 429
 	Panel          string   `json:"panel"`
 	AI             AI       `json:"ai"`
 
@@ -117,12 +118,14 @@ func Load(file string) (Config, error) {
 			*dst = v
 		}
 	}
-	if v := os.Getenv("SABLEWARDEN_BLOCKING"); v != "" {
-		on, err := strconv.ParseBool(v)
-		if err != nil {
-			return c, fmt.Errorf("SABLEWARDEN_BLOCKING must be true or false, not %q", v)
+	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_SLOW": &c.Slow} {
+		if v := os.Getenv(name); v != "" {
+			on, err := strconv.ParseBool(v)
+			if err != nil {
+				return c, fmt.Errorf("%s must be true or false, not %q", name, v)
+			}
+			*dst = on
 		}
-		c.Blocking.Enabled = on
 	}
 	if v := os.Getenv("SABLEWARDEN_AI_DAILY_LIMIT"); v != "" {
 		n, err := strconv.Atoi(v)
