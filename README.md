@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96" height="96">
+
 # SableWarden
 
 [Polska wersja](README.pl.md) | [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Roadmap](ROADMAP.md)
