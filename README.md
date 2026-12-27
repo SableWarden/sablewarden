@@ -6,7 +6,7 @@
 
 SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 
-**By default it only watches.** You can turn on temporary automatic blocks once you trust what it reports. It does not replace updates, MFA, a WAF or secret rotation.
+**By default it only watches.** You can turn on temporary automatic blocks and a limit against floods once you trust what it reports. It does not replace updates, MFA, a WAF or secret rotation.
 
 ![The panel with sample data](docs/panel.png)
 
@@ -66,7 +66,10 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | 300 requests in a minute | 10 |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
 
-50 points is medium, 80 is high. Without a planted credential or an attack tool user agent the score stops at 79, so an ordinary scanner is never high. Signals expire after an hour.
+| 5 different attack requests in an hour that only a program can have sent | 60 |
+| 300 requests over the limit in a minute from a program (with `blocking.rate` 30) | 80 |
+
+50 points is medium, 80 is high. Without a planted credential, an attack tool user agent or one of the last two signals the score stops at 79. Signals expire after an hour.
 
 Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
 
@@ -78,7 +81,14 @@ A credential that a forged link or a hostile page could have sent is reported as
 
 Run in watch mode first. `sablewarden report` and the panel show `would_block` where a block would have happened. When that looks right, add `-block` or set `SABLEWARDEN_BLOCKING=true`.
 
-* Only strong evidence blocks: a planted credential used by a program or in the decoy panel, or an AI attack tool user agent together with a decoy. Ordinary scanners are not blocked automatically.
+* Four things block:
+  * a planted credential used by a program or in the decoy panel,
+  * an AI attack tool user agent together with a decoy,
+  * **five different attack requests in an hour**, for example SQL injection attempts or decoys,
+  * **a flood** that goes on after the answer 429.
+* One visitor may send 30 requests a second for longer than a moment (`SABLEWARDEN_BLOCK_RATE`, 0 for no limit). Pictures and scripts count as a fifth. The rest gets status 429. Raise it for a large office behind one address.
+* The last two block only programs. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](docs/threat-model.md#attacks-on-sablewarden-itself)
+* Google, Bing, Apple, Yandex and Baidu are recognised through DNS, and a block of their crawlers is lifted at once.
 * If the credential was given to another address, both are blocked.
 * A block lasts 15 minutes (`SABLEWARDEN_BLOCK_DURATION`, from 1m to 24h) and at most 100 automatic blocks are active at once (`blocking.max_active`).
 * Private addresses, trusted proxies and Cloudflare are never blocked, because a wrong `trusted_proxies` could lock everyone out. Attackers who come through Cloudflare WARP are therefore not blocked either.
@@ -87,7 +97,7 @@ Run in watch mode first. `sablewarden report` and the panel show `would_block` w
 
 ### Slow down instead of blocking
 
-`-slow` or `SABLEWARDEN_SLOW=true` limits visitors who reached 50 points to 60 pages a minute, without pictures and scripts. After that they get status 429 and the time to wait. Decoys still answer. Everyone else is never limited, so this is no protection against floods. People behind the same address as an attacker can be slowed down too. It is off by default.
+`-slow` or `SABLEWARDEN_SLOW=true` limits visitors who reached 50 points to 60 pages a minute, without pictures and scripts. After that they get status 429 and the time to wait. Decoys still answer. Everyone else is never limited by this. Without a finding of their own, for example after a hostile page, visitors get 300 pages. People behind the same address as an attacker can be slowed down too. It is off by default.
 
 ## Panel
 

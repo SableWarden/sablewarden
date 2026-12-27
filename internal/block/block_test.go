@@ -1,6 +1,7 @@
 package block
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log/slog"
@@ -150,5 +151,85 @@ func TestTimedException(t *testing.T) {
 	l.Except(p, time.Hour) // must not shorten a lasting exception
 	if _, x := l.Snapshot(); len(x) != 1 || !x[0].Until.IsZero() {
 		t.Error(x)
+	}
+}
+
+func TestOneNetworkCannotUseUpTheLimit(t *testing.T) {
+	l, now, _ := list(t, "", true, 10)
+	for i := range 8 {
+		want := "blocked"
+		if i >= 5 {
+			want = "limit_reached"
+		}
+		if r := l.Enforce(ev(fmt.Sprintf("2001:db8:1:%x::", i))); r != want {
+			t.Errorf("%d: %s", i, r)
+		}
+	}
+	for i := range 5 {
+		*now = now.Add(time.Second)
+		if r := l.Enforce(ev(fmt.Sprintf("198.51.%d.1", i))); r != "blocked" {
+			t.Errorf("another network: %s", r)
+		}
+	}
+	// All places are taken: proof goes before behaviour, behaviour does not.
+	if r := l.Enforce(ev("192.0.2.1")); r != "limit_reached" {
+		t.Error(r)
+	}
+	proof := ev("192.0.2.1")
+	proof.Reason = detect.SigCanary
+	if r := l.Enforce(proof); r != "blocked" || l.Check(ip("192.0.2.1")) == 0 {
+		t.Error(r)
+	}
+	if b, _ := l.Snapshot(); len(b) != 10 {
+		t.Error(len(b))
+	}
+}
+
+func TestSearchEngineIsLetThrough(t *testing.T) {
+	l, _, acts := list(t, "", true, 5)
+	done := make(chan bool, 2)
+	l.opt.Known = func(a netip.Addr) bool { defer func() { done <- true }(); return a == ip("198.51.100.1") }
+	for _, a := range []string{"198.51.100.1", "198.51.100.2"} {
+		e := ev(a)
+		e.Address = e.Client
+		l.Enforce(e)
+		<-done
+	}
+	for range 100 {
+		if l.Check(ip("198.51.100.1")) == 0 {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if l.Check(ip("198.51.100.1")) != 0 || l.Check(ip("198.51.100.2")) == 0 {
+		t.Fatal(*acts)
+	}
+	if r := l.Enforce(ev("198.51.100.1")); r != "exception" {
+		t.Error(r)
+	}
+}
+
+type names map[string]string
+
+func (n names) LookupAddr(_ context.Context, a string) ([]string, error) { return []string{n[a]}, nil }
+func (n names) LookupNetIP(_ context.Context, _, h string) ([]netip.Addr, error) {
+	if a, ok := n[h]; ok {
+		return []netip.Addr{ip(a)}, nil
+	}
+	return nil, nil
+}
+
+func TestSearchEngineNamesMustLeadBack(t *testing.T) {
+	dns := names{
+		"66.249.66.1": "crawl-66-249-66-1.googlebot.com.", "crawl-66-249-66-1.googlebot.com": "66.249.66.1",
+		"198.51.100.1": "crawl-66-249-66-1.googlebot.com.", // a lie in the attacker's own DNS
+		"198.51.100.2": "googlebot.com.evil.example.", "googlebot.com.evil.example": "198.51.100.2",
+		"198.51.100.3": "evilgooglebot.com.", "evilgooglebot.com": "198.51.100.3",
+		"198.51.100.4": "4.bc.googleusercontent.com.", "4.bc.googleusercontent.com": "198.51.100.4",
+	}
+	for a := range dns {
+		if addr, err := netip.ParseAddr(a); err == nil && searchEngine(context.Background(), addr, dns) != (a == "66.249.66.1") {
+			t.Error(a)
+		}
 	}
 }

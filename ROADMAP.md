@@ -41,10 +41,22 @@ Status: built, tested with simulated traffic only.
 * [Incident reports](docs/integrations.md) for a CERT, MITRE ATT&CK numbers, export as STIX, ECS and CSV.
 * [A repeatable measurement](docs/benchmark.md) with the attackers that we miss, and a [threat model](docs/threat-model.md).
 
+## v0.7: automatic blocking that is hard to abuse
+
+Status: built, tested with real scanners on a closed test shop and with simulated traffic.
+
+* Automatic blocks for a series of attacks, such as SQL injection, and for floods. Off by default, as before.
+* Tests in which somebody tries to get an innocent visitor, a search engine or a whole office blocked.
+* Repaired: several ways to abuse version 0.6, listed in the [threat model](docs/threat-model.md).
+
 ## Next
 
 [Why this direction](docs/direction.md)
 
+* **Against junk accounts:** a list of disposable email domains, and ready code to refuse them in a sign up form.
+* **One click help for other layers:** rules for Cloudflare that the owner reviews and adds with a button, and for other hosting providers a file and a guide.
+* **Recommended tools:** what to use beside SableWarden, and what for.
+* **Skills for coding assistants**, in a repository of their own: what to protect in an application and how, for people who build with AI.
 * Runs of real agents in a closed network.
 * Sharing proven attackers between installations that choose it.
 
@@ -107,10 +119,22 @@ Stan: gotowe, sprawdzone tylko na symulowanym ruchu.
 * [Raporty o incydentach](docs/pl/integrations.md) dla CERT, numery MITRE ATT&CK, eksport do STIX, ECS i CSV.
 * [Powtarzalny pomiar](docs/pl/benchmark.md) razem z atakującymi, których nie widzimy, i [model zagrożeń](docs/pl/threat-model.md).
 
+## v0.7: automatyczne blokowanie, które trudno nadużyć
+
+Stan: gotowe, sprawdzone na prawdziwych skanerach w zamkniętym sklepie testowym i na symulowanym ruchu.
+
+* Automatyczne blokady za serię ataków, na przykład SQL injection, i za zalewanie strony. Jak dotąd domyślnie wyłączone.
+* Testy, w których ktoś próbuje doprowadzić do zablokowania niewinnego gościa, wyszukiwarki lub całego biura.
+* Naprawione: kilka sposobów nadużycia wersji 0.6, opisanych w [modelu zagrożeń](docs/pl/threat-model.md).
+
 ## Dalej
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
+* **Przeciw śmieciowym kontom:** lista domen z jednorazową pocztą i gotowy kod, który odrzuci je w formularzu rejestracji.
+* **Pomoc jednym kliknięciem w innych miejscach:** reguły dla Cloudflare, które właściciel przegląda i dodaje przyciskiem, a dla innych hostingów plik i instrukcja.
+* **Polecane narzędzia:** czego używać obok SableWardena i do czego.
+* **Skille dla asystentów kodowania**, w osobnym repozytorium: co i jak chronić w aplikacji, dla osób, które budują z AI.
 * Uruchomienie prawdziwych agentów w zamkniętej sieci.
 * Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą.
 

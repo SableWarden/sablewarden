@@ -38,7 +38,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.6.0"
+const version = "0.7.0"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -166,7 +166,7 @@ func run(args []string) error {
 	}
 	blocks, err := block.Open(block.Options{
 		File: filepath.Join(cfg.DataDir, "blocks.json"), Auto: cfg.Blocking.Enabled, For: cfg.BlockFor,
-		Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log,
+		Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log, Known: block.SearchEngine,
 		Audit: record,
 	})
 	if err != nil {
@@ -202,6 +202,7 @@ func run(args []string) error {
 		ui.Record(e)
 		notifier.Notify(e)
 	})
+	engine.Limit(cfg.Blocking.Rate)
 	ln, err := proxy.Listen(cfg.Listen)
 	if err != nil {
 		return err

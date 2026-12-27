@@ -99,16 +99,26 @@ func (n *Notifier) Close(ctx context.Context) {
 func (n *Notifier) run() {
 	defer close(n.done)
 	for e := range n.queue {
-		if !n.allow(e, time.Now()) {
-			continue
-		}
+		was := n.muted
 		text := Text(e, n.cfg.Language)
+		if !n.allow(e, time.Now()) {
+			if was || !n.muted {
+				continue
+			}
+			// Somebody may cause many alerts on purpose, to hide the one that matters.
+			text = quiet[n.cfg.Language]
+		}
 		for _, s := range n.senders {
 			if err := n.post(s, text, e); err != nil {
 				n.log.Error("alert not delivered", "channel", s.name, "error", err)
 			}
 		}
 	}
+}
+
+var quiet = map[string]string{
+	"en": "SableWarden: many alerts in one hour, so further ones are not sent for now. This can be done on purpose to hide an attack. Look at the panel.",
+	"pl": "SableWarden: dużo alertów w ciągu godziny, więc kolejne na razie nie będą wysyłane. Ktoś może to robić celowo, żeby ukryć atak. Zajrzyj do panelu.",
 }
 
 // allow drops repeats about the same visitor and caps the hourly total.
@@ -177,6 +187,8 @@ var polish = map[string]string{
 	detect.SigFalseBrowser: "program udaje przeglądarkę",
 	detect.SigAPISearch:    "czytanie opisów strony i jej API",
 	detect.SigThinking:     "praca krokami z przerwami na myślenie",
+	detect.SigSeries:       "seria różnych ataków wysłanych przez program",
+	detect.SigFlood:        "zalewanie strony żądaniami",
 }
 
 // actions explains what was done, in English and Polish.

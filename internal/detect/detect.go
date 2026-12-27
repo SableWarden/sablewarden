@@ -31,6 +31,8 @@ const (
 	SigSlow       = "slow_search"
 	SigLogins     = "many_failed_logins"
 	SigDisguise   = "changing_user_agent"
+	SigSeries     = "attack_series"
+	SigFlood      = "request_flood"
 )
 
 const (
@@ -40,14 +42,18 @@ const (
 	maxPaths     = 40
 	maxRequests  = 300
 	maxPatterns  = 3
-	slowErrors   = 60 // in an hour, so patient tools are noticed too
-	slowLogins   = 20 // in an hour
-	guessLogins  = 50 // in an hour, on a page for signing in
-	slowAgents   = 5  // different user agents among missing pages in an hour
-	slowPages    = 60 // pages in a minute that a suspicious visitor still gets
+	slowErrors   = 60  // in an hour, so patient tools are noticed too
+	slowLogins   = 20  // in an hour
+	guessLogins  = 50  // in an hour, on a page for signing in
+	slowAgents   = 5   // different user agents among missing pages in an hour
+	slowPages    = 60  // pages in a minute that a suspicious visitor still gets
+	seriesLength = 5   // different attack requests in an hour that only a program can send
+	linkedPages  = 300 // the same as slowPages when a page elsewhere may be the cause
+	burst        = 10  // seconds of full speed before the limit of requests is felt
 	maxDecoys    = 4
 	maxOrigins   = 8
-	weakCeiling  = 79 // without strong evidence a visitor never reaches "high"
+	maxFindings  = 500 // of one network in an hour
+	weakCeiling  = 79  // without strong evidence a visitor never reaches "high"
 	mediumPoints = 50
 	highPoints   = 80
 )
@@ -71,10 +77,11 @@ type Event struct {
 
 // Evidence is proof strong enough for an automatic block.
 type Evidence struct {
-	Client netip.Addr
-	Origin netip.Addr // the address that first received the credential, if any
-	Reason string
-	Score  int
+	Client  netip.Addr
+	Address netip.Addr // the full address behind Client
+	Origin  netip.Addr // the address that first received the credential, if any
+	Reason  string
+	Score   int
 }
 
 // Request holds what the engine needs to know. Query strings are left out on purpose.
@@ -84,6 +91,13 @@ type Request struct {
 
 	Referred     bool // sent by following a link on this site
 	FalseBrowser bool // claims to be a browser and lacks its headers
+
+	// Own means that no link, picture or page could have made an innocent person's
+	// browser send this. Only such requests count towards a block for behaviour.
+	Own    bool
+	Size   int  // length of the address, because long ones cost more to check
+	Linked bool // caused by another website
+	Shared bool // the address seems to stand for many visitors, so it is never blocked
 }
 
 type client struct {
@@ -96,6 +110,15 @@ type client struct {
 	reading     reading
 	seen        time.Time
 	signals     map[string]*signal
+	own         bool // has a finding that nobody else could have caused
+	refused     int  // own requests over the limit in this minute
+	buckets     [2]bucket
+}
+
+// bucket fills up with time and is emptied by requests.
+type bucket struct {
+	left float64
+	at   time.Time
 }
 
 // hour counts over a longer time than the window of a minute.
@@ -103,6 +126,7 @@ type hour struct {
 	start          time.Time
 	errors, agents set
 	falsePages     set
+	attacks        set // different attack requests, only those that count as own
 	logins         int
 	guesses        int // refused logins on a page for signing in
 }
@@ -134,14 +158,22 @@ type Engine struct {
 	now        func() time.Time
 	enforce    func(Evidence) string
 	emit       func(Event)
+	rate       float64 // requests a second that one visitor may send, 0 for no limit
+
+	quotaStart time.Time
+	quota      map[netip.Prefix]int // findings of each network in this hour
 }
 
 // New returns an engine that calls emit for each new finding. It calls enforce, which may
 // be nil, each time strong evidence is seen, also when it is not new. The result of
 // enforce becomes the action of the event.
 func New(maxClients int, enforce func(Evidence) string, emit func(Event)) *Engine {
-	return &Engine{clients: map[netip.Addr]*client{}, maxClients: maxClients, now: time.Now, enforce: enforce, emit: emit}
+	return &Engine{clients: map[netip.Addr]*client{}, maxClients: maxClients, now: time.Now, enforce: enforce, emit: emit, quota: map[netip.Prefix]int{}}
 }
+
+// Limit sets how many requests a second one visitor may send for longer than a moment.
+// Call it before the first request.
+func (e *Engine) Limit(rate int) { e.rate = float64(rate) }
 
 // UseClock replaces the clock, so that a test can play hours of traffic in a moment. Call
 // it before the first request.
@@ -194,13 +226,16 @@ func (e *Engine) Status(r Request, status int) {
 			if c.hour.logins++; c.hour.logins >= slowLogins {
 				out = c.add(out, now, SigLogins, 20, 0, "", fmt.Sprintf("%d or more refused logins in an hour", slowLogins))
 			}
-			if signIn.MatchString(strings.ToLower(r.Path)) {
+			if SignIn(r.Path) {
 				c.hour.guesses++
 			}
 			if c.hour.guesses >= guessLogins {
 				out = c.add(out, now, SigLogins, 20, 30, "guessing", fmt.Sprintf("%d or more refused logins in an hour", guessLogins))
 			}
 			return out
+		}
+		if scannerUA(strings.ToLower(r.UserAgent)) != "" { // it even says that it is one
+			out = c.series(out, now, r, r.Path)
 		}
 		if c.errors.add(r.Path, maxErrors) {
 			out = c.add(out, now, SigErrors, 15, 0, "", fmt.Sprintf("%d or more missing or forbidden pages in a minute", maxErrors))
@@ -215,6 +250,9 @@ func (e *Engine) Status(r Request, status int) {
 // A program with an expired key is refused all day too, so only pages for people count.
 var signIn = regexp.MustCompile(`log-?in|sign-?in|logon|session|password`)
 
+// SignIn reports whether a path looks like a page for signing in.
+func SignIn(path string) bool { return signIn.MatchString(strings.ToLower(path)) }
+
 // disguise notices a visitor that searches for hidden pages under many names. People
 // behind one address also use many browsers, but they rarely all ask for missing pages.
 func (c *client) disguise(out []Event, now time.Time, r Request) []Event {
@@ -224,9 +262,60 @@ func (c *client) disguise(out []Event, now time.Time, r Request) []Event {
 	return out
 }
 
+// series counts different attack requests. Anyone can hide one in a link, but nobody can
+// make another person send several of them as a program.
+func (c *client) series(out []Event, now time.Time, r Request, request string) []Event {
+	if r.Own && request != "" && c.hour.attacks.add(request, seriesLength) {
+		out = c.add(out, now, SigSeries, 60, 0, "", fmt.Sprintf("%d or more different attack requests in an hour, and no link or page could have caused them", seriesLength))
+	}
+	return out
+}
+
+// Flood counts a request against the limit of the visitor and returns how long to wait
+// when the limit is used up. Requests that another website caused have a limit of their
+// own, so a hostile page cannot use up that of the person who opened it.
+func (e *Engine) Flood(r Request) (wait time.Duration) {
+	if e.rate <= 0 {
+		return 0
+	}
+	cost, which := 1.0, 0
+	if Static(r.Path) {
+		cost = 0.2 // one page can need a hundred of them
+	}
+	cost += float64(r.Size / 4096)
+	if r.Linked {
+		which = 1
+	}
+	e.update(r, func(c *client, now time.Time) (out []Event) {
+		b := &c.buckets[which]
+		if b.at.IsZero() {
+			b.left = e.rate * burst
+		}
+		b.left = min(e.rate*burst, b.left+e.rate*max(0, now.Sub(b.at).Seconds()))
+		b.at = now
+		if b.left >= cost {
+			b.left -= cost
+			return nil
+		}
+		wait = time.Duration((cost - b.left) / e.rate * float64(time.Second))
+		if r.Linked {
+			return c.add(out, now, SigRate, 10, 0, "linked", fmt.Sprintf("another website makes this browser send more than %g requests a second", e.rate))
+		}
+		out = c.add(out, now, SigRate, 40, 30, "limit", fmt.Sprintf("more than %g requests a second for longer than a moment", e.rate))
+		if r.Own {
+			if c.refused++; float64(c.refused) >= e.rate*burst {
+				out = c.add(out, now, SigFlood, 80, 0, "", fmt.Sprintf("a program sent %g requests over the limit in a minute and did not stop", e.rate*burst))
+			}
+		}
+		return out
+	})
+	return wait
+}
+
 // Content records marks of an attack tool and kinds of attack in a request. Anyone can
-// put them into a link, so they never count as proof.
-func (e *Engine) Content(r Request, probe, tool string, kinds []string) {
+// put them into a link, so one alone proves nothing. request tells different requests
+// apart and is not stored. It is empty when the text may be an honest message.
+func (e *Engine) Content(r Request, probe, tool string, kinds []string, request string) {
 	if probe == "" && len(kinds) == 0 {
 		return
 	}
@@ -238,16 +327,21 @@ func (e *Engine) Content(r Request, probe, tool string, kinds []string) {
 			}
 		}
 		for _, k := range kinds {
-			out = c.add(out, now, SigPattern, 20, 15, k, "tried an attack: "+k)
+			extra := 15
+			if request == "" { // the sender of a message is rarely the one who wrote it
+				extra = 0
+			}
+			out = c.add(out, now, SigPattern, 20, extra, k, "tried an attack: "+k)
 		}
-		return out
+		return c.series(out, now, r, request)
 	})
 }
 
 // Slow returns how long a suspicious visitor who asks too fast should wait, or zero.
 // first is true once in a minute. A hostile page could make an innocent person's browser
 // open decoys, so the limit leaves enough room for a person. A credential that such a
-// page could have sent does not count at all.
+// page could have sent does not count at all, and a visitor without a finding of their
+// own gets even more room.
 func (e *Engine) Slow(a netip.Addr) (wait time.Duration, first bool) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -261,16 +355,21 @@ func (e *Engine) Slow(a netip.Addr) (wait time.Duration, first bool) {
 			total += s.points
 		}
 	}
-	if total < mediumPoints {
+	limit := linkedPages
+	if c.own {
+		limit = slowPages
+	}
+	if total < mediumPoints || c.pages <= limit {
 		return 0, false
 	}
-	return c.windowStart.Add(window).Sub(now), c.pages == slowPages+1
+	return c.windowStart.Add(window).Sub(now), c.pages == limit+1
 }
 
 // Decoy records a visit to a fake resource.
 func (e *Engine) Decoy(r Request, name string) {
 	e.update(r, func(c *client, now time.Time) []Event {
-		return c.disguise(c.add(nil, now, SigDecoy, 40, 5, name, "opened the decoy "+name), now, r)
+		out := c.disguise(c.add(nil, now, SigDecoy, 40, 5, name, "opened the decoy "+name), now, r)
+		return c.series(out, now, r, r.Path)
 	})
 }
 
@@ -315,23 +414,30 @@ func (e *Engine) updateFrom(r Request, origin netip.Addr, fn func(*client, time.
 	}
 	c.seen = now
 	if now.Sub(c.windowStart) >= window {
-		c.windowStart, c.requests, c.pages = now, 0, 0
+		c.windowStart, c.requests, c.pages, c.refused = now, 0, 0, 0
 		c.paths, c.errors = set{}, set{}
 	}
 	if now.Sub(c.hour.start) >= time.Hour {
-		c.hour = hour{start: now, errors: set{}, agents: set{}, falsePages: set{}}
+		c.hour = hour{start: now, errors: set{}, agents: set{}, falsePages: set{}, attacks: set{}}
 	}
 	for k, s := range c.signals {
 		if now.Sub(s.at) >= signalTTL {
 			delete(c.signals, k)
 		}
 	}
+	if len(c.signals) == 0 {
+		c.own = false
+	}
 	events := fn(c, now)
+	c.own = c.own || r.Own && len(events) > 0
 	proof, strong := c.evidence(now)
+	events = e.ration(events, key, now)
 	e.mu.Unlock()
 	action := ""
-	if strong && e.enforce != nil {
-		proof.Client, proof.Origin = key, origin
+	if strong && r.Shared {
+		action = "protected"
+	} else if strong && e.enforce != nil {
+		proof.Client, proof.Address, proof.Origin = key, r.Client.Unmap(), origin
 		action = e.enforce(proof)
 	}
 	for _, ev := range events {
@@ -342,6 +448,40 @@ func (e *Engine) updateFrom(r Request, origin netip.Addr, fn func(*client, time.
 		ev.Method, ev.Path, ev.UserAgent = Clean(r.Method, 16), Clean(r.Path, 200), Clean(r.UserAgent, 200)
 		e.emit(ev)
 	}
+}
+
+// ration limits the findings of one network, so nobody with many addresses can fill the
+// log and push out what happened before.
+func (e *Engine) ration(events []Event, client netip.Addr, now time.Time) []Event {
+	if len(events) == 0 {
+		return events
+	}
+	if now.Sub(e.quotaStart) >= time.Hour || len(e.quota) > 10000 {
+		e.quotaStart, e.quota = now, map[netip.Prefix]int{}
+	}
+	network := Network(client)
+	kept := events[:0]
+	for _, ev := range events {
+		n := e.quota[network]
+		if n >= maxFindings && (ev.Level != "high" || n >= 2*maxFindings) {
+			continue
+		}
+		if e.quota[network]++; n == maxFindings-1 {
+			ev.Detail += ". Further findings about " + network.String() + " are left out for up to an hour, except some with high risk"
+		}
+		kept = append(kept, ev)
+	}
+	return kept
+}
+
+// Network is the wider range that one customer often controls.
+func Network(a netip.Addr) netip.Prefix {
+	bits := 24
+	if a.Is6() {
+		bits = 48
+	}
+	p, _ := a.Prefix(bits)
+	return p
 }
 
 // evict removes idle visitors, then unremarkable ones, until a tenth of the space is free.
@@ -400,7 +540,7 @@ func (c *client) evidence(now time.Time) (Evidence, bool) {
 	if score < highPoints {
 		return Evidence{}, false
 	}
-	for _, name := range []string{SigCanary, SigAgentUA} {
+	for _, name := range []string{SigCanary, SigAgentUA, SigSeries, SigFlood} {
 		if s := c.signals[name]; s != nil && s.at.Equal(now) {
 			return Evidence{Reason: name, Score: score}, true
 		}
@@ -413,7 +553,7 @@ func (c *client) score() (int, []string) {
 	var names []string
 	for k, s := range c.signals {
 		total += s.points
-		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA
+		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA || k == SigSeries || k == SigFlood
 		names = append(names, k)
 	}
 	sort.Strings(names)

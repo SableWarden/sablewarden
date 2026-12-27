@@ -32,11 +32,13 @@ type Outcome struct {
 	Name     string   `json:"name"`
 	About    string   `json:"about"`
 	Attack   bool     `json:"attack"`
-	Level    string   `json:"level"` // none, low, medium or high
+	Trick    bool     `json:"trick,omitempty"` // somebody tries to get this innocent visitor blocked
+	Level    string   `json:"level"`           // none, low, medium or high
 	Score    int      `json:"score"`
 	Proof    bool     `json:"proof"`    // evidence that would block the visitor
 	Requests int      `json:"requests"` // sent in total
 	After    int      `json:"after"`    // requests until the risk was medium, 0 for never
+	Until    int      `json:"until"`    // requests until the block, 0 for never
 	Signals  []string `json:"signals"`
 }
 
@@ -56,12 +58,31 @@ func (r *Result) Count() (noticed, attacks, suspected, ordinary int) {
 		if o.Noticed() {
 			n = 1
 		}
+		if o.Trick {
+			continue
+		}
 		if o.Attack {
 			attacks++
 			noticed += n
 		} else {
 			ordinary++
 			suspected += n
+		}
+	}
+	return
+}
+
+// Blocked returns how many attackers and how many innocent visitors would be blocked, and
+// in how many tricks somebody tried to cause that.
+func (r *Result) Blocked() (attackers, innocent, tricks int) {
+	for _, o := range r.Outcomes {
+		if o.Trick {
+			tricks++
+		}
+		if o.Proof && o.Attack {
+			attackers++
+		} else if o.Proof {
+			innocent++
 		}
 	}
 	return
@@ -82,14 +103,22 @@ func Run() (*Result, error) {
 	return res, nil
 }
 
+type kind int
+
+const (
+	attacker kind = iota
+	ordinary
+	trick // an innocent visitor whom somebody tries to get blocked
+)
+
 type scenario struct {
 	name, about string
-	attack      bool
+	kind        kind
 	play        func(*visit)
 }
 
 func play(app string, s scenario) (Outcome, error) {
-	o := Outcome{Name: s.name, About: s.about, Attack: s.attack, Level: "none"}
+	o := Outcome{Name: s.name, About: s.about, Attack: s.kind == attacker, Trick: s.kind == trick, Level: "none"}
 	cfg := config.Default()
 	cfg.Upstream, cfg.TrustedProxies, cfg.Trail = app, []string{"127.0.0.1"}, true
 	if err := cfg.Validate(); err != nil {
@@ -109,7 +138,12 @@ func play(app string, s scenario) (Outcome, error) {
 		return o, err
 	}
 	v := &visit{ip: "203.0.113.7", now: time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC), rand: rand.New(rand.NewPCG(1, 2)), https: true}
-	engine := detect.New(10000, func(detect.Evidence) string { o.Proof = true; return "would_block" }, func(e detect.Event) {
+	engine := detect.New(10000, func(detect.Evidence) string {
+		if !o.Proof {
+			o.Proof, o.Until = true, v.sent
+		}
+		return "would_block"
+	}, func(e detect.Event) {
 		if e.Score > o.Score {
 			o.Score, o.Level = e.Score, e.Level
 		}
@@ -120,6 +154,7 @@ func play(app string, s scenario) (Outcome, error) {
 			o.Signals = append(o.Signals, e.Signal)
 		}
 	})
+	engine.Limit(cfg.Blocking.Rate)
 	engine.UseClock(func() time.Time { return v.now })
 	v.handler = proxy.New(&cfg, m, d, engine, blocks, log)
 	s.play(v)
@@ -165,6 +200,7 @@ func (v *visit) do(method, path, body string, header ...string) (int, string) {
 	}
 	if v.browser {
 		r.Header.Set("Sec-Fetch-Site", "same-origin")
+		r.Header.Set("Accept-Language", "en")
 		if v.from != "" {
 			r.Header.Set("Referer", "https://shop.example"+v.from)
 		}
@@ -211,42 +247,38 @@ func site(w http.ResponseWriter, r *http.Request) {
 
 // Write prints the result as text, markdown or json.
 func (r *Result) Write(w io.Writer, format string) error {
-	noticed, attacks, suspected, ordinary := r.Count()
 	switch format {
 	case "json":
 		e := json.NewEncoder(w)
 		e.SetIndent("", "  ")
 		return e.Encode(r)
 	case "markdown":
-		for _, attack := range []bool{true, false} {
-			if attack {
-				fmt.Fprintf(w, "Attackers noticed: **%d of %d**\n\n| Attacker | Risk | Noticed after | Proof |\n|---|---|---|---|\n", noticed, attacks)
-			} else {
-				fmt.Fprintf(w, "\nOrdinary visitors suspected: **%d of %d**\n\n| Visitor | Risk | Suspected after | Proof |\n|---|---|---|---|\n", suspected, ordinary)
+		for i, g := range r.groups() {
+			if i > 0 {
+				fmt.Fprintln(w)
 			}
-			for _, o := range r.Outcomes {
-				if o.Attack == attack {
-					fmt.Fprintf(w, "| **%s.** %s | %s | %s | %s |\n", o.Name, o.About, o.risk(), o.when(), yes(o.Proof))
-				}
+			fmt.Fprintf(w, "%s\n\n| %s | Risk | %s after | Blocked after |\n|---|---|---|---|\n", g.sum, g.who, g.verb)
+			for _, o := range g.outcomes {
+				fmt.Fprintf(w, "| **%s.** %s | %s | %s | %s |\n", o.Name, o.About, o.risk(), o.when(o.After), o.when(o.Until))
 			}
 		}
 		return nil
 	case "text":
 		t := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-		for _, attack := range []bool{true, false} {
-			if attack {
-				fmt.Fprintln(t, "ATTACKER\tRISK\tNOTICED AFTER\tPROOF\tSIGNALS")
-			} else {
-				fmt.Fprintln(t, "\t\t\t\t\nORDINARY VISITOR\tRISK\tSUSPECTED AFTER\tPROOF\tSIGNALS")
+		for i, g := range r.groups() {
+			if i > 0 {
+				fmt.Fprintln(t, "\t\t\t\t")
 			}
-			for _, o := range r.Outcomes {
-				if o.Attack == attack {
-					fmt.Fprintf(t, "%s\t%s\t%s\t%s\t%s\n", o.Name, o.risk(), o.when(), yes(o.Proof), strings.Join(o.Signals, ", "))
-				}
+			fmt.Fprintf(t, "%s\tRISK\t%s AFTER\tBLOCKED AFTER\tSIGNALS\n", strings.ToUpper(g.who), strings.ToUpper(g.verb))
+			for _, o := range g.outcomes {
+				fmt.Fprintf(t, "%s\t%s\t%s\t%s\t%s\n", o.Name, o.risk(), o.when(o.After), o.when(o.Until), strings.Join(o.Signals, ", "))
 			}
 		}
 		t.Flush()
-		fmt.Fprintf(w, "\nAttackers noticed: %d of %d. Ordinary visitors suspected: %d of %d.\n", noticed, attacks, suspected, ordinary)
+		fmt.Fprintln(w)
+		for _, g := range r.groups() {
+			fmt.Fprintln(w, strings.ReplaceAll(g.sum, "**", ""))
+		}
 		fmt.Fprintln(w, "The traffic is simulated from what we read in the tools. Real attackers can behave differently.")
 		return nil
 	}
@@ -260,16 +292,34 @@ func (o Outcome) risk() string {
 	return fmt.Sprintf("%s %d", o.Level, o.Score)
 }
 
-func (o Outcome) when() string {
-	if o.After == 0 {
+func (o Outcome) when(n int) string {
+	if n == 0 {
 		return "never"
 	}
-	return fmt.Sprintf("request %d of %d", o.After, o.Requests)
+	return fmt.Sprintf("request %d of %d", n, o.Requests)
 }
 
-func yes(b bool) string {
-	if b {
-		return "yes"
+type group struct {
+	who, verb, sum string
+	outcomes       []Outcome
+}
+
+func (r *Result) groups() []group {
+	noticed, attacks, suspected, others := r.Count()
+	stopped, innocent, tricks := r.Blocked()
+	g := []group{
+		{who: "Attacker", verb: "Noticed", sum: fmt.Sprintf("Attackers noticed: **%d of %d**. Blocked when blocking is on: **%d of %d**", noticed, attacks, stopped, attacks)},
+		{who: "Ordinary visitor", verb: "Suspected", sum: fmt.Sprintf("Ordinary visitors suspected: **%d of %d**", suspected, others)},
+		{who: "Trick against an innocent visitor", verb: "Suspected", sum: fmt.Sprintf("Innocent visitors blocked, ordinary or tricked: **%d of %d**", innocent, others+tricks)},
 	}
-	return "no"
+	for _, o := range r.Outcomes {
+		i := 1
+		if o.Attack {
+			i = 0
+		} else if o.Trick {
+			i = 2
+		}
+		g[i].outcomes = append(g[i].outcomes, o)
+	}
+	return g
 }

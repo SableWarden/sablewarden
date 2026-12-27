@@ -52,6 +52,8 @@ var table = map[string][]Technique{
 	detect.SigFalseBrowser: {masquerade},
 	detect.SigAPISearch:    {ownSites},
 	detect.SigThinking:     {ownSites},
+	detect.SigSeries:       {vulnScan, exploit},
+	detect.SigFlood:        nil, // it may be a broken program
 }
 
 // For returns the techniques of one signal.

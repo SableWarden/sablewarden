@@ -159,3 +159,22 @@ func TestEvidence(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 }
+
+func TestOneNetworkCannotFillTheLog(t *testing.T) {
+	e, got, now := setup(5000)
+	for i := range 3000 {
+		e.Decoy(req(fmt.Sprintf("2001:db8:7:%x::1", i), "/.env", "x"), "/.env")
+	}
+	if len(*got) != maxFindings || !strings.Contains(last(*got).Detail, "2001:db8:7::/48") {
+		t.Fatal(len(*got), last(*got).Detail)
+	}
+	e.Decoy(req("2001:db8:8::1", "/.env", "x"), "/.env")
+	if len(*got) != maxFindings+1 {
+		t.Error("another network was silenced")
+	}
+	*now = now.Add(time.Hour)
+	e.Decoy(req("2001:db8:7:ffff::1", "/.env", "x"), "/.env")
+	if len(*got) != maxFindings+2 {
+		t.Error("the network stays silent after an hour")
+	}
+}

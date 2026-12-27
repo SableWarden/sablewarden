@@ -14,13 +14,13 @@ func TestFiguresDoNotGetWorse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	missed := []string{"Swarm", "Perfect disguise"}
-	proof := []string{"ARTEX", "HexStrike", "Credential thief", "Key on the real API"}
+	missed := []string{"Swarm", "Perfect disguise", "Flood from many addresses"}
+	proof := []string{"ARTEX", "HexStrike", "Credential thief", "Key on the real API", "SQL injection tool", "Injection by hand in the login", "Flood", "Word list"}
 	for _, o := range res.Outcomes {
 		if o.Attack && o.Noticed() == slices.Contains(missed, o.Name) {
 			t.Errorf("attacker %s: noticed is %v, %v", o.Name, o.Noticed(), o.Signals)
 		}
-		if !o.Attack && o.Noticed() {
+		if !o.Attack && !o.Trick && o.Noticed() {
 			t.Errorf("ordinary visitor %s was suspected: %s %v", o.Name, o.Level, o.Signals)
 		}
 		if o.Proof != slices.Contains(proof, o.Name) {

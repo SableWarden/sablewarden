@@ -27,6 +27,7 @@ type rig struct {
 	mu     sync.Mutex
 	events []detect.Event
 	blocks *block.List
+	engine *detect.Engine
 }
 
 func (r *rig) last() detect.Event {
@@ -66,6 +67,7 @@ func newRig(t testing.TB, app http.HandlerFunc, edit func(*config.Config)) *rig 
 		r.events = append(r.events, ev)
 		r.mu.Unlock()
 	})
+	r.engine = e
 	r.front = httptest.NewServer(New(&cfg, r.minter, d, e, r.blocks, log))
 	t.Cleanup(r.front.Close)
 	return r

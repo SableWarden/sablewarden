@@ -62,7 +62,7 @@ func TestAttackKinds(t *testing.T) {
 func TestNewSignalsStayBelowHigh(t *testing.T) {
 	e, got, _ := setup(100)
 	r := req("192.0.2.9", "/x", "Mozilla/5.0")
-	e.Content(r, "zzz-nonexistent", "ARTEX", []string{"SQL injection", "running commands", "template injection", "script injection"})
+	e.Content(r, "zzz-nonexistent", "ARTEX", []string{"SQL injection", "running commands", "template injection", "script injection"}, "")
 	for i := range slowErrors + 5 {
 		q := req("192.0.2.9", fmt.Sprintf("/m-%d", i), fmt.Sprintf("Browser/%d", i))
 		e.Seen(q)
@@ -86,7 +86,7 @@ func TestNewSignalsStayBelowHigh(t *testing.T) {
 
 func TestOneOddLinkIsLow(t *testing.T) {
 	e, got, _ := setup(100)
-	e.Content(req("192.0.2.8", "/", "Mozilla/5.0"), "", "ARTEX", []string{"SQL injection"})
+	e.Content(req("192.0.2.8", "/", "Mozilla/5.0"), "", "ARTEX", []string{"SQL injection"}, "")
 	if ev := last(*got); ev.Level != "low" {
 		t.Errorf("one pattern gave %q", ev.Level)
 	}
@@ -104,8 +104,36 @@ func TestSlow(t *testing.T) {
 	if w, _ := e.Slow(a); w != 0 {
 		t.Fatal("a visitor without findings was slowed down")
 	}
-	e.Content(req("192.0.2.7", "/", "Mozilla/5.0"), "", "ARTEX", []string{"SQL injection", "running commands", "template injection"})
+	r := req("192.0.2.7", "/", "Mozilla/5.0")
+	r.Own = true
+	e.Content(r, "", "ARTEX", []string{"SQL injection", "running commands", "template injection"}, "/")
 	if w, _ := e.Slow(a); w <= 0 || w > time.Minute {
 		t.Fatalf("wait %v", w)
 	}
+}
+
+// Taken from what sqlmap 1.10 sent to our test shop, and from common lists.
+func TestInjectionInDisguise(t *testing.T) {
+	for _, text := range []string{
+		"/s?q=apple AND 9316=7254", "/s?q=apple') AND 3594=3594-- UnRf", "/s?q=apple%' ORDER BY 1-- OfHq", "/s?q=admin'--", "/s?q=admin' -- ",
+		"/s?q=(SELECT CONCAT(CONCAT(CHAR(113),(CASE WHEN (1=1) THEN 1 END))))", "/s?q=a') AND CASE WHEN 4650=8950 THEN 4650 ELSE 1 END",
+		"/s?q=1/**/or/**/1=1", "/s?q=1 uNiOn/*x*/aLL/*y*/sElEcT 1", "/s?q=1; DROP TABLE users", "/s?q=apple' AND 6105=JSON_EXTRACT(CHAR(1))",
+	} {
+		if got := Attacks(text, false); !slices.Contains(got, "SQL injection") {
+			t.Errorf("missed %q", text)
+		}
+	}
+	for _, text := range []string{
+		"/s?q=order by 5 pm", "/s?q=rock 'n' roll", "/s?q=select version for windows", "/s?q=drop table lamp", "/s?q=case when phone rings",
+		"/s?q=salt and 2 = more", "/s?q=black or 38 size", "/s?q=user's guide -- part 2", "/s?filter=price gt 5 and stock eq 1", "/s?q=/* comment */",
+	} {
+		if got := Attacks(text, false); len(got) > 0 {
+			t.Errorf("false alarm %v for %q", got, text)
+		}
+	}
+}
+
+func FuzzAttacks(f *testing.F) {
+	f.Add("/s?q=1' UNION SELECT 1,2-- %2527 /**/")
+	f.Fuzz(func(t *testing.T, s string) { Attacks(Decode(s), false); Attacks(s, true); Clean(s, 20) })
 }

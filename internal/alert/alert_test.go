@@ -75,3 +75,20 @@ func TestErrorsDoNotLeakTheSecretURL(t *testing.T) {
 		t.Fatal(out.String())
 	}
 }
+
+func TestOwnerIsToldThatAlertsStop(t *testing.T) {
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		got = append(got, string(b))
+	}))
+	defer srv.Close()
+	n := New(config.Alerts{MinLevel: "high", Language: "en", DiscordWebhook: srv.URL}, slog.New(slog.DiscardHandler))
+	for i := range hourlyLimit + 10 {
+		n.Notify(ev(fmt.Sprintf("192.0.2.%d", i), "high"))
+	}
+	n.Close(context.Background())
+	if len(got) != hourlyLimit+1 || !strings.Contains(got[len(got)-1], "hide an attack") {
+		t.Fatal(len(got), got[len(got)-1])
+	}
+}

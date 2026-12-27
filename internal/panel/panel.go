@@ -740,6 +740,8 @@ var polish = map[string]string{
 	detect.SigFalseBrowser:                           "program udaje przeglądarkę",
 	detect.SigAPISearch:                              "czytanie opisów strony i API",
 	detect.SigThinking:                               "praca krokami z przerwami",
+	detect.SigSeries:                                 "seria różnych ataków",
+	detect.SigFlood:                                  "zalewanie strony żądaniami",
 
 	"Attack tool":           "Narzędzie ataku",
 	"the name can be faked": "nazwę można podrobić",

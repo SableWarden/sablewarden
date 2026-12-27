@@ -57,6 +57,7 @@ type Blocking struct {
 	Enabled   bool   `json:"enabled"`
 	Duration  string `json:"duration"`
 	MaxActive int    `json:"max_active"`
+	Rate      int    `json:"rate"` // requests a second for one visitor, 0 for no limit
 }
 
 // Alerts configures notification channels. Secrets are better passed by environment.
@@ -76,7 +77,7 @@ func Default() Config {
 		DataDir:   "data",
 		PanelPath: "/internal/legacy-admin",
 		Alerts:    Alerts{MinLevel: "high", Language: "en"},
-		Blocking:  Blocking{Duration: "15m", MaxActive: 100},
+		Blocking:  Blocking{Duration: "15m", MaxActive: 100, Rate: 30},
 		Panel:     "127.0.0.1:9090",
 		AI:        AI{DailyLimit: 50},
 	}
@@ -136,6 +137,13 @@ func Load(file string) (Config, error) {
 		}
 		c.AI.DailyLimit = n
 	}
+	if v := os.Getenv("SABLEWARDEN_BLOCK_RATE"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil {
+			return c, fmt.Errorf("SABLEWARDEN_BLOCK_RATE must be a number, not %q", v)
+		}
+		c.Blocking.Rate = n
+	}
 	if v := os.Getenv("SABLEWARDEN_TRUSTED_PROXIES"); v != "" {
 		c.TrustedProxies = strings.Split(v, ",")
 	}
@@ -190,6 +198,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Blocking.MaxActive < 1 {
 		return errors.New("blocking.max_active must be at least 1")
+	}
+	if c.Blocking.Rate != 0 && (c.Blocking.Rate < 5 || c.Blocking.Rate > 100000) {
+		return errors.New("blocking.rate must be 0 for no limit, or from 5 to 100000 requests a second")
 	}
 	if err := c.AI.validate(); err != nil {
 		return err

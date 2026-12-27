@@ -54,7 +54,7 @@ Po polsku: Agenci ARTEX wysyłają setki żądań, aby poznać dozwolone ścież
 
 **Twoje zadanie.** Wyłącz publiczną dokumentację API, jeśli API nie jest dla innych.
 
-**Czego nie zatrzymamy.** Samo tempo nigdy nikogo nie blokuje, bo biura i sieci komórkowe dzielą adresy.
+**Czego nie zatrzymamy.** Z `-block` program, który zalewa stronę, zostaje zablokowany. Szybka przeglądarka jest tylko ograniczana, bo biura i sieci komórkowe dzielą adresy.
 
 ## 3. Potrafi też być cierpliwy
 

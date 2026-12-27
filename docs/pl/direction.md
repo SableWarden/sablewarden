@@ -22,7 +22,7 @@ Nie jesteśmy powiązani z żadną z tych organizacji.
 ## Nasze zasady
 
 1. **Zachowanie przed nazwą.** Nazwę łatwo zmienić, sposobu pracy nie.
-2. **Dowód przed działaniem.** Automatycznie blokuje tylko dowód. Domysł pokazujemy jako domysł.
+2. **Dowód przed działaniem.** Automatycznie blokuje tylko to, czego nie mogła wywołać niewinna osoba. Domysł pokazujemy jako domysł.
 3. **Publikujemy porażki.** [Pomiar](benchmark.md) wymienia atakujących, których nie widzimy.
 4. **Najpierw naprawa, potem przynęty.** Przynęta informuje o ataku, ale nie zamyka dziury.
 5. **Nigdy nie atakujemy zwrotnie.** [Dlaczego](agents.md#atakowanie-zwrotne)

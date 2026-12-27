@@ -10,23 +10,31 @@ Stoi przed aplikacją webową, wcześnie zauważa atakujących i zachowuje dowod
 
 | Atakujący | Zauważony | Zatrzymany |
 |---|---|---|
-| Agent lub skaner o znanej nazwie | Tak | Agent AI, który się przedstawia i otworzy przynętę, jeśli blokowanie jest włączone |
-| Agent, który ukrywa nazwę | Zwykle, przez przynęty lub zachowanie | Dopiero gdy użyje podłożonych danych |
+| Agent lub skaner o znanej nazwie | Tak | Zwykle po około pięciu atakach, jeśli blokowanie jest włączone |
+| Narzędzie do SQL injection | Tak | Po pięciu różnych próbach, jeśli blokowanie jest włączone |
+| Agent, który ukrywa nazwę | Zwykle, przez przynęty lub zachowanie | Po pięciu atakach, jeśli zdradzi, że jest programem, albo gdy użyje podłożonych danych |
 | Złodziej podłożonych danych | Tak, także z innego adresu | Tak, jeśli blokowanie jest włączone |
 | Powolne zgadywanie haseł na prawdziwym logowaniu | Tak, od 20 odrzuconych logowań w godzinę | Nie, ustaw limit w aplikacji |
 | Jeden atak rozłożony na bardzo wiele adresów | Tylko przy wspólnych danych lub nazwie narzędzia | Nie |
 | Człowiek lub agent z prawdziwą przeglądarką, który nie dotyka niczego podejrzanego | Nie | Nie |
-| Zalanie ruchem | Nie | Nie, użyj ochrony hostingu lub CDN |
+| Zalew z jednego adresu | Tak | Tak, jeśli blokowanie jest włączone |
+| Zalew z wielu adresów albo taki, który zapycha łącze | Nie | Nie, użyj ochrony hostingu lub CDN |
 | Atak na coś innego niż strona, na przykład SSH lub skradziony laptop | Nie | Nie |
 
 ## Ataki na samego SableWardena
 
 | Zagrożenie | Co je ogranicza | Co zostaje |
 |---|---|---|
-| Ktoś wysyła ofiary na przynętę, żeby je zablokować | Dane, które mógł wysłać spreparowany link, nigdy nie blokują. Sprawdzamy nagłówki przeglądarki. | Stare przeglądarki i zwykłe HTTP dają mniej informacji |
+| Linki, obrazki lub wroga strona każą niewinnej przeglądarce wysyłać ataki | Do blokady liczą się tylko żądania, których przeglądarka nie wyśle za kogoś obcego. Wroga strona ma osobny limit żądań, więc nie zużyje limitu ofiary. | Gość może wyglądać podejrzanie w panelu. Nieznany nam program pocztowy lub biurowy można pomylić z narzędziem ataku |
+| Ktoś sprawia, że wyszukiwarka, GitHub lub bramka SMS wysyła ataki, żeby ją zablokować | Wyszukiwarki rozpoznajemy przez DNS. Tekst w wiadomościach nigdy nie blokuje. | Mniejsze usługi otwierające linki mogą zostać zablokowane na 15 minut. Dodaj wyjątek dla potrzebnych |
+| Atakujący ma wspólny adres z niewinnymi, na przykład w biurze, sieci komórkowej lub VPN | Blokady są krótkie i można dodać wyjątki | **Razem z nim blokowani są wszyscy za tym adresem** |
+| Z przodu stoi nieznane proxy lub CDN, więc wszyscy mają jeden adres | Bez `trusted_proxies` przekazywani goście nigdy nie są blokowani, a log ostrzega | Przy niepełnej liście blokada może zamknąć stronę wielu osobom |
+| Wiele adresów zużywa limit blokad | Jedna sieć dostaje piątą część miejsc, a dowód zastępuje słabsze blokady | Duży botnet nadal może je zająć |
+| Wiele alertów ukrywa ten ważny | Ostatnia wiadomość mówi, że alerty na chwilę ustają | Zajrzyj wtedy do panelu |
+| Kosztowne lub bardzo powolne żądania | Limity rozmiaru, tempa i otwartych wysyłek dla każdego adresu | Wiele adresów naraz |
 | Fałszywy adres w `X-Forwarded-For` | Przyjmujemy go tylko od `trusted_proxies` | Przy złym ustawieniu żaden adres nie jest wiarygodny |
 | Wielu fałszywych gości zapełnia pamięć | Stały limit pamiętanych gości | Podczas zalania starsi goście są zapominani |
-| Wiele zdarzeń zapełnia dysk | Logi mają stały rozmiar plików | Stare dowody są nadpisywane, więc skopiuj je wcześnie |
+| Wiele zdarzeń zapełnia dysk i wypycha stare dowody | Logi mają stały rozmiar plików, a jedna sieć może dodać tylko określoną liczbę zdarzeń w godzinę | Wiele sieci nadal to potrafi, więc skopiuj dowody wcześnie |
 | Wrogi tekst w logach, panelu, alertach, raportach lub AI | Czyszczony, zabezpieczany i przekazywany jako dane | Człowiek nadal może uwierzyć w kłamstwo w nazwie przeglądarki |
 | Ktoś otwiera panel | Adres lokalny i hasło | Każdy, kto ma dostęp do konta na serwerze |
 | Ktoś czyta folder danych | Pliki może czytać tylko ich właściciel | Z sekretem ze środka można tworzyć prawdziwe hasła przynęt |
