@@ -56,6 +56,9 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 		ModifyResponse: func(r *http.Response) error {
 			if q, ok := r.Request.Context().Value(ctxKey{}).(detect.Request); ok {
 				h.safely(func() { h.engine.Status(q, r.StatusCode) })
+				if r.StatusCode == http.StatusNotFound {
+					h.decoys.Missed(q.Path)
+				}
 			}
 			return nil
 		},

@@ -100,7 +100,7 @@ Możesz też uruchomić go w terminalu lub w CI, z tym samym katalogiem danych:
 * Widzi też prawdziwe pliki ukryte za przynętą. Raport nigdy nie zawiera treści plików ani wartości ciasteczek.
 * Sprawdza stałą listę na stronie głównej i pod znanymi ścieżkami. Pusty wynik nie dowodzi, że strona jest bezpieczna.
 * Zapora przed stroną może zablokować część żądań. Jeśli odpowie błędem 429 lub 5xx, te ścieżki trafią na listę niesprawdzonych, ale zwykłe 403 lub 404 wygląda tak, jakby pliku nie było.
-* Nie używa AI.
+* Samo sprawdzenie nie używa AI. Jeśli podłączysz model, **Wyjaśnij z AI** powie, co naprawić najpierw. Panel pokazuje dokładny tekst przed wysłaniem, bez adresu Twojej strony.
 
 ## Własne AI (opcjonalnie)
 
@@ -140,6 +140,14 @@ sablewarden test-ai
 
 `/.env`, `/.env.production`, `/.env.backup` i `/.git/config` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
 
+### Przynęty pasujące do Twojej strony
+
+Otwórz **Przynęty** w panelu i naciśnij **Sprawdź moją stronę**. SableWarden czyta stronę główną aplikacji, zgaduje, na czym jest zbudowana, i proponuje do pięciu kolejnych przynęt ze stałej listy, na przykład stare ustawienia WordPressa albo ustawienia narzędzia AI do kodowania. Najpierw pokazuje ścieżki, o które goście już pytali.
+
+* Każdą przynętę włączasz jednym kliknięciem i możesz ją usunąć w każdej chwili. Wybór jest zapisany w `decoys.json`.
+* Ścieżka, pod którą Twoja strona odpowiada, nie jest proponowana, a po kliknięciu jest sprawdzana jeszcze raz. Jeśli później opublikujesz prawdziwy plik pod ścieżką z przynętą, najpierw usuń przynętę. Zwiadowca też zgłosi takie pliki, jeśli są na jego liście.
+* Działa to bez AI. Podłączony model może wybierać z tej samej listy, ale nie może dodać ścieżki ani niczego włączyć.
+
 ## Alerty
 
 Ustaw zmienne środowiskowe, a potem uruchom `sablewarden test-alert`.
@@ -165,7 +173,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 * Wiele osób za jednym adresem (biuro, sieć komórkowa) ma wspólny wynik.
 * Podłożone dane są szukane tylko w pierwszych 64 KB treści i nie w treści skompresowanej.
 * SableWarden to kolejny element między odwiedzającymi a stroną, który może zawieść. Zacznij od strony testowej.
-* Zwiadowca był sprawdzany tylko na lokalnych stronach testowych.
+* Zwiadowca i propozycje przynęt były sprawdzane tylko na lokalnych stronach testowych.
 * Połączenie z AI sprawdzono tylko na symulowanych usługach.
 * Nie było jeszcze zewnętrznego audytu bezpieczeństwa.
 

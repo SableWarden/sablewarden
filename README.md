@@ -100,7 +100,7 @@ Or run it in a terminal or in CI, with the same data directory:
 * It also sees real files hidden behind a decoy. The report never holds the content of a file or the value of a cookie.
 * It checks a fixed list on the first page and at known paths. An empty result does not prove that the site is safe.
 * A firewall in front of the site may block some requests. Those paths are listed as not checked if the firewall answers with an error 429 or 5xx, but a plain 403 or 404 looks as if the file is not there.
-* It uses no AI.
+* The check itself uses no AI. If you connected a model, **Explain with AI** says what to repair first. The panel shows the exact text before it is sent, without the address of your site.
 
 ## Your own AI (optional)
 
@@ -140,6 +140,14 @@ sablewarden test-ai
 
 `/.env`, `/.env.production`, `/.env.backup` and `/.git/config` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
 
+### Decoys that fit your site
+
+Open **Decoys** in the panel and press **Look at my site**. SableWarden reads the first page of your application, guesses what it is built with and proposes up to five more decoys from a fixed list, for example old WordPress settings or the settings of an AI coding tool. Paths that visitors already asked for come first.
+
+* You turn on each decoy with one click and can remove it at any time. The choice is kept in `decoys.json`.
+* A path that your site answers is not offered, and it is checked once more when you click. If you later publish a real file at a path with a decoy, remove the decoy first. The Scout also reports such files if they are on its list.
+* This works without AI. A connected model can choose from the same list, but it cannot add a path or turn anything on.
+
 ## Alerts
 
 Set environment variables, then run `sablewarden test-alert`.
@@ -165,7 +173,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 * Many people behind one address (an office, a mobile network) share one score.
 * Planted credentials are searched only in the first 64 KB of a body, and not in compressed bodies.
 * SableWarden is one more part that can fail between visitors and your site. Try it on a test site first.
-* The Scout was tested on local test sites only.
+* The Scout and the decoy proposals were tested on local test sites only.
 * The AI connection was tested with simulated services only.
 * No external security audit yet.
 

@@ -8,6 +8,8 @@ import (
 	"net/netip"
 	"path"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/SableWarden/sablewarden/internal/canary"
 )
@@ -19,7 +21,14 @@ const MaxLoginBody = 64 << 10
 type Set struct {
 	minter    *canary.Minter
 	panelPath string
-	files     []file
+	base      []file                 // the defaults that are not disabled
+	files     atomic.Pointer[[]file] // everything that is on, read by every request
+	asked     []atomic.Int64         // one counter for each entry of the catalog
+
+	mu    sync.Mutex
+	off   map[string]bool // disabled in the configuration
+	added []string        // chosen by the owner
+	store string
 }
 
 type file struct {
@@ -45,17 +54,24 @@ func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
 	for _, d := range disabled {
 		off[d] = true
 	}
-	s := &Set{minter: m, panelPath: panelPath}
+	s := &Set{minter: m, panelPath: panelPath, asked: make([]atomic.Int64, len(catalog)), off: map[string]bool{}}
 	for _, f := range defaults {
 		if off[f.path] {
 			delete(off, f.path)
 			continue
 		}
-		s.files = append(s.files, f)
+		s.base = append(s.base, f)
+	}
+	for _, x := range catalog {
+		if off[x.Path] {
+			delete(off, x.Path)
+			s.off[x.Path] = true
+		}
 	}
 	for d := range off {
 		return nil, fmt.Errorf("disabled_decoys: no decoy has the path %q", d)
 	}
+	s.publish()
 	return s, nil
 }
 
@@ -65,7 +81,7 @@ func (s *Set) Match(p string) string {
 	if p == s.panelPath || strings.HasPrefix(p, s.panelPath+"/") {
 		return s.panelPath
 	}
-	for _, f := range s.files {
+	for _, f := range *s.files.Load() {
 		if p == f.path || f.anywhere && strings.HasSuffix(p, f.path) {
 			return f.path
 		}
@@ -91,7 +107,7 @@ func (s *Set) Serve(w http.ResponseWriter, r *http.Request, name string, visitor
 		fmt.Fprintf(w, panelHTML, msg, s.panelPath)
 		return string(body)
 	}
-	for _, f := range s.files {
+	for _, f := range *s.files.Load() {
 		if f.path == name {
 			w.Header().Set("Content-Type", f.contentType)
 			io.WriteString(w, f.body(s, visitor))

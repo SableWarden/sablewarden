@@ -23,6 +23,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/ai"
 	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/plan"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
@@ -59,6 +60,8 @@ type Panel struct {
 	draft    *draft    // shown to the owner, not sent yet
 	asked    *asked    // the last question sent
 	scout    *scouting // nil when no site is set
+	planning *planning
+	consults map[string]*consult
 	sessions map[[32]byte]time.Time
 }
 
@@ -82,7 +85,7 @@ func LoadPassword(dir string) (string, error) {
 
 // New builds the panel. The assistant may be nil. Its questions read the logs in dir.
 func New(b *block.List, password, lang string, assistant *ai.Assistant, audit func(block.Action), dir string) *Panel {
-	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, dir: dir, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, sessions: map[[32]byte]time.Time{}}
+	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, dir: dir, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, consults: map[string]*consult{}, sessions: map[[32]byte]time.Time{}}
 	p.tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 		"t":        p.text,
 		"describe": func(id string) scout.Text { return scout.Describe(id, lang) },
@@ -97,6 +100,8 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("POST /ask", p.ask)
 	mux.HandleFunc("GET /scout", p.scoutPage)
 	mux.HandleFunc("POST /scout", p.scoutRun)
+	mux.HandleFunc("POST /scout/ai", p.explainScout)
+	p.decoyRoutes(mux)
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Write(styleCSS)
@@ -259,6 +264,8 @@ type view struct {
 	Incident    *incidentView
 	Ask         *askView
 	Scout       *scoutView
+	Decoys      *decoysView
+	PlanOn      bool
 	AIOn        bool
 }
 
@@ -292,7 +299,7 @@ func (p *Panel) show(w http.ResponseWriter, status int, problem string) {
 }
 
 func (p *Panel) render(w http.ResponseWriter, status int, v view) {
-	v.Lang, v.AIOn = p.lang, p.ai != nil
+	v.Lang, v.AIOn, v.PlanOn = p.lang, p.ai != nil, p.planning != nil
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	p.tmpl.Execute(w, v)
@@ -308,6 +315,86 @@ func (p *Panel) text(s string) string {
 }
 
 var polish = map[string]string{
+	"Decoys": "Przynęty",
+
+	"Active decoys": "Aktywne przynęty",
+
+	"These paths are answered with fake files. An ordinary visitor never asks for them.": "Pod tymi ścieżkami są fałszywe pliki. Zwykły gość nigdy o nie nie pyta.",
+
+	"Added by you": "Dodane przez Ciebie",
+
+	"Find decoys for my site": "Znajdź przynęty dla mojej strony",
+
+	"SableWarden looks at your application to see what it is built with and which paths are free. It only reads.": "SableWarden zagląda do Twojej aplikacji, żeby sprawdzić, czego używa i które ścieżki są wolne. Tylko czyta.",
+
+	"Look at my site": "Sprawdź moją stronę",
+
+	"Look again": "Sprawdź ponownie",
+
+	"Your site seems to use": "Twoja strona wygląda na opartą o",
+
+	"The technology of your site was not recognised.": "Nie rozpoznano technologii strony.",
+
+	"Proposed for your site": "Propozycje dla Twojej strony",
+
+	"Nothing more to propose.": "Nie ma więcej propozycji.",
+
+	"visitors already asked for it": "goście już o nią pytali",
+
+	"fits your site": "pasuje do Twojej strony",
+
+	"suits every site": "pasuje do każdej strony",
+
+	"Turn on": "Włącz",
+
+	"Other possible decoys": "Inne możliwe przynęty",
+
+	"Not offered, because your site answers there:": "Bez propozycji, bo Twoja strona tam odpowiada:",
+
+	"Choice of the AI": "Wybór AI",
+
+	"Let the AI choose": "Niech AI wybierze",
+
+	"The AI can choose only from the fixed list. You turn on each decoy yourself.": "AI wybiera tylko ze stałej listy. Każdą przynętę włączasz samodzielnie.",
+
+	"The AI can be wrong. The results above come from fixed rules, not from the AI.": "AI może się mylić. Wyniki powyżej pochodzą ze stałych reguł, nie od AI.",
+
+	"settings of an AI coding tool": "ustawienia narzędzia AI do kodowania",
+
+	"Docker settings": "ustawienia Dockera",
+
+	"a copy of the database": "kopia bazy danych",
+
+	"a forgotten note with passwords": "zapomniana notatka z hasłami",
+
+	"old WordPress settings": "stare ustawienia WordPressa",
+
+	"a WordPress error log": "log błędów WordPressa",
+
+	"old PHP settings": "stare ustawienia PHP",
+
+	"a Laravel error log": "log błędów Laravela",
+
+	"local settings with secrets": "lokalne ustawienia z sekretami",
+
+	"settings of a Node.js application": "ustawienia aplikacji Node.js",
+
+	"settings of a Python application": "ustawienia aplikacji w Pythonie",
+
+	"settings of a Java application": "ustawienia aplikacji w Javie",
+
+	"settings of a .NET application": "ustawienia aplikacji .NET",
+
+	"this decoy is not in the list": "Tej przynęty nie ma na liście.",
+
+	"your site uses this path, so the decoy was not turned on": "Twoja strona używa tej ścieżki, więc przynęta nie została włączona.",
+
+	"the choice could not be saved, see the log": "Nie udało się zapisać wyboru. Szczegóły są w logu programu.",
+
+	"the text has changed, check it again before sending": "Tekst się zmienił. Sprawdź go ponownie przed wysłaniem.",
+
+	plan.ErrReach.Error(): "Aplikacja nie odpowiedziała, więc nie da się bezpiecznie nic zaproponować.",
+
 	"Check my site": "Sprawdź stronę",
 
 	"The Scout reads your own site like a visitor and looks for common mistakes. It attacks nothing.": "Zwiadowca czyta Twoją stronę jak zwykły gość i szuka częstych błędów. Niczego nie atakuje.",

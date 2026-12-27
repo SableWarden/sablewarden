@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Scout}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
+{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Scout}}{{if .Running}}<meta http-equiv="refresh" content="3">{{else}}{{with .Consult}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{end}}{{end}}{{with .Decoys}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
 <title>SableWarden</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
 <h1>SableWarden</h1>
-{{if .SignedIn}}<nav><a class="button" href="/scout">{{t "Check my site"}}</a>{{if .AIOn}}<a class="button" href="/ask">{{t "Ask AI"}}</a>{{end}}<a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
+{{if .SignedIn}}<nav><a class="button" href="/scout">{{t "Check my site"}}</a>{{if .PlanOn}}<a class="button" href="/decoys">{{t "Decoys"}}</a>{{end}}{{if .AIOn}}<a class="button" href="/ask">{{t "Ask AI"}}</a>{{end}}<a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
 </header>
 <main>
 {{with .Error}}<p class="error" role="alert">{{t .}}</p>{{end}}
@@ -24,6 +24,7 @@
 {{else if .Incident}}{{template "incident" .Incident}}
 {{else if .Ask}}{{template "ask" .Ask}}
 {{else if .Scout}}{{template "scout" .Scout}}
+{{else if .Decoys}}{{template "decoys" .Decoys}}
 {{else}}
 <p class="mode {{if .Auto}}on{{end}}">{{if .Auto}}{{t "Automatic blocking is on"}}{{else}}{{t "Watching only, nothing is blocked automatically"}}{{end}}</p>
 
@@ -170,5 +171,52 @@
 </article>{{else}}<p class="empty">{{t "No mistakes found. The Scout checks only a fixed list, so this does not prove that the site is safe."}}</p>{{end}}
 {{if .Fixed}}<h3>{{t "Repaired since the last check"}}</h3><ul>{{range .Fixed}}<li>{{(describe .ID).Title}} <span class="request">{{.Where}}</span></li>{{end}}</ul>{{end}}
 {{if .Unchecked}}<h3>{{t "No usable answer, not checked"}}</h3><p class="request">{{range $i, $x := .Unchecked}}{{if $i}}, {{end}}{{$x}}{{end}}</p>{{end}}
-</section>{{end}}{{end}}
+</section>{{end}}
+{{with .Consult}}{{template "consult" .}}{{end}}{{end}}
+{{end}}
+{{define "consult"}}
+<section>
+<h2>{{t "AI explanation"}}</h2>
+{{if .Running}}<p role="status">{{t "The model is working. This page refreshes by itself."}}</p>
+{{else}}
+{{with .Problem}}<p class="error" role="alert">{{t .}}</p>{{end}}
+{{with .Reply}}{{range .Paragraphs}}<p class="answer">{{.}}</p>{{end}}<p class="note">{{t "The AI can be wrong. The results above come from fixed rules, not from the AI."}}</p>{{end}}
+<details><summary>{{t "This text will be sent to"}} {{.Host}}, {{t "model"}} {{.Model}}</summary><pre tabindex="0">{{.Text}}</pre></details>
+<details><summary>{{t "Fixed instructions for the model"}}</summary><pre tabindex="0">{{.Instructions}}</pre></details>
+<form method="post" action="{{.Action}}"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{t .Label}}</button></form>
+{{end}}
+</section>
+{{end}}
+{{define "offer"}}<li><span><code>{{.Path}}</code> {{t .Looks}}<small>{{if .Asked}}{{t "visitors already asked for it"}} ({{.Asked}}){{else if .Fits}}{{range $i, $x := .Fits}}{{if $i}}, {{end}}{{$x}}{{end}}{{else}}{{t "suits every site"}}{{end}}</small></span>
+<form method="post" action="/decoys/add"><input type="hidden" name="path" value="{{.Path}}"><button aria-label="{{t "Turn on"}} {{.Path}}">{{t "Turn on"}}</button></form></li>{{end}}
+{{define "decoys"}}
+<p><a href="/">{{t "Back"}}</a></p>
+<section>
+<h2>{{t "Active decoys"}}</h2>
+<p class="note">{{t "These paths are answered with fake files. An ordinary visitor never asks for them."}}</p>
+<p>{{range $i, $x := .Fixed}}{{if $i}}, {{end}}<code>{{$x}}</code>{{end}}</p>
+{{if .Added}}<h3>{{t "Added by you"}}</h3><ul class="offers">{{range .Added}}<li><code>{{.}}</code>
+<form method="post" action="/decoys/remove"><input type="hidden" name="path" value="{{.}}"><button aria-label="{{t "Remove"}} {{.}}">{{t "Remove"}}</button></form></li>{{end}}</ul>{{end}}
+</section>
+<section>
+{{if .Look}}
+<h2>{{t "Proposed for your site"}}</h2>
+<p>{{if .Look.Tech}}{{t "Your site seems to use"}}: {{range $i, $x := .Look.Tech}}{{if $i}}, {{end}}{{$x}}{{end}}.{{else}}{{t "The technology of your site was not recognised."}}{{end}}</p>
+{{if .Proposed}}<ul class="offers">{{range .Proposed}}{{template "offer" .}}{{end}}</ul>{{else}}<p class="empty">{{t "Nothing more to propose."}}</p>{{end}}
+{{if .Others}}<details><summary>{{t "Other possible decoys"}} ({{len .Others}})</summary><ul class="offers">{{range .Others}}{{template "offer" .}}{{end}}</ul></details>{{end}}
+{{if .Used}}<p class="note">{{t "Not offered, because your site answers there:"}} {{range $i, $x := .Used}}{{if $i}}, {{end}}<code>{{$x.Path}}</code>{{end}}</p>{{end}}
+<form method="post" action="/decoys/look"><button>{{t "Look again"}}</button></form>
+{{else}}
+<h2>{{t "Find decoys for my site"}}</h2>
+<p class="note">{{t "SableWarden looks at your application to see what it is built with and which paths are free. It only reads."}}</p>
+<form method="post" action="/decoys/look"><button class="main">{{t "Look at my site"}}</button></form>
+{{end}}
+</section>
+{{with .Consult}}{{if .Picks}}{{if not .Running}}<section>
+<h2>{{t "Choice of the AI"}}</h2>
+<p class="answer">{{.Picks.Summary}}</p>
+{{if $.Picks}}<ul class="offers">{{range $.Picks}}<li><span><code>{{.Path}}</code> {{t .Looks}}<small>{{.Why}}</small></span>
+<form method="post" action="/decoys/add"><input type="hidden" name="path" value="{{.Path}}"><button aria-label="{{t "Turn on"}} {{.Path}}">{{t "Turn on"}}</button></form></li>{{end}}</ul>{{end}}
+<p class="note">{{t "The AI can choose only from the fixed list. You turn on each decoy yourself."}}</p>
+</section>{{end}}{{end}}{{template "consult" .}}{{end}}
 {{end}}

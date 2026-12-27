@@ -28,11 +28,12 @@ import (
 	"github.com/SableWarden/sablewarden/internal/detect"
 	"github.com/SableWarden/sablewarden/internal/eventlog"
 	"github.com/SableWarden/sablewarden/internal/panel"
+	"github.com/SableWarden/sablewarden/internal/plan"
 	"github.com/SableWarden/sablewarden/internal/proxy"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.4.0"
+const version = "0.4.1"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -119,6 +120,9 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	if err := decoys.Open(filepath.Join(cfg.DataDir, "decoys.json")); err != nil {
+		return err
+	}
 	events, err := eventlog.Open(filepath.Join(cfg.DataDir, "events.jsonl"), 10<<20)
 	if err != nil {
 		return err
@@ -148,6 +152,7 @@ func run(args []string) error {
 		return err
 	}
 	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record, cfg.DataDir)
+	ui.Plan(decoys, plan.New(cfg.UpstreamURL, cfg.SiteURL).Look)
 	keys := scout.NewKeys(secret)
 	if cfg.SiteURL != nil {
 		ui.LetScout(cfg.SiteURL, keys.FileToken(cfg.SiteURL.Host), func(ctx context.Context) (*scout.Report, error) {
