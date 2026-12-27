@@ -8,19 +8,29 @@ SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak
 
 ![Panel z przykładowymi danymi](docs/panel.pl.png)
 
-## Wypróbuj
+## Instalacja
 
-Potrzebujesz Go 1.25 lub nowszego. Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
+Na serwerze z Linuksem:
 
 ```bash
-go run ./cmd/sablewarden demo
+mkdir -p bin && curl -fsSL https://github.com/SableWarden/sablewarden/releases/latest/download/sablewarden_linux_amd64.tar.gz | tar -xz -C bin ./sablewarden
 ```
 
-## Ochrona strony
+Pliki dla ARM, macOS i Windows razem z sumami kontrolnymi są na [stronie wydania](https://github.com/SableWarden/sablewarden/releases/latest). Do samodzielnego zbudowania potrzebujesz Go 1.25 lub nowszego:
 
 ```bash
 go build -o bin/sablewarden ./cmd/sablewarden
 ```
+
+## Wypróbuj
+
+Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
+
+```bash
+./bin/sablewarden demo
+```
+
+## Ochrona strony
 
 ```bash
 ./bin/sablewarden run -upstream http://127.0.0.1:3000 -listen :8080
@@ -207,6 +217,10 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 * Zwiadowca i propozycje przynęt były sprawdzane tylko na lokalnych stronach testowych.
 * Połączenie z AI sprawdzono tylko na symulowanych usługach.
 * Nie było jeszcze zewnętrznego audytu bezpieczeństwa.
+
+## Pomoc i kontakt
+
+Pytania i pomysły: [issues](https://github.com/SableWarden/sablewarden/issues). Luki bezpieczeństwa: [SECURITY.md](SECURITY.md#zasady-bezpieczeństwa). Praca nad kodem: [CONTRIBUTING.md](CONTRIBUTING.md#współpraca).
 
 ## Zasady
 

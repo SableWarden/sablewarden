@@ -1,0 +1,32 @@
+# A tag such as v0.5.0 builds the files and prepares a draft. A person publishes it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions: {}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.27"
+          cache: false
+      - run: go test ./...
+      - run: scripts/release.sh "$GITHUB_REF_NAME"
+      # Private repositories cannot store the proof of origin on every plan.
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: dist/sablewarden_*
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
