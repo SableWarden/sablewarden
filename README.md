@@ -70,7 +70,7 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 
 Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
 
-[What this notices and what it misses](docs/benchmark.md), measured with simulated visitors. Repeat it with `sablewarden bench`.
+[What this notices and what it misses](docs/benchmark.md), measured with simulated visitors and real scanners. Repeat it with `sablewarden bench`.
 
 A credential that a forged link or a hostile page could have sent is reported as `planted_credential_unconfirmed`. It is high risk, but it never causes a block.
 
@@ -222,7 +222,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 
 ## Known limits
 
-* Tested with simulated visitors only, not against a real ARTEX run.
+* Tested with simulated visitors and [real scanners](docs/benchmark.md#real-scanners), not against a real AI agent such as ARTEX.
 * An agent with a real browser that opens no decoy and sends no attack pattern is not noticed. More in the [threat model](docs/threat-model.md).
 * Attack patterns cover common forms only. They are reported, not stopped, and a harmless text can look like one.
 * An attacker who changes the address and the program, and uses no planted credential, appears as separate visitors.

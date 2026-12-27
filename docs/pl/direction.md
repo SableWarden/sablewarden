@@ -33,7 +33,7 @@ Nie jesteśmy powiązani z żadną z tych organizacji.
 
 | Krok | Po co |
 |---|---|
-| Uruchomienie prawdziwych agentów w zamkniętej sieci | Największa dziś luka: testujemy tylko na symulowanym ruchu |
+| Uruchomienie prawdziwych agentów w zamkniętej sieci | Największa dziś luka: testujemy tylko na symulowanym ruchu i zwykłych skanerach |
 | Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą | Jedna strona ostrzega inne |
 | Zewnętrzny audyt bezpieczeństwa | Nikt nie powinien wierzyć nam na słowo |
 | Podpisane wydania i lista składników | Potrzebują ich firmy i instytucje publiczne |

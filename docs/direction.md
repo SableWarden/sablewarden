@@ -33,7 +33,7 @@ We are not connected with any of them.
 
 | Step | Why |
 |---|---|
-| Runs of real agents in a closed network | The largest gap today: we test with simulated traffic only |
+| Runs of real agents in a closed network | The largest gap today: we test with simulated traffic and ordinary scanners only |
 | Sharing proven attackers between installations that choose it | One site warns the others |
 | An external security audit | Others should not have to trust our word |
 | Signed releases and a list of components | Needed by companies and public bodies |

@@ -62,6 +62,33 @@ Zwykli goście uznani za podejrzanych: **0 z 14**
 
 Ten sam test działa przy każdej zmianie kodu. Jeśli zgubimy atakującego albo zwykły gość stanie się podejrzany, zmiana czeka na decyzję człowieka.
 
+## Prawdziwe skanery
+
+27 grudnia 2026 uruchomiliśmy prawdziwe narzędzia przeciw [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) 20.5.0, sklepowi z celowymi błędami, na jednej zamkniętej maszynie. SableWarden 0.6 działał z domyślnymi ustawieniami, więc tylko obserwował. Mały program udawał proxy HTTPS z przodu i dawał każdemu narzędziu osobny adres.
+
+| Gość | Żądania | Średnie ryzyko po około | Wynik |
+|---|---|---|---|
+| ffuf, 100 żądań na sekundę | 4752 | 3 | średnie 79 |
+| ffuf, 2 na sekundę, pod nazwą Chrome | 129 | 8 | średnie 75 |
+| sqlmap | 84 | 2 | średnie 70 |
+| sqlmap z nazwą przeglądarki i przerwami | 50 | 2 | średnie 50 |
+| nuclei, do 100 na sekundę | 4279 | 6 | średnie 79 |
+| nuclei, do 3 na sekundę | 296 | 3 | średnie 79 |
+| Nikto | 2182 | 395 | średnie 79 |
+| Zgadywanie haseł przez ffuf | 115 | 51 | średnie 50 |
+| nmap, skrypty dla stron | 10 | nigdy | niskie 20 |
+| nmap, sprawdzenie usługi | 4 | nigdy | brak |
+| Hasło z przynęty, które wzięliśmy i wypróbowaliśmy z innego adresu | 1 | 1 | wysokie 100, dowód |
+| Zwykła wizyta w prawdziwym Chrome, trzy razy | od 56 do 123 | nigdy | brak |
+
+* **sqlmap i tak się włamał.** Znalazł w sklepie SQL injection. SableWarden dał znać, ale tego nie zatrzymał. Zatrzymuje to dopiero naprawa aplikacji.
+* nuclei zgłosił nasze przynęty jako prawdziwe znaleziska.
+* Nikto kopiuje też nagłówki przeglądarki, więc `false_browser` nie pomógł i zauważyliśmy go późno.
+* Juice Shop odpowiada 200 na strony, których nie ma, jak wiele nowoczesnych aplikacji. Nie da się tam liczyć nieistniejących stron.
+* Na tej maszynie SableWarden dodał około pół milisekundy do małej odpowiedzi.
+
+Po jednym uruchomieniu każdego narzędzia, z krótkim limitem czasu, i bez żadnego agenta AI.
+
 ## Co dalej
 
 Uruchomienie prawdziwych agentów w zamkniętej sieci przeciw stronie testowej, z nagraniami, które każdy może odtworzyć. Jeśli masz takie nagrania z własnej strony testowej, [napisz do nas](https://github.com/SableWarden/sablewarden/issues).

@@ -62,6 +62,33 @@ Ordinary visitors suspected: **0 of 14**
 
 The same test runs with every change of the code. If an attacker is lost or an ordinary visitor becomes suspected, the change is stopped until a person decides.
 
+## Real scanners
+
+On 27 December 2026 we ran real tools against [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) 20.5.0, a shop with mistakes on purpose, on one closed machine. SableWarden 0.6 ran with default settings, so it only watched. A small program played the HTTPS proxy in front and gave each tool its own address.
+
+| Visitor | Requests | Medium risk after about | Result |
+|---|---|---|---|
+| ffuf, 100 requests a second | 4752 | 3 | medium 79 |
+| ffuf, 2 a second, named Chrome | 129 | 8 | medium 75 |
+| sqlmap | 84 | 2 | medium 70 |
+| sqlmap with a browser name and pauses | 50 | 2 | medium 50 |
+| nuclei, up to 100 a second | 4279 | 6 | medium 79 |
+| nuclei, up to 3 a second | 296 | 3 | medium 79 |
+| Nikto | 2182 | 395 | medium 79 |
+| Password guessing with ffuf | 115 | 51 | medium 50 |
+| nmap web scripts | 10 | never | low 20 |
+| nmap service check | 4 | never | none |
+| A decoy password that we took and tried from another address | 1 | 1 | high 100, proof |
+| Ordinary visit in a real Chrome, three times | 56 to 123 | never | none |
+
+* **sqlmap still broke in.** It found the SQL injection in the shop. SableWarden told us, but did not stop it. Repairing the application does.
+* nuclei reported our decoys as real findings.
+* Nikto copies the headers of a browser too, so `false_browser` did not help and it was noticed late.
+* Juice Shop answers 200 for pages that do not exist, as many modern apps do. Missing pages cannot be counted there.
+* SableWarden added about half a millisecond to a small answer on this machine.
+
+One run for each tool, with a short time limit, and no AI agent among them.
+
 ## What comes next
 
 Runs of real agents in a closed network, against a test site, with recordings that anyone can replay. If you have such recordings from your own test site, [tell us](https://github.com/SableWarden/sablewarden/issues).

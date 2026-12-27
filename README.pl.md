@@ -70,7 +70,7 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 
 Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Gdy wróci z innego adresu, SableWarden połączy oba.
 
-[Co to zauważa, a czego nie](docs/pl/benchmark.md), zmierzone na symulowanych gościach. Powtórzysz to poleceniem `sablewarden bench`.
+[Co to zauważa, a czego nie](docs/pl/benchmark.md), zmierzone na symulowanych gościach i prawdziwych skanerach. Powtórzysz to poleceniem `sablewarden bench`.
 
 Podłożone dane, które mógł wysłać spreparowany link lub wroga strona, są zgłaszane jako `planted_credential_unconfirmed`. To wysokie ryzyko, ale nigdy nie powoduje blokady.
 
@@ -222,7 +222,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 
 ## Znane ograniczenia
 
-* Testy obejmują tylko symulowanych odwiedzających, nie prawdziwy atak ARTEX.
+* Testy obejmują symulowanych odwiedzających i [prawdziwe skanery](docs/pl/benchmark.md#prawdziwe-skanery), ale nie prawdziwego agenta AI, takiego jak ARTEX.
 * Agent z prawdziwą przeglądarką, który nie otworzy przynęty i nie wyśle wzorca ataku, nie zostanie zauważony. Więcej w [modelu zagrożeń](docs/pl/threat-model.md).
 * Wzorce ataków obejmują tylko typowe postacie. Są zgłaszane, a nie zatrzymywane, i czasem pasuje do nich niewinny tekst.
 * Atakujący, który zmieni adres i program, a nie użyje podłożonych danych, będzie widoczny jako osobni goście.
