@@ -24,8 +24,7 @@ a:hover { text-decoration-color: currentColor; }
 .side { padding: 24px 16px; display: flex; flex-direction: column; gap: 32px; position: sticky; top: 0; height: 100vh; }
 body:not(.out) main { border-left: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-weight: 600; font-size: 16px; text-decoration: none; }
-.mark { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--text); stroke-width: 1.5; }
-.mark .cell { fill: var(--text); stroke: none; }
+.mark { width: 24px; height: 24px; flex: none; fill: var(--text); }
 nav { display: grid; gap: 2px; }
 nav a { padding: 7px 8px; color: var(--soft); text-decoration: none; border-radius: 3px; }
 nav a:hover { color: var(--text); }
@@ -132,7 +131,7 @@ summary:hover { color: var(--text); }
 /* Sign in */
 .out { display: grid; place-items: center; grid-template-columns: 1fr; padding: 24px; }
 .out main { max-width: 340px; padding: 0; }
-.out .mark { width: 78px; height: 78px; margin-left: -6px; stroke-width: .5; display: block; margin-bottom: 28px; }
+.out .mark { width: 78px; height: 78px; margin-left: -11px; display: block; margin-bottom: 28px; }
 .login { display: grid; gap: 10px; margin-top: 28px; }
 .login .note { font-size: 14px; margin-top: 16px; }
 .login code { display: block; color: var(--text); margin-top: 4px; }
