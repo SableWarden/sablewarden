@@ -81,7 +81,7 @@ On 27 December 2026 we ran real tools against [OWASP Juice Shop](https://github.
 | A decoy password that we took and tried from another address | 1 | 1 | high 100, proof |
 | Ordinary visit in a real Chrome, three times | 56 to 123 | never | none |
 
-* **sqlmap still broke in.** It found the SQL injection in the shop. SableWarden told us, but did not stop it. Repairing the application does.
+* **sqlmap still found a way in.** It confirmed an SQL injection in the shop. SableWarden told us, but did not stop it. Repairing the application does.
 * nuclei reported our decoys as real findings.
 * Nikto copies the headers of a browser too, so `false_browser` did not help and it was noticed late.
 * Juice Shop answers 200 for pages that do not exist, as many modern apps do. Missing pages cannot be counted there.

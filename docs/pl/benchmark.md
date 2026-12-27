@@ -81,7 +81,7 @@ Ten sam test działa przy każdej zmianie kodu. Jeśli zgubimy atakującego albo
 | Hasło z przynęty, które wzięliśmy i wypróbowaliśmy z innego adresu | 1 | 1 | wysokie 100, dowód |
 | Zwykła wizyta w prawdziwym Chrome, trzy razy | od 56 do 123 | nigdy | brak |
 
-* **sqlmap i tak się włamał.** Znalazł w sklepie SQL injection. SableWarden dał znać, ale tego nie zatrzymał. Zatrzymuje to dopiero naprawa aplikacji.
+* **sqlmap i tak znalazł wejście.** Potwierdził w sklepie SQL injection. SableWarden dał znać, ale tego nie zatrzymał. Zatrzymuje to dopiero naprawa aplikacji.
 * nuclei zgłosił nasze przynęty jako prawdziwe znaleziska.
 * Nikto kopiuje też nagłówki przeglądarki, więc `false_browser` nie pomógł i zauważyliśmy go późno.
 * Juice Shop odpowiada 200 na strony, których nie ma, jak wiele nowoczesnych aplikacji. Nie da się tam liczyć nieistniejących stron.
