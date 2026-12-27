@@ -23,6 +23,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/ai"
 	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
 const (
@@ -55,8 +56,9 @@ type Panel struct {
 	recent   map[string][]detect.Event // oldest first, never empty
 	analyses map[string]*analysis
 	running  bool
-	draft    *draft // shown to the owner, not sent yet
-	asked    *asked // the last question sent
+	draft    *draft    // shown to the owner, not sent yet
+	asked    *asked    // the last question sent
+	scout    *scouting // nil when no site is set
 	sessions map[[32]byte]time.Time
 }
 
@@ -82,8 +84,9 @@ func LoadPassword(dir string) (string, error) {
 func New(b *block.List, password, lang string, assistant *ai.Assistant, audit func(block.Action), dir string) *Panel {
 	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, dir: dir, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, sessions: map[[32]byte]time.Time{}}
 	p.tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
-		"t":    p.text,
-		"when": func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") },
+		"t":        p.text,
+		"describe": func(id string) scout.Text { return scout.Describe(id, lang) },
+		"when":     func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") },
 	}).Parse(pageHTML))
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", p.home)
@@ -92,6 +95,8 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("GET /ask", p.askPage)
 	mux.HandleFunc("POST /ask/preview", p.preview)
 	mux.HandleFunc("POST /ask", p.ask)
+	mux.HandleFunc("GET /scout", p.scoutPage)
+	mux.HandleFunc("POST /scout", p.scoutRun)
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Write(styleCSS)
@@ -253,6 +258,7 @@ type view struct {
 	Recent      []row
 	Incident    *incidentView
 	Ask         *askView
+	Scout       *scoutView
 	AIOn        bool
 }
 
@@ -302,6 +308,48 @@ func (p *Panel) text(s string) string {
 }
 
 var polish = map[string]string{
+	"Check my site": "Sprawdź stronę",
+
+	"The Scout reads your own site like a visitor and looks for common mistakes. It attacks nothing.": "Zwiadowca czyta Twoją stronę jak zwykły gość i szuka częstych błędów. Niczego nie atakuje.",
+
+	"Set the public address of your site first, for example SABLEWARDEN_SITE=https://example.com, and restart SableWarden.": "Najpierw ustaw publiczny adres strony, na przykład SABLEWARDEN_SITE=https://example.com, i uruchom SableWarden ponownie.",
+
+	"Check now": "Sprawdź teraz",
+
+	"The Scout is working. This page refreshes by itself.": "Zwiadowca pracuje. Strona odświeża się sama.",
+
+	"SableWarden did not answer at this address. If it does not stand in front of this site, publish a file at": "SableWarden nie odpowiedział pod tym adresem. Jeśli nie stoi przed tą stroną, umieść plik pod adresem",
+
+	"with this text:": "z tym tekstem:",
+
+	"Result": "Wynik",
+
+	"No mistakes found. The Scout checks only a fixed list, so this does not prove that the site is safe.": "Nie znaleziono błędów. Zwiadowca sprawdza tylko stałą listę, więc to nie dowód, że strona jest bezpieczna.",
+
+	"new": "nowe",
+
+	"What to do": "Co zrobić",
+
+	"Visitors get a decoy here, but the real file is still in your application.": "Goście widzą tu przynętę, ale prawdziwy plik nadal jest w Twojej aplikacji.",
+
+	"Found earlier, could not be checked this time.": "Znalezione wcześniej, tym razem nie udało się sprawdzić.",
+
+	"Repaired since the last check": "Naprawione od ostatniego sprawdzenia",
+
+	"No usable answer, not checked": "Brak odpowiedzi, nie sprawdzono",
+
+	"the report could not be read or saved, see the log": "Nie udało się odczytać lub zapisać raportu. Szczegóły są w logu programu.",
+
+	scout.ErrNotProven.Error(): "Strona nie potwierdziła, że należy do Ciebie, więc nic nie sprawdzono.",
+
+	scout.ErrReach.Error(): "Nie udało się połączyć ze stroną z tego serwera.",
+
+	scout.ErrCertificate.Error(): "Certyfikat strony jest nieprawidłowy. Najpierw go napraw.",
+
+	scout.ErrMoved.Error(): "Strona odsyła gości pod inny adres. Ustaw go jako adres strony.",
+
+	scout.ErrBusy.Error(): "Strona odpowiada błędami lub ogranicza liczbę żądań. Spróbuj później.",
+
 	"wrong password": "Błędne hasło.",
 	"Password":       "Hasło",
 	"Sign in":        "Zaloguj",

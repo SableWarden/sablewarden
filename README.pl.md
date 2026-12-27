@@ -79,6 +79,29 @@ ssh -L 9090:127.0.0.1:9090 ty@twoj-serwer
 
 Panel używa zwykłego HTTP, więc nie wystawiaj go do internetu. Adres zmienisz przez `SABLEWARDEN_PANEL`, a wartość `off` go wyłącza. Język panelu i alertów ustawia `SABLEWARDEN_ALERT_LANGUAGE`.
 
+## Sprawdź własną stronę
+
+Zwiadowca ogląda Twoją stronę z zewnątrz i wypisuje częste błędy: pliki z sekretami, publiczny katalog Git lub kopię zapasową, otwarte strony diagnostyczne, brakujące nagłówki bezpieczeństwa, niebezpieczne ciasteczka logowania, słabe HTTPS i wersje PHP bez poprawek bezpieczeństwa. Przy każdym wyniku jest rada, co zrobić. Kolejne sprawdzenie pokazuje, co jest nowe, a co naprawione.
+
+Ustaw publiczny adres, uruchom SableWarden i naciśnij **Sprawdź stronę** w panelu:
+
+```bash
+export SABLEWARDEN_SITE=https://example.com
+```
+
+Możesz też uruchomić go w terminalu lub w CI, z tym samym katalogiem danych:
+
+```bash
+./bin/sablewarden scout -site https://example.com -fail-on high
+```
+
+* Działa tylko na stronie, która potwierdzi, że jest Twoja. Jeśli stoi przed nią SableWarden, dzieje się to samo z siebie. W innym przypadku Zwiadowca pokaże tekst, który trzeba umieścić w `/.well-known/sablewarden.txt`.
+* Tylko czyta: około 50 żądań GET, bez logowania, formularzy i exploitów. Nie przechodzi na inne strony.
+* Widzi też prawdziwe pliki ukryte za przynętą. Raport nigdy nie zawiera treści plików ani wartości ciasteczek.
+* Sprawdza stałą listę na stronie głównej i pod znanymi ścieżkami. Pusty wynik nie dowodzi, że strona jest bezpieczna.
+* Zapora przed stroną może zablokować część żądań. Jeśli odpowie błędem 429 lub 5xx, te ścieżki trafią na listę niesprawdzonych, ale zwykłe 403 lub 404 wygląda tak, jakby pliku nie było.
+* Nie używa AI.
+
 ## Własne AI (opcjonalnie)
 
 Domyślnie wyłączone, a wszystko działa także bez niego. Po podłączeniu modelu przy każdym gościu w panelu pojawia się przycisk **Wyjaśnij z AI**. Opisuje on incydent prostym językiem i może zaproponować godzinną blokadę albo wyjątek na 24 godziny, które zatwierdzasz kliknięciem.
@@ -129,7 +152,7 @@ Ustaw zmienne środowiskowe, a potem uruchom `sablewarden test-alert`.
 | `SABLEWARDEN_ALERT_LEVEL` | `low`, `medium` lub `high` (domyślnie) |
 | `SABLEWARDEN_ALERT_LANGUAGE` | `en` (domyślnie) lub `pl` |
 
-Jeden alert na odwiedzającego i poziom na godzinę, łącznie najwyżej 20 na godzinę. Wszystko i tak trafia do logu. Pozostałe ustawienia pokazuje `config.example.json`, można je też podać jako `SABLEWARDEN_LISTEN`, `SABLEWARDEN_UPSTREAM`, `SABLEWARDEN_DATA_DIR`, `SABLEWARDEN_TRUSTED_PROXIES` i `SABLEWARDEN_IGNORE`.
+Jeden alert na odwiedzającego i poziom na godzinę, łącznie najwyżej 20 na godzinę. Wszystko i tak trafia do logu. Pozostałe ustawienia pokazuje `config.example.json`, można je też podać jako `SABLEWARDEN_LISTEN`, `SABLEWARDEN_UPSTREAM`, `SABLEWARDEN_SITE`, `SABLEWARDEN_DATA_DIR`, `SABLEWARDEN_TRUSTED_PROXIES` i `SABLEWARDEN_IGNORE`.
 
 ## Prywatność
 
@@ -142,6 +165,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 * Wiele osób za jednym adresem (biuro, sieć komórkowa) ma wspólny wynik.
 * Podłożone dane są szukane tylko w pierwszych 64 KB treści i nie w treści skompresowanej.
 * SableWarden to kolejny element między odwiedzającymi a stroną, który może zawieść. Zacznij od strony testowej.
+* Zwiadowca był sprawdzany tylko na lokalnych stronach testowych.
 * Połączenie z AI sprawdzono tylko na symulowanych usługach.
 * Nie było jeszcze zewnętrznego audytu bezpieczeństwa.
 

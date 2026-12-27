@@ -45,3 +45,22 @@ func TestExampleFileIsValid(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSite(t *testing.T) {
+	for in, want := range map[string]string{
+		"": "", "https://Example.com/": "https://example.com", "https://example.com:443": "https://example.com", "http://127.0.0.1:8080": "http://127.0.0.1:8080",
+		"example.com": "error", "ftp://example.com": "error", "https://example.com/shop": "error", "https://a:b@example.com": "error", "https://example.com?x=1": "error",
+	} {
+		c := Default()
+		c.Upstream, c.Site = "http://127.0.0.1:1", in
+		got := ""
+		if err := c.Validate(); err != nil {
+			got = "error"
+		} else if c.SiteURL != nil {
+			got = c.SiteURL.String()
+		}
+		if got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+}

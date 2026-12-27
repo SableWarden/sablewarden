@@ -17,6 +17,7 @@ import (
 type Config struct {
 	Listen         string   `json:"listen"`
 	Upstream       string   `json:"upstream"`
+	Site           string   `json:"site"` // public address of the site, for the Scout
 	DataDir        string   `json:"data_dir"`
 	TrustedProxies []string `json:"trusted_proxies"`
 	Ignore         []string `json:"ignore"`
@@ -28,6 +29,7 @@ type Config struct {
 	AI             AI       `json:"ai"`
 
 	UpstreamURL *url.URL       `json:"-"`
+	SiteURL     *url.URL       `json:"-"` // nil when Site is empty
 	Trusted     []netip.Prefix `json:"-"`
 	Ignored     []netip.Prefix `json:"-"`
 	BlockFor    time.Duration  `json:"-"`
@@ -95,6 +97,7 @@ func Load(file string) (Config, error) {
 	for name, dst := range map[string]*string{
 		"SABLEWARDEN_LISTEN":          &c.Listen,
 		"SABLEWARDEN_UPSTREAM":        &c.Upstream,
+		"SABLEWARDEN_SITE":            &c.Site,
 		"SABLEWARDEN_DATA_DIR":        &c.DataDir,
 		"SABLEWARDEN_ALERT_LEVEL":     &c.Alerts.MinLevel,
 		"SABLEWARDEN_ALERT_LANGUAGE":  &c.Alerts.Language,
@@ -147,6 +150,18 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("upstream %q must be an http or https URL", c.Upstream)
 	}
 	c.UpstreamURL = u
+	if c.Site != "" {
+		s, err := url.Parse(strings.ToLower(strings.TrimSuffix(c.Site, "/")))
+		if err != nil || s.Hostname() == "" || s.User != nil || s.Path != "" || s.RawQuery != "" || s.Fragment != "" || (s.Scheme != "http" && s.Scheme != "https") {
+			return fmt.Errorf("site %q must be only the public address, for example https://example.com", c.Site)
+		}
+		if s.Scheme == "https" {
+			s.Host = strings.TrimSuffix(s.Host, ":443")
+		} else {
+			s.Host = strings.TrimSuffix(s.Host, ":80")
+		}
+		c.SiteURL = s
+	}
 	if c.Trusted, err = parsePrefixes(c.TrustedProxies); err != nil {
 		return fmt.Errorf("trusted_proxies: %w", err)
 	}
