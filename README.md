@@ -163,6 +163,10 @@ Or run it in a terminal or in CI, with the same data directory:
 * A firewall in front of the site may block some requests. Those paths are listed as not checked if the firewall answers with an error 429 or 5xx, but a plain 403 or 404 looks as if the file is not there.
 * The check itself uses no AI. If you connected a model, **Explain with AI** says what to repair first. The panel shows the exact text before it is sent, without the address of your site.
 
+## Skills for your coding assistant
+
+If you build with Claude Code, Cursor or a similar assistant, [SableWarden skills](https://github.com/SableWarden/skills) teach it to check and repair your app, stop junk accounts, help during an attack and set up SableWarden. They are free, plain text, and three of the four work without SableWarden.
+
 ## Your own AI (optional)
 
 Off by default, and everything works without it. Connect a model and each visitor in the panel gets an **Explain with AI** button. It describes the incident in plain language and may suggest a one hour block or a 24 hour exception, which you confirm with a click.

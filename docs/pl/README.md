@@ -11,6 +11,7 @@ Masz już coś w internecie. Tu znajdziesz krótką drogę do zabezpieczenia teg
 | Zrobić dziś to, co najważniejsze | [Dziesięć kroków na dziś](start.md) | około godziny pracy |
 | Zabezpieczyć stronę lub aplikację | [Twoja strona](website.md) | 10 minut |
 | Zabezpieczyć kod, klucze, konta i narzędzia AI | [Twój projekt](project.md) | 10 minut |
+| Dać asystentowi AI sprawdzić i naprawić aplikację | [Skille dla asystentów kodowania](https://github.com/SableWarden/skills/blob/main/README.pl.md) | 5 minut |
 | Zatrzymać część ataku już w Cloudflare | [Cloudflare](cloudflare.md) | 5 minut |
 | Zatrzymać konta zakładane na jednorazową pocztę | [Śmieciowe konta](junk-accounts.md) | 5 minut |
 | Wiedzieć, co robić, gdy coś się stanie | [Gdy ktoś Cię atakuje](incident.md) | 5 minut |
