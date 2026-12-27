@@ -39,7 +39,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.7.0"
+const version = "0.8.0"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -55,6 +55,7 @@ unless you turn on automatic blocking.
   sablewarden scout -site https://example.com        check your own site for common mistakes
   sablewarden demo                                  see it work, no setup needed
   sablewarden bench                                 measure what is noticed and what is not
+  sablewarden cloudflare [show|rules|add|remove|attack-on|attack-off]  protection in your Cloudflare account
   sablewarden mail < addresses.txt                  find throwaway addresses among your accounts
   sablewarden test-alert                            send a test message to your channels
   sablewarden test-ai                                send a made up incident to your AI model
@@ -76,6 +77,8 @@ func main() {
 		err = runExport(args)
 	case "bench":
 		err = runBench(args)
+	case "cloudflare":
+		err = runCloudflare(args)
 	case "mail":
 		err = checkMail(args, os.Stdin, os.Stdout)
 	case "password":
@@ -183,6 +186,7 @@ func run(args []string) error {
 	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record, cfg.DataDir)
 	ui.Version = version
 	ui.Plan(decoys, plan.New(cfg.UpstreamURL, cfg.SiteURL).Look)
+	ui.Cloudflare(cloudflareClient(cfg), cfg.Trusted, log)
 	keys := scout.NewKeys(secret)
 	if cfg.SiteURL != nil {
 		ui.LetScout(cfg.SiteURL, keys.FileToken(cfg.SiteURL.Host), func(ctx context.Context) (*scout.Report, error) {

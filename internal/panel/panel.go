@@ -65,6 +65,7 @@ type Panel struct {
 	asked    *asked    // the last question sent
 	scout    *scouting // nil when no site is set
 	planning *planning
+	edge     *edge // nil when the page is off
 	consults map[string]*consult
 	quarters map[int64]quarter
 	sessions map[[32]byte]time.Time
@@ -112,6 +113,7 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("POST /scout", p.scoutRun)
 	mux.HandleFunc("POST /scout/ai", p.explainScout)
 	p.decoyRoutes(mux)
+	p.cloudflareRoutes(mux)
 	for path, kind := range map[string]string{"/style.css": "text/css; charset=utf-8", "/icon.svg": "image/svg+xml", "/fonts/{name}": "font/woff2"} {
 		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
 			b, err := static.ReadFile(strings.TrimPrefix(r.URL.Path, "/"))
@@ -292,6 +294,8 @@ type view struct {
 	Ask         *askView
 	Scout       *scoutView
 	Decoys      *decoysView
+	Cloudflare  *cloudflareView
+	EdgeOn      bool
 	PlanOn      bool
 	AIOn        bool
 }
@@ -334,12 +338,14 @@ func (p *Panel) render(w http.ResponseWriter, status int, v view) {
 		v.Page = "scout"
 	case v.Decoys != nil:
 		v.Page = "decoys"
+	case v.Cloudflare != nil:
+		v.Page = "cloudflare"
 	case v.Ask != nil:
 		v.Page = "ask"
 	case v.Incident == nil && v.Attack == nil:
 		v.Page = "home"
 	}
-	v.Lang, v.AIOn, v.PlanOn = p.lang, p.ai != nil, p.planning != nil
+	v.Lang, v.AIOn, v.PlanOn, v.EdgeOn = p.lang, p.ai != nil, p.planning != nil, p.edge != nil
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	p.tmpl.Execute(w, v)
@@ -357,6 +363,88 @@ func (p *Panel) text(s string) string {
 var technologies = map[string]string{"wordpress": "WordPress", "laravel": "Laravel", "php": "PHP", "node": "Node.js", "python": "Python", "java": "Java", "dotnet": ".NET"}
 
 var polish = map[string]string{
+	"What reaches Cloudflare first can be stopped there, before it costs your server anything.": "To, co najpierw trafia do Cloudflare, można zatrzymać już tam, zanim obciąży Twój serwer.",
+
+	"Connect your account": "Połącz swoje konto",
+
+	"Open this page at Cloudflare, sign in and check that the form shows three permissions:": "Otwórz tę stronę w Cloudflare, zaloguj się i sprawdź, czy formularz ma trzy uprawnienia:",
+
+	"Create a token at Cloudflare": "Utwórz token w Cloudflare",
+
+	"Add the ones that are missing. Under Zone Resources choose only the domain of this site.": "Brakujące dodaj. W Zone Resources wybierz tylko domenę tej strony.",
+
+	"Copy the token, set it on your server and restart SableWarden:": "Skopiuj token, ustaw go na swoim serwerze i uruchom SableWarden ponownie:",
+
+	"Nothing changes at Cloudflare until you press a button here.": "W Cloudflare nic się nie zmieni, dopóki nie naciśniesz tutaj przycisku.",
+
+	"The name of your site leads past Cloudflare, so these rules do nothing yet. Turn on the orange cloud (Proxied) in the DNS settings there.": "Nazwa Twojej strony prowadzi obok Cloudflare, więc te reguły na razie nic nie dają. Włącz tam pomarańczową chmurę (Proxied) w ustawieniach DNS.",
+
+	"This domain is not active at Cloudflare yet, or it is paused.": "Ta domena nie jest jeszcze aktywna w Cloudflare albo jest wstrzymana.",
+
+	"SableWarden does not trust Cloudflare yet. If visitors come through Cloudflare, add the word cloudflare to trusted_proxies. Otherwise their real addresses stay hidden and nobody can be blocked.": "SableWarden nie ufa jeszcze Cloudflare. Jeśli goście przychodzą przez Cloudflare, dopisz słowo cloudflare do trusted_proxies. Inaczej ich prawdziwe adresy są niewidoczne i nikogo nie da się zablokować.",
+
+	"Rules": "Reguły",
+
+	"Add to Cloudflare": "Dodaj w Cloudflare",
+
+	"Remove from Cloudflare": "Usuń z Cloudflare",
+
+	"Your own rules at Cloudflare are never touched. These fit the free plan.": "Twoich własnych reguł w Cloudflare nigdy nie ruszamy. Te mieszczą się w darmowym planie.",
+
+	"Attack tools": "Narzędzia ataku",
+
+	"Visitors whose program names itself sqlmap, nikto or another known tool get a check that programs rarely pass.": "Gość, którego program przedstawia się jako sqlmap, nikto lub inne znane narzędzie, dostaje sprawdzenie, które programy rzadko przechodzą.",
+
+	"Text of an attack": "Tekst ataku",
+
+	"Addresses with SQL injection and similar text get the same check. A person passes it, for example after a search for such a phrase.": "Adresy z SQL injection i podobnym tekstem dostają to samo sprawdzenie. Człowiek je przejdzie, na przykład gdy szuka takiego zwrotu.",
+
+	"Flood from one address": "Zalewanie z jednego adresu",
+
+	"An address that sends too much is stopped for 10 seconds, again and again while it goes on.": "Adres, który wysyła za dużo, jest zatrzymywany na 10 sekund, i tak w kółko, dopóki nie przestanie.",
+
+	"requests in 10 seconds": "żądań w 10 sekund",
+
+	"Exact rule": "Dokładna reguła",
+
+	"missing": "nie dodana",
+
+	"added": "dodana",
+
+	"different": "zmieniona, przycisk przywróci naszą wersję",
+
+	"turned_off": "wyłączona przez Ciebie w Cloudflare",
+
+	"Cloudflare refused this rule:": "Cloudflare odrzucił tę regułę:",
+
+	"Heavy attack": "Silny atak",
+
+	"When many addresses flood your site at once, this mode checks every visitor in the browser first. It takes people a few seconds.": "Gdy stronę zalewa wiele adresów naraz, ten tryb najpierw sprawdza każdego gościa w przeglądarce. Człowiekowi zajmuje to kilka sekund.",
+
+	"It also stops mobile apps, payment messages and other programs that use your site. Turn it on only during an attack.": "Zatrzymuje też aplikacje mobilne, powiadomienia o płatnościach i inne programy, które korzystają ze strony. Włączaj go tylko podczas ataku.",
+
+	"The mode for heavy attacks is on. Do not forget to turn it off.": "Tryb na silny atak jest włączony. Pamiętaj, żeby go wyłączyć.",
+
+	"Turn on now": "Włącz teraz",
+
+	"Turn off": "Wyłącz",
+
+	"The token may not read this setting. Add the permission Zone Settings, Edit.": "Token nie może odczytać tego ustawienia. Dodaj uprawnienie Zone Settings, Edit.",
+
+	"Cloudflare rejected the token, or the token lacks a permission": "Cloudflare odrzucił token albo brakuje mu uprawnienia.",
+
+	"the token does not give access to the domain of this site": "Token nie daje dostępu do domeny tej strony.",
+
+	"Cloudflare could not be reached": "Nie udało się połączyć z Cloudflare.",
+
+	"Cloudflare refused the change": "Cloudflare odrzucił zmianę.",
+
+	"Cloudflare is busy or limits the number of requests, try again later": "Cloudflare jest zajęty lub ogranicza liczbę zapytań. Spróbuj później.",
+
+	"the rules have changed since you looked, check them again": "Reguły zmieniły się w międzyczasie. Sprawdź je ponownie.",
+
+	"Cloudflare gave an unexpected answer": "Cloudflare odpowiedział w nieoczekiwany sposób.",
+
 	"Decoys": "Przynęty",
 
 	"Overview": "Przegląd",

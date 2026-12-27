@@ -44,7 +44,7 @@ Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
 
 Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest dostępna z zewnątrz. Dla Dockera zobacz `compose.example.yaml`.
 
-**Jeśli przed SableWardenem stoi Caddy, nginx, Traefik lub Cloudflare**, wpisz jego adres w `trusted_proxies`. Bez tego wszyscy odwiedzający wyglądają jak jeden adres. Wpisuj tylko proxy, które kontrolujesz, bo zaufane proxy decyduje, jaki adres widzi SableWarden.
+**Jeśli przed SableWardenem stoi Caddy, nginx, Traefik lub Cloudflare**, wpisz jego adres w `trusted_proxies`. Bez tego wszyscy odwiedzający wyglądają jak jeden adres. Wpisuj tylko proxy, które kontrolujesz, bo zaufane proxy decyduje, jaki adres widzi SableWarden. Dla Cloudflare wpisz słowo `cloudflare`.
 
 ## Jak ocenia
 
@@ -65,7 +65,6 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 | 40 różnych stron w minutę | 10 |
 | 300 żądań w minutę | 10 |
 | Kroki z przerwami, jak u myślącego modelu, tylko obok innego sygnału | 10 |
-
 | 5 różnych ataków w godzinę, które mógł wysłać tylko program | 60 |
 | 300 żądań ponad limit w minutę od programu (przy `blocking.rate` 30) | 80 |
 
@@ -102,6 +101,10 @@ Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block
 ### Odrzucanie jednorazowych adresów e-mail
 
 `SABLEWARDEN_JUNK_MAIL=refuse` odrzuca rejestracje ze skrzynką z jednej z ponad 12 000 znanych usług tymczasowej poczty. Domyślnie wyłączone. [Jak to działa i kod bez SableWardena](docs/pl/junk-accounts.md)
+
+### Zatrzymywanie ataków w Cloudflare
+
+Jeśli Twoja domena jest w Cloudflare, panel pokazuje trzy reguły i dodaje je jednym przyciskiem. Drugi przycisk sprawdza każdego gościa podczas zalewu z wielu adresów. Bez Twojego kliknięcia nic się tam nie zmieni, a Twoje reguły zostają bez zmian. [Jak to połączyć](docs/pl/cloudflare.md)
 
 ## Panel
 

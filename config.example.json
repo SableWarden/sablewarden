@@ -14,5 +14,6 @@
   "trail": false,
   "ecs_log": false,
   "panel": "127.0.0.1:9090",
-  "ai": { "provider": "", "model": "", "url": "", "key_file": "", "daily_limit": 50, "share_addresses": false }
+  "ai": { "provider": "", "model": "", "url": "", "key_file": "", "daily_limit": 50, "share_addresses": false },
+  "cloudflare": { "token_file": "", "zone": "" }
 }
