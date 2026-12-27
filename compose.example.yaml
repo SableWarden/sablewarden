@@ -1,0 +1,15 @@
+# Replace "app" with your own service. Only SableWarden is published, the app stays private.
+services:
+  app:
+    image: nginx:alpine
+  sablewarden:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      SABLEWARDEN_UPSTREAM: http://app:80
+      SABLEWARDEN_DISCORD_WEBHOOK: ${SABLEWARDEN_DISCORD_WEBHOOK:-}
+      SABLEWARDEN_ALERT_LANGUAGE: en
+    volumes: ["sablewarden-data:/data"]
+    restart: unless-stopped
+volumes:
+  sablewarden-data:

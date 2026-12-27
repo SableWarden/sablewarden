@@ -1,0 +1,141 @@
+// Package config loads and validates SableWarden settings.
+package config
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/netip"
+	"net/url"
+	"os"
+	"strings"
+)
+
+// Config is the full configuration. Every field has a safe default except Upstream.
+type Config struct {
+	Listen         string   `json:"listen"`
+	Upstream       string   `json:"upstream"`
+	DataDir        string   `json:"data_dir"`
+	TrustedProxies []string `json:"trusted_proxies"`
+	Ignore         []string `json:"ignore"`
+	PanelPath      string   `json:"panel_path"`
+	DisabledDecoys []string `json:"disabled_decoys"`
+	Alerts         Alerts   `json:"alerts"`
+
+	UpstreamURL *url.URL       `json:"-"`
+	Trusted     []netip.Prefix `json:"-"`
+	Ignored     []netip.Prefix `json:"-"`
+}
+
+// Alerts configures notification channels. Secrets are better passed by environment.
+type Alerts struct {
+	MinLevel       string `json:"min_level"`
+	Language       string `json:"language"`
+	DiscordWebhook string `json:"discord_webhook"`
+	TelegramToken  string `json:"telegram_token"`
+	TelegramChat   string `json:"telegram_chat"`
+	Webhook        string `json:"webhook"`
+}
+
+// Default returns the configuration used when nothing is set.
+func Default() Config {
+	return Config{
+		Listen:    ":8080",
+		DataDir:   "data",
+		PanelPath: "/internal/legacy-admin",
+		Alerts:    Alerts{MinLevel: "high", Language: "en"},
+	}
+}
+
+// Load reads an optional JSON file and then applies environment variables.
+func Load(file string) (Config, error) {
+	c := Default()
+	if file != "" {
+		f, err := os.Open(file)
+		if err != nil {
+			return c, err
+		}
+		defer f.Close()
+		d := json.NewDecoder(f)
+		d.DisallowUnknownFields()
+		if err := d.Decode(&c); err != nil {
+			return c, fmt.Errorf("%s: %w", file, err)
+		}
+	}
+	for name, dst := range map[string]*string{
+		"SABLEWARDEN_LISTEN":          &c.Listen,
+		"SABLEWARDEN_UPSTREAM":        &c.Upstream,
+		"SABLEWARDEN_DATA_DIR":        &c.DataDir,
+		"SABLEWARDEN_ALERT_LEVEL":     &c.Alerts.MinLevel,
+		"SABLEWARDEN_ALERT_LANGUAGE":  &c.Alerts.Language,
+		"SABLEWARDEN_DISCORD_WEBHOOK": &c.Alerts.DiscordWebhook,
+		"SABLEWARDEN_TELEGRAM_TOKEN":  &c.Alerts.TelegramToken,
+		"SABLEWARDEN_TELEGRAM_CHAT":   &c.Alerts.TelegramChat,
+		"SABLEWARDEN_WEBHOOK":         &c.Alerts.Webhook,
+	} {
+		if v := os.Getenv(name); v != "" {
+			*dst = v
+		}
+	}
+	if v := os.Getenv("SABLEWARDEN_TRUSTED_PROXIES"); v != "" {
+		c.TrustedProxies = strings.Split(v, ",")
+	}
+	if v := os.Getenv("SABLEWARDEN_IGNORE"); v != "" {
+		c.Ignore = strings.Split(v, ",")
+	}
+	return c, nil
+}
+
+// Validate checks the values and fills the parsed fields.
+func (c *Config) Validate() error {
+	if c.Upstream == "" {
+		return errors.New("upstream is required, for example http://127.0.0.1:3000")
+	}
+	u, err := url.Parse(c.Upstream)
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return fmt.Errorf("upstream %q must be an http or https URL", c.Upstream)
+	}
+	c.UpstreamURL = u
+	if c.Trusted, err = parsePrefixes(c.TrustedProxies); err != nil {
+		return fmt.Errorf("trusted_proxies: %w", err)
+	}
+	if c.Ignored, err = parsePrefixes(c.Ignore); err != nil {
+		return fmt.Errorf("ignore: %w", err)
+	}
+	c.PanelPath = strings.TrimRight(c.PanelPath, "/")
+	if !strings.HasPrefix(c.PanelPath, "/") {
+		return errors.New("panel_path must start with / and must not be the site root")
+	}
+	switch c.Alerts.MinLevel {
+	case "low", "medium", "high":
+	default:
+		return fmt.Errorf("alerts.min_level %q must be low, medium or high", c.Alerts.MinLevel)
+	}
+	if c.Alerts.Language != "en" && c.Alerts.Language != "pl" {
+		return fmt.Errorf("alerts.language %q must be en or pl", c.Alerts.Language)
+	}
+	if (c.Alerts.TelegramToken == "") != (c.Alerts.TelegramChat == "") {
+		return errors.New("telegram needs both a token and a chat id")
+	}
+	return nil
+}
+
+func parsePrefixes(in []string) ([]netip.Prefix, error) {
+	var out []netip.Prefix
+	for _, s := range in {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			continue
+		}
+		if p, err := netip.ParsePrefix(s); err == nil {
+			out = append(out, p.Masked())
+			continue
+		}
+		a, err := netip.ParseAddr(s)
+		if err != nil {
+			return nil, fmt.Errorf("%q is not an IP address or CIDR range", s)
+		}
+		out = append(out, netip.PrefixFrom(a, a.BitLen()))
+	}
+	return out, nil
+}

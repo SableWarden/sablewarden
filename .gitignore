@@ -1,0 +1,5 @@
+/sablewarden
+/bin/
+/data/
+/config.json
+*.tar.gz

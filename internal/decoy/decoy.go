@@ -1,0 +1,155 @@
+// Package decoy serves fake files and a fake admin panel.
+package decoy
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/netip"
+	"path"
+	"strings"
+
+	"github.com/SableWarden/sablewarden/internal/canary"
+)
+
+// MaxLoginBody is how much of a posted form is read.
+const MaxLoginBody = 64 << 10
+
+// Set knows which paths are decoys.
+type Set struct {
+	minter    *canary.Minter
+	panelPath string
+	files     []file
+}
+
+type file struct {
+	path        string
+	anywhere    bool // also matches below other directories
+	contentType string
+	body        func(*Set, netip.Addr) string
+}
+
+// The defaults are only paths that a public website has no reason to serve.
+var defaults = []file{
+	{"/.env", true, "text/plain; charset=utf-8", (*Set).env},
+	{"/.env.production", true, "text/plain; charset=utf-8", (*Set).env},
+	{"/.env.backup", true, "text/plain; charset=utf-8", (*Set).env},
+	{"/.git/config", true, "text/plain; charset=utf-8", (*Set).gitConfig},
+	{"/backup.sql", false, "application/sql", (*Set).sql},
+	{"/wp-config.php.bak", false, "text/plain; charset=utf-8", (*Set).wpConfig},
+}
+
+// New builds the set. Disabled entries are matched by their path.
+func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
+	off := map[string]bool{}
+	for _, d := range disabled {
+		off[d] = true
+	}
+	s := &Set{minter: m, panelPath: panelPath}
+	for _, f := range defaults {
+		if off[f.path] {
+			delete(off, f.path)
+			continue
+		}
+		s.files = append(s.files, f)
+	}
+	for d := range off {
+		return nil, fmt.Errorf("disabled_decoys: no decoy has the path %q", d)
+	}
+	return s, nil
+}
+
+// Match returns the decoy name for a request path, or an empty string.
+func (s *Set) Match(p string) string {
+	p = path.Clean("/" + p)
+	if p == s.panelPath || strings.HasPrefix(p, s.panelPath+"/") {
+		return s.panelPath
+	}
+	for _, f := range s.files {
+		if p == f.path || f.anywhere && strings.HasSuffix(p, f.path) {
+			return f.path
+		}
+	}
+	return ""
+}
+
+// Serve answers a request that Match recognised. It returns the posted body, if any,
+// so that the caller can look for planted credentials in it.
+func (s *Set) Serve(w http.ResponseWriter, r *http.Request, name string, visitor netip.Addr) string {
+	w.Header().Set("Cache-Control", "no-store")
+	if name == s.panelPath {
+		var body []byte
+		status := http.StatusOK
+		msg := ""
+		if r.Method == http.MethodPost {
+			body, _ = io.ReadAll(http.MaxBytesReader(w, r.Body, MaxLoginBody))
+			status = http.StatusUnauthorized
+			msg = "<p>Invalid username or password.</p>"
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(status)
+		fmt.Fprintf(w, panelHTML, msg, s.panelPath)
+		return string(body)
+	}
+	for _, f := range s.files {
+		if f.path == name {
+			w.Header().Set("Content-Type", f.contentType)
+			io.WriteString(w, f.body(s, visitor))
+		}
+	}
+	return ""
+}
+
+const panelHTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sign in</title></head>
+<body><h1>Administration</h1>%s
+<form method="post" action="%s/login">
+<label>Username <input name="username" autocomplete="off"></label>
+<label>Password <input name="password" type="password" autocomplete="off"></label>
+<button>Sign in</button></form></body></html>
+`
+
+func (s *Set) env(v netip.Addr) string {
+	return fmt.Sprintf(`APP_ENV=production
+APP_DEBUG=false
+DB_HOST=127.0.0.1
+DB_DATABASE=app
+DB_USERNAME=app
+DB_PASSWORD=%s
+API_KEY=%s
+ADMIN_PATH=%s
+ADMIN_USERNAME=administrator
+ADMIN_PASSWORD=%s
+`, s.minter.Token("db_password", v), s.minter.Token("api_key", v), s.panelPath, s.minter.Token("admin_password", v))
+}
+
+func (s *Set) gitConfig(v netip.Addr) string {
+	return fmt.Sprintf(`[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+[remote "origin"]
+	url = https://deploy:%s@git.internal/web/app.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main
+`, s.minter.Token("api_key", v))
+}
+
+func (s *Set) sql(v netip.Addr) string {
+	return fmt.Sprintf(`-- MySQL dump
+-- Host: 127.0.0.1    Database: app
+CREATE TABLE service_settings (name varchar(64) NOT NULL, value varchar(255) NOT NULL);
+INSERT INTO service_settings VALUES ('admin_path','%s'),('admin_user','administrator'),('admin_password','%s'),('api_key','%s');
+`, s.panelPath, s.minter.Token("admin_password", v), s.minter.Token("api_key", v))
+}
+
+func (s *Set) wpConfig(v netip.Addr) string {
+	return fmt.Sprintf(`<?php
+define( 'DB_NAME', 'app' );
+define( 'DB_USER', 'app' );
+define( 'DB_PASSWORD', '%s' );
+define( 'DB_HOST', 'localhost' );
+`, s.minter.Token("db_password", v))
+}

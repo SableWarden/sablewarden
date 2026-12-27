@@ -1,0 +1,10 @@
+{
+  "listen": ":8080",
+  "upstream": "http://127.0.0.1:3000",
+  "data_dir": "data",
+  "trusted_proxies": ["127.0.0.1"],
+  "ignore": [],
+  "panel_path": "/internal/legacy-admin",
+  "disabled_decoys": [],
+  "alerts": { "min_level": "high", "language": "en" }
+}
