@@ -54,6 +54,9 @@ type Panel struct {
 	tmpl     *template.Template
 	mux      http.Handler
 
+	// Version is written into reports.
+	Version string
+
 	mu       sync.Mutex
 	recent   map[string][]detect.Event // oldest first, never empty
 	analyses map[string]*analysis
@@ -97,6 +100,7 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", p.home)
 	mux.HandleFunc("GET /incident", p.incident)
+	mux.HandleFunc("GET /report", p.report)
 	mux.HandleFunc("POST /explain", p.explain)
 	mux.HandleFunc("GET /attack", p.attackPage)
 	mux.HandleFunc("POST /attack/block", p.blockAttack)
@@ -733,4 +737,16 @@ var polish = map[string]string{
 	detect.SigSlow:                                   "powolne szukanie ukrytych stron",
 	detect.SigLogins:                                 "wiele nieudanych logowań",
 	detect.SigDisguise:                               "ciągła zmiana przedstawianego programu",
+	detect.SigFalseBrowser:                           "program udaje przeglądarkę",
+	detect.SigAPISearch:                              "czytanie opisów strony i API",
+	detect.SigThinking:                               "praca krokami z przerwami",
+
+	"Attack tool":           "Narzędzie ataku",
+	"the name can be faked": "nazwę można podrobić",
+	"Techniques":            "Techniki",
+	"The same behaviour in the common language of security teams, MITRE ATT&CK.": "To samo zachowanie we wspólnym języku zespołów bezpieczeństwa, MITRE ATT&CK.",
+	"Incident report": "Raport o incydencie",
+	"Download report": "Pobierz raport",
+	"For your national CERT, hosting provider or auditor.": "Dla krajowego CERT, firmy hostingowej lub audytora.",
+	"The report could not be written.":                     "Nie udało się przygotować raportu.",
 }

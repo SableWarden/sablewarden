@@ -25,7 +25,9 @@ type Config struct {
 	DisabledDecoys []string `json:"disabled_decoys"`
 	Alerts         Alerts   `json:"alerts"`
 	Blocking       Blocking `json:"blocking"`
-	Slow           bool     `json:"slow"` // answer suspicious visitors who ask too fast with 429
+	Slow           bool     `json:"slow"`    // answer suspicious visitors who ask too fast with 429
+	Trail          bool     `json:"trail"`   // name the decoy panel in robots.txt
+	ECSLog         bool     `json:"ecs_log"` // also write findings for a SIEM
 	Panel          string   `json:"panel"`
 	AI             AI       `json:"ai"`
 
@@ -118,7 +120,7 @@ func Load(file string) (Config, error) {
 			*dst = v
 		}
 	}
-	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_SLOW": &c.Slow} {
+	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
 		if v := os.Getenv(name); v != "" {
 			on, err := strconv.ParseBool(v)
 			if err != nil {

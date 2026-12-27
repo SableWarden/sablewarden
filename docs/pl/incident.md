@@ -33,7 +33,7 @@ Zajrzyj do logu aplikacji, do adresów wskazanych przez SableWardena i godzin wo
 4. **Postaw serwer od nowa** z czystego kodu, a najpierw napraw błąd. Czyszczenie zainfekowanego serwera rzadko się udaje.
 5. **Sprawdź kopię zapasową**, zanim ją odtworzysz. Mogą w niej już być pliki atakującego.
 6. **Powiedz ludziom.** Jeśli mogły wyciec dane osobowe i dotyczy Cię RODO, na zgłoszenie do urzędu masz zwykle 72 godziny. Wcześnie zapytaj prawnika.
-7. **Poproś o pomoc.** Pomóc może hosting i krajowy CERT. W Polsce zgłoś incydent na [incydent.cert.pl](https://incydent.cert.pl). W USA na [ic3.gov](https://www.ic3.gov).
+7. **Poproś o pomoc.** Pomóc może hosting i krajowy CERT. SableWarden przygotuje [raport](integrations.md), a Ty dopiszesz to, co wiesz tylko Ty. W Polsce zgłoś incydent na [incydent.cert.pl](https://incydent.cert.pl). W USA na [ic3.gov](https://www.ic3.gov).
 
 Nigdy nie atakuj zwrotnie. Adres często należy do innej ofiary, a w większości krajów jest to nielegalne.
 

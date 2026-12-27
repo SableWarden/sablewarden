@@ -163,6 +163,16 @@
 <td class="request">{{.Method}} {{.Path}}</td><td class="request">{{.UserAgent}}</td>
 </tr>{{end}}</tbody></table>
 </section>
+{{if or .Techniques .Tool}}<section>
+<h2>{{t "Techniques"}}</h2>
+{{with .Tool}}<p>{{t "Attack tool"}}: <strong>{{.}}</strong> <span class="time">({{t "the name can be faked"}})</span></p>{{end}}
+{{if .Techniques}}<p class="note">{{t "The same behaviour in the common language of security teams, MITRE ATT&CK."}}</p>
+<ul>{{range .Techniques}}<li><a href="{{.URL}}" rel="noreferrer">{{.ID}}</a> {{.Name}}</li>{{end}}</ul>{{end}}
+</section>{{end}}
+<section>
+<div class="head"><h2>{{t "Incident report"}}</h2><a class="button" href="/report?client={{.Client}}">{{t "Download report"}}</a></div>
+<p class="note">{{t "For your national CERT, hosting provider or auditor."}}</p>
+</section>
 <section>
 <h2>{{t "AI explanation"}}</h2>
 {{if not .AIOn}}<p class="empty">{{t "AI is off. Everything else works without it. The README shows how to connect your own model."}}</p>

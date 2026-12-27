@@ -62,7 +62,7 @@ func TestAttackKinds(t *testing.T) {
 func TestNewSignalsStayBelowHigh(t *testing.T) {
 	e, got, _ := setup(100)
 	r := req("192.0.2.9", "/x", "Mozilla/5.0")
-	e.Content(r, "zzz-nonexistent", []string{"SQL injection", "running commands", "template injection", "script injection"})
+	e.Content(r, "zzz-nonexistent", "ARTEX", []string{"SQL injection", "running commands", "template injection", "script injection"})
 	for i := range slowErrors + 5 {
 		q := req("192.0.2.9", fmt.Sprintf("/m-%d", i), fmt.Sprintf("Browser/%d", i))
 		e.Seen(q)
@@ -86,7 +86,7 @@ func TestNewSignalsStayBelowHigh(t *testing.T) {
 
 func TestOneOddLinkIsLow(t *testing.T) {
 	e, got, _ := setup(100)
-	e.Content(req("192.0.2.8", "/", "Mozilla/5.0"), "", []string{"SQL injection"})
+	e.Content(req("192.0.2.8", "/", "Mozilla/5.0"), "", "ARTEX", []string{"SQL injection"})
 	if ev := last(*got); ev.Level != "low" {
 		t.Errorf("one pattern gave %q", ev.Level)
 	}
@@ -104,7 +104,7 @@ func TestSlow(t *testing.T) {
 	if w, _ := e.Slow(a); w != 0 {
 		t.Fatal("a visitor without findings was slowed down")
 	}
-	e.Content(req("192.0.2.7", "/", "Mozilla/5.0"), "", []string{"SQL injection", "running commands", "template injection"})
+	e.Content(req("192.0.2.7", "/", "Mozilla/5.0"), "", "ARTEX", []string{"SQL injection", "running commands", "template injection"})
 	if w, _ := e.Slow(a); w <= 0 || w > time.Minute {
 		t.Fatalf("wait %v", w)
 	}

@@ -2,7 +2,7 @@
 
 # SableWarden
 
-[English version](README.md) | [Poradniki dla founderów](docs/pl/README.md) | [Analiza ARTEX](docs/pl/artex.md) | [Plan](ROADMAP.md#plan)
+[English version](README.md) | [Poradniki dla founderów](docs/pl/README.md) | [Analiza ARTEX](docs/pl/artex.md) | [Inni agenci AI](docs/pl/agents.md) | [Kierunek](docs/pl/direction.md) | [Plan](ROADMAP.md#plan)
 
 SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak ARTEX, oraz zwykłe skanery na stronie, którą sam hostujesz. Podkłada fałszywe sekrety, zauważa ich użycie i informuje Cię prostym językiem.
 
@@ -56,16 +56,21 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 | Kilka rodzajów ataku w żądaniach, na przykład SQL injection | 20, potem 15 za każdy kolejny rodzaj, najwyżej 50 |
 | Ślad narzędzia ataku w adresie lub nagłówku | 40 |
 | User agent skanera | 20 |
-| 20 odrzuconych logowań w godzinę (status 401) | 20 |
+| 20 odrzuconych logowań w godzinę (status 401) | 20, a od 50 na stronie logowania 50 |
 | 5 user agentów przy nieistniejących stronach i przynętach w godzinę | 20 |
+| 5 stron w godzinę dla programu, który podaje się za nowoczesną przeglądarkę (wymaga HTTPS i zaufanego proxy) | 15 |
+| 3 pliki opisujące stronę lub jej API w 5 minut | 15 |
 | 60 nieistniejących lub zabronionych stron w godzinę | 15 |
 | 20 nieistniejących lub zabronionych stron w minutę | 15 |
 | 40 różnych stron w minutę | 10 |
 | 300 żądań w minutę | 10 |
+| Kroki z przerwami, jak u myślącego modelu, tylko obok innego sygnału | 10 |
 
 50 punktów to poziom średni, 80 wysoki. Bez użycia podłożonych danych lub user agenta narzędzia ataku wynik zatrzymuje się na 79, więc zwykły skaner nigdy nie osiąga poziomu wysokiego. Sygnały wygasają po godzinie.
 
 Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Gdy wróci z innego adresu, SableWarden połączy oba.
+
+[Co to zauważa, a czego nie](docs/pl/benchmark.md), zmierzone na symulowanych gościach. Powtórzysz to poleceniem `sablewarden bench`.
 
 Podłożone dane, które mógł wysłać spreparowany link lub wroga strona, są zgłaszane jako `planted_credential_unconfirmed`. To wysokie ryzyko, ale nigdy nie powoduje blokady.
 
@@ -177,9 +182,13 @@ sablewarden test-ai
 
 ## Przynęty
 
-`/.env`, `/.env.production`, `/.env.backup` i `/.git/config` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
+`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` i `/.git/HEAD` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
 
 ARTEX sprawdza, czy zgadnięty plik nie wygląda obco. Dlatego przynęty mają typowe nagłówki Twojej aplikacji, na przykład `Server`, i różnią się między katalogami. Ciasteczka nigdy nie są kopiowane. SableWarden uczy się nagłówków z ostatnich stron, więc po restarcie potrzebuje kilku wizyt.
+
+### Trop do fałszywego panelu
+
+`-trail` lub `SABLEWARDEN_TRAIL=true` dopisuje fałszywy panel do Twojego `robots.txt` jako miejsce, do którego nikt nie powinien wchodzić. Uczciwe wyszukiwarki go omijają, ludzie go nie widzą, a agenci ataku czytają ten plik, żeby znaleźć ukryte miejsca. Jeśli nie masz `robots.txt`, SableWarden poda plik z samą tą regułą. Domyślnie wyłączone, bo zmienia plik Twojej strony.
 
 ### Przynęty pasujące do Twojej strony
 
@@ -188,6 +197,10 @@ Otwórz **Przynęty** w panelu i naciśnij **Sprawdź moją stronę**. SableWard
 * Każdą przynętę włączasz jednym kliknięciem i możesz ją usunąć w każdej chwili. Wybór jest zapisany w `decoys.json`.
 * Ścieżka, pod którą Twoja strona odpowiada, nie jest proponowana, a po kliknięciu jest sprawdzana jeszcze raz. Jeśli później opublikujesz prawdziwy plik pod ścieżką z przynętą, najpierw usuń przynętę. Zwiadowca też zgłosi takie pliki, jeśli są na jego liście.
 * Działa to bez AI. Podłączony model może wybierać z tej samej listy, ale nie może dodać ścieżki ani niczego włączyć.
+
+## Raporty i inne narzędzia
+
+**Pobierz raport** na stronie incydentu daje dokument dla krajowego CERT, hostingu lub audytora. Zdarzenia mają numery MITRE ATT&CK i można je wyeksportować jako STIX 2.1, ECS lub CSV. [Jak z tego korzystać](docs/pl/integrations.md)
 
 ## Alerty
 
@@ -210,13 +223,14 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 ## Znane ograniczenia
 
 * Testy obejmują tylko symulowanych odwiedzających, nie prawdziwy atak ARTEX.
-* Agent, który nie otworzy przynęty i trafi na mniej niż 60 nieistniejących stron w godzinę, nie zostanie zauważony.
+* Agent z prawdziwą przeglądarką, który nie otworzy przynęty i nie wyśle wzorca ataku, nie zostanie zauważony. Więcej w [modelu zagrożeń](docs/pl/threat-model.md).
 * Wzorce ataków obejmują tylko typowe postacie. Są zgłaszane, a nie zatrzymywane, i czasem pasuje do nich niewinny tekst.
 * Atakujący, który zmieni adres i program, a nie użyje podłożonych danych, będzie widoczny jako osobni goście.
 * Wiele osób za jednym adresem (biuro, sieć komórkowa) ma wspólny wynik.
 * Podłożone dane są szukane tylko w pierwszych 64 KB treści także po rozpakowaniu gzip i deflate. Innej kompresji nie czytamy.
 * SableWarden to kolejny element między odwiedzającymi a stroną, który może zawieść. Zacznij od strony testowej.
 * Zwiadowca i propozycje przynęt były sprawdzane tylko na lokalnych stronach testowych.
+* Eksportu nie sprawdzono z prawdziwym SIEM, MISP ani OpenCTI.
 * Połączenie z AI sprawdzono tylko na symulowanych usługach.
 * Nie było jeszcze zewnętrznego audytu bezpieczeństwa.
 
@@ -228,4 +242,4 @@ Pytania i pomysły: [issues](https://github.com/SableWarden/sablewarden/issues).
 
 Używaj tylko przed systemami, które należą do Ciebie lub które masz prawo chronić. SableWarden nigdy nie atakuje zwrotnie i nie dotyka komputera odwiedzającego.
 
-Licencja Apache 2.0. Panel zawiera kroje pisma Hubot Sans i JetBrains Mono na licencji SIL Open Font License, zobacz `internal/panel/fonts`.
+Licencja Apache 2.0. Panel zawiera kroje pisma Hubot Sans i JetBrains Mono na licencji SIL Open Font License, zobacz `internal/panel/fonts`. Pozostałe źródła wymienia [NOTICE](NOTICE).

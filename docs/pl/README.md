@@ -13,6 +13,10 @@ Masz już coś w internecie. Tu znajdziesz krótką drogę do zabezpieczenia teg
 | Zabezpieczyć kod, klucze, konta i narzędzia AI | [Twój projekt](project.md) | 10 minut |
 | Wiedzieć, co robić, gdy coś się stanie | [Gdy ktoś Cię atakuje](incident.md) | 5 minut |
 | Zrozumieć agentów ataku AI | [ARTEX: co robi i jak się bronimy](artex.md) | 15 minut |
+| Poznać innych agentów ataku AI | [Dziesięciu kolejnych agentów i nasza obrona](agents.md) | 10 minut |
+| Wysłać raport lub podłączyć inne narzędzia | [Raporty i integracje](integrations.md) | 5 minut |
+| Zdecydować, czy zaufać SableWardenowi | [Model zagrożeń](threat-model.md) i [co zmierzyliśmy](benchmark.md) | 10 minut |
+| Zobaczyć, dokąd zmierza projekt | [Kierunek](direction.md) | 5 minut |
 | Sprawdzić, skąd mamy fakty | [Źródła](sources.md) | |
 
 ## Dlaczego teraz

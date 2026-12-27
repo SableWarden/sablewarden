@@ -9,9 +9,11 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"syscall"
@@ -20,6 +22,7 @@ import (
 
 	"github.com/SableWarden/sablewarden/internal/ai"
 	"github.com/SableWarden/sablewarden/internal/alert"
+	"github.com/SableWarden/sablewarden/internal/bench"
 	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/canary"
 	"github.com/SableWarden/sablewarden/internal/config"
@@ -27,13 +30,15 @@ import (
 	"github.com/SableWarden/sablewarden/internal/demo"
 	"github.com/SableWarden/sablewarden/internal/detect"
 	"github.com/SableWarden/sablewarden/internal/eventlog"
+	"github.com/SableWarden/sablewarden/internal/export"
 	"github.com/SableWarden/sablewarden/internal/panel"
 	"github.com/SableWarden/sablewarden/internal/plan"
 	"github.com/SableWarden/sablewarden/internal/proxy"
+	incident "github.com/SableWarden/sablewarden/internal/report"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.5.0"
+const version = "0.6.0"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -41,10 +46,14 @@ unless you turn on automatic blocking.
   sablewarden run -upstream http://127.0.0.1:3000   protect a site
   sablewarden run -upstream URL -block                the same, with automatic blocking
   sablewarden run -upstream URL -slow                 slow down suspicious visitors
+  sablewarden run -upstream URL -trail                lead agents from robots.txt to the decoy panel
   sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
+  sablewarden report -client 203.0.113.7            write one incident down for a CERT
+  sablewarden export -format stix                   findings for other tools: stix, ecs or csv
   sablewarden scout -site https://example.com        check your own site for common mistakes
   sablewarden demo                                  see it work, no setup needed
+  sablewarden bench                                 measure what is noticed and what is not
   sablewarden test-alert                            send a test message to your channels
   sablewarden test-ai                                send a made up incident to your AI model
   sablewarden version
@@ -61,6 +70,10 @@ func main() {
 		err = run(args)
 	case "report":
 		err = report(args)
+	case "export":
+		err = runExport(args)
+	case "bench":
+		err = runBench(args)
 	case "password":
 		err = password(args)
 	case "scout":
@@ -92,11 +105,13 @@ func run(args []string) error {
 	data := fs.String("data", "", "directory for the key and the event log (default data)")
 	blocking := fs.Bool("block", false, "block strong evidence of an attack for a limited time")
 	slow := fs.Bool("slow", false, "slow down suspicious visitors who ask too fast")
+	trail := fs.Bool("trail", false, "name the decoy panel in robots.txt")
 	fs.Parse(args)
 	cfg, err := config.Load(*file)
 	if err != nil {
 		return err
 	}
+	cfg.Trail = cfg.Trail || *trail
 	cfg.Slow = cfg.Slow || *slow
 	cfg.Blocking.Enabled = cfg.Blocking.Enabled || *blocking
 	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, data: &cfg.DataDir} {
@@ -131,6 +146,13 @@ func run(args []string) error {
 		return err
 	}
 	defer events.Close()
+	var siem *eventlog.Log
+	if cfg.ECSLog {
+		if siem, err = eventlog.Open(filepath.Join(cfg.DataDir, "events.ecs.jsonl"), 10<<20); err != nil {
+			return err
+		}
+		defer siem.Close()
+	}
 	audit, err := eventlog.Open(filepath.Join(cfg.DataDir, "audit.jsonl"), 10<<20)
 	if err != nil {
 		return err
@@ -155,6 +177,7 @@ func run(args []string) error {
 		return err
 	}
 	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record, cfg.DataDir)
+	ui.Version = version
 	ui.Plan(decoys, plan.New(cfg.UpstreamURL, cfg.SiteURL).Look)
 	keys := scout.NewKeys(secret)
 	if cfg.SiteURL != nil {
@@ -169,6 +192,11 @@ func run(args []string) error {
 	engine := detect.New(50000, blocks.Enforce, func(e detect.Event) {
 		if err := events.Write(e); err != nil {
 			log.Error("event not stored", "error", err)
+		}
+		if siem != nil {
+			if err := siem.Write(export.ECS(e, version)); err != nil {
+				log.Error("event not stored for the SIEM", "error", err)
+			}
 		}
 		log.Info("finding", "level", e.Level, "score", e.Score, "client", e.Client, "detail", e.Detail, "action", e.Action)
 		ui.Record(e)
@@ -228,8 +256,19 @@ func run(args []string) error {
 func report(args []string) error {
 	fs := flag.NewFlagSet("report", flag.ExitOnError)
 	data := fs.String("data", "", "data directory (default SABLEWARDEN_DATA_DIR or data)")
+	client := fs.String("client", "", "write an incident report about this address")
+	lang := fs.String("language", "en", "language of the incident report: en or pl")
 	fs.Parse(args)
 	dir := dataDir(*data)
+	if *client != "" {
+		if *lang != "en" && *lang != "pl" {
+			return errors.New("-language must be en or pl")
+		}
+		if a, err := netip.ParseAddr(*client); err == nil {
+			*client = detect.Key(a).String()
+		}
+		return incident.Write(os.Stdout, dir, *client, *lang, version, time.Now())
+	}
 	worst := map[string]detect.Event{}
 	bad, err := eventlog.Read(filepath.Join(dir, "events.jsonl"), func(e detect.Event) {
 		if old, ok := worst[e.Client]; !ok || e.Score >= old.Score {
@@ -244,6 +283,46 @@ func report(args []string) error {
 		fmt.Printf("\n%d damaged lines were skipped.\n", bad)
 	}
 	return nil
+}
+
+func runExport(args []string) error {
+	fs := flag.NewFlagSet("export", flag.ExitOnError)
+	data := fs.String("data", "", "data directory (default SABLEWARDEN_DATA_DIR or data)")
+	format := fs.String("format", "", strings.Join(export.Formats, ", "))
+	since := fs.Duration("since", 0, "only findings of this last time, for example 24h (default everything)")
+	fs.Parse(args)
+	if !slices.Contains(export.Formats, *format) {
+		return fmt.Errorf("-format must be one of: %s", strings.Join(export.Formats, ", "))
+	}
+	dir := dataDir(*data)
+	var events []detect.Event
+	bad, err := eventlog.Read(filepath.Join(dir, "events.jsonl"), func(e detect.Event) {
+		if *since <= 0 || time.Since(e.Time) <= *since {
+			events = append(events, e)
+		}
+	})
+	if err != nil {
+		return err
+	}
+	if bad > 0 {
+		fmt.Fprintf(os.Stderr, "%d damaged lines were skipped.\n", bad)
+	}
+	secret, err := canary.LoadSecret(dir)
+	if err != nil {
+		return err
+	}
+	return export.Write(os.Stdout, *format, events, secret, version)
+}
+
+func runBench(args []string) error {
+	fs := flag.NewFlagSet("bench", flag.ExitOnError)
+	format := fs.String("format", "text", "text, markdown or json")
+	fs.Parse(args)
+	res, err := bench.Run()
+	if err != nil {
+		return err
+	}
+	return res.Write(os.Stdout, *format)
 }
 
 func dataDir(flagValue string) string {
