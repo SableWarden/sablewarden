@@ -21,6 +21,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
 const maxScan = 64 << 10
@@ -37,6 +38,9 @@ type Handler struct {
 	log      *slog.Logger
 	rp       *httputil.ReverseProxy
 	warnOnce sync.Once
+
+	scout     *scout.Keys // nil when no site is set
+	scoutHost string
 }
 
 // New builds the handler. cfg must be validated.
@@ -65,6 +69,27 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 	return h
 }
 
+// LetScout lets the owner's Scout see the real site behind the decoys. Call it before serving.
+func (h *Handler) LetScout(k *scout.Keys, host string) { h.scout, h.scoutHost = k, host }
+
+// scouted answers a request that carries a valid signature of the Scout. Such a request
+// raises no findings. Anything else is treated like every other visitor.
+func (h *Handler) scouted(w http.ResponseWriter, r *http.Request) bool {
+	sig := r.Header.Get(scout.Header)
+	if h.scout == nil || sig == "" || r.Method != http.MethodGet || !h.scout.Valid(sig, h.scoutHost, r.URL.Path, time.Now()) {
+		return false
+	}
+	if r.URL.Path == scout.ProofPath {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		io.WriteString(w, h.scout.Proof(h.scoutHost, sig))
+		return true
+	}
+	r.Header.Del(scout.Header) // the application has no use for it
+	h.rp.ServeHTTP(w, r)
+	return true
+}
+
 func (h *Handler) rewrite(p *httputil.ProxyRequest) {
 	p.SetURL(h.cfg.UpstreamURL)
 	p.Out.Host = p.In.Host
@@ -85,6 +110,9 @@ func (h *Handler) rewrite(p *httputil.ProxyRequest) {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if h.scouted(w, r) {
+		return
+	}
 	visitor := h.visitor(r)
 	if !visitor.IsValid() || contains(h.cfg.Ignored, visitor) {
 		h.rp.ServeHTTP(w, r)

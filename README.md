@@ -79,6 +79,29 @@ ssh -L 9090:127.0.0.1:9090 you@your-server
 
 The panel speaks plain HTTP, so do not publish it on the internet. Change the address with `SABLEWARDEN_PANEL`, or set it to `off`.
 
+## Check your own site
+
+The Scout looks at your site from the outside and lists common mistakes: files with secrets, a public Git folder or backup, open debugging pages, missing security headers, unsafe login cookies, weak HTTPS and PHP versions without security updates. Each result says what to do. The next run shows what is new and what was repaired.
+
+Set the public address, start SableWarden and press **Check my site** in the panel:
+
+```bash
+export SABLEWARDEN_SITE=https://example.com
+```
+
+Or run it in a terminal or in CI, with the same data directory:
+
+```bash
+./bin/sablewarden scout -site https://example.com -fail-on high
+```
+
+* It works only on a site that proves it is yours. If SableWarden stands in front of it, this happens by itself. Otherwise the Scout shows a text to publish in `/.well-known/sablewarden.txt`.
+* It only reads: about 50 GET requests, no logins, no forms, no exploits, and it does not follow links to other sites.
+* It also sees real files hidden behind a decoy. The report never holds the content of a file or the value of a cookie.
+* It checks a fixed list on the first page and at known paths. An empty result does not prove that the site is safe.
+* A firewall in front of the site may block some requests. Those paths are listed as not checked if the firewall answers with an error 429 or 5xx, but a plain 403 or 404 looks as if the file is not there.
+* It uses no AI.
+
 ## Your own AI (optional)
 
 Off by default, and everything works without it. Connect a model and each visitor in the panel gets an **Explain with AI** button. It describes the incident in plain language and may suggest a one hour block or a 24 hour exception, which you confirm with a click.
@@ -129,7 +152,7 @@ Set environment variables, then run `sablewarden test-alert`.
 | `SABLEWARDEN_ALERT_LEVEL` | `low`, `medium` or `high` (default) |
 | `SABLEWARDEN_ALERT_LANGUAGE` | `en` (default) or `pl`, also for the panel |
 
-One alert per visitor and level per hour, and at most 20 per hour in total. Everything is still written to the log. All other settings are shown in `config.example.json` and can also be set as `SABLEWARDEN_LISTEN`, `SABLEWARDEN_UPSTREAM`, `SABLEWARDEN_DATA_DIR`, `SABLEWARDEN_TRUSTED_PROXIES` and `SABLEWARDEN_IGNORE`.
+One alert per visitor and level per hour, and at most 20 per hour in total. Everything is still written to the log. All other settings are shown in `config.example.json` and can also be set as `SABLEWARDEN_LISTEN`, `SABLEWARDEN_UPSTREAM`, `SABLEWARDEN_SITE`, `SABLEWARDEN_DATA_DIR`, `SABLEWARDEN_TRUSTED_PROXIES` and `SABLEWARDEN_IGNORE`.
 
 ## Privacy
 
@@ -142,6 +165,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 * Many people behind one address (an office, a mobile network) share one score.
 * Planted credentials are searched only in the first 64 KB of a body, and not in compressed bodies.
 * SableWarden is one more part that can fail between visitors and your site. Try it on a test site first.
+* The Scout was tested on local test sites only.
 * The AI connection was tested with simulated services only.
 * No external security audit yet.
 

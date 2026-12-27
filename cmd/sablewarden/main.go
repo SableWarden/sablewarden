@@ -29,9 +29,10 @@ import (
 	"github.com/SableWarden/sablewarden/internal/eventlog"
 	"github.com/SableWarden/sablewarden/internal/panel"
 	"github.com/SableWarden/sablewarden/internal/proxy"
+	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.3.1"
+const version = "0.4.0"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -40,6 +41,7 @@ unless you turn on automatic blocking.
   sablewarden run -upstream URL -block                the same, with automatic blocking
   sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
+  sablewarden scout -site https://example.com        check your own site for common mistakes
   sablewarden demo                                  see it work, no setup needed
   sablewarden test-alert                            send a test message to your channels
   sablewarden test-ai                                send a made up incident to your AI model
@@ -59,6 +61,8 @@ func main() {
 		err = report(args)
 	case "password":
 		err = password(args)
+	case "scout":
+		err = runScout(args)
 	case "demo":
 		err = runDemo()
 	case "test-alert":
@@ -144,6 +148,12 @@ func run(args []string) error {
 		return err
 	}
 	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record, cfg.DataDir)
+	keys := scout.NewKeys(secret)
+	if cfg.SiteURL != nil {
+		ui.LetScout(cfg.SiteURL, keys.FileToken(cfg.SiteURL.Host), func(ctx context.Context) (*scout.Report, error) {
+			return scout.Check(ctx, scoutOptions(cfg.SiteURL, keys, minter, decoys), cfg.DataDir)
+		}, log)
+	}
 	if _, err := eventlog.Read(filepath.Join(cfg.DataDir, "events.jsonl"), ui.Record); err != nil {
 		log.Warn("earlier findings are not shown in the panel", "error", err)
 	}
@@ -160,7 +170,11 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	srv := proxy.Server(proxy.New(&cfg, minter, decoys, engine, blocks, log))
+	handler := proxy.New(&cfg, minter, decoys, engine, blocks, log)
+	if cfg.SiteURL != nil {
+		handler.LetScout(keys, cfg.SiteURL.Host)
+	}
+	srv := proxy.Server(handler)
 	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
 
 	var panelServer *http.Server

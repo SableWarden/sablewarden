@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
+{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Scout}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
 <title>SableWarden</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
 <h1>SableWarden</h1>
-{{if .SignedIn}}<nav>{{if .AIOn}}<a class="button" href="/ask">{{t "Ask AI"}}</a>{{end}}<a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
+{{if .SignedIn}}<nav><a class="button" href="/scout">{{t "Check my site"}}</a>{{if .AIOn}}<a class="button" href="/ask">{{t "Ask AI"}}</a>{{end}}<a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
 </header>
 <main>
 {{with .Error}}<p class="error" role="alert">{{t .}}</p>{{end}}
@@ -23,6 +23,7 @@
 </form>
 {{else if .Incident}}{{template "incident" .Incident}}
 {{else if .Ask}}{{template "ask" .Ask}}
+{{else if .Scout}}{{template "scout" .Scout}}
 {{else}}
 <p class="mode {{if .Auto}}on{{end}}">{{if .Auto}}{{t "Automatic blocking is on"}}{{else}}{{t "Watching only, nothing is blocked automatically"}}{{end}}</p>
 
@@ -142,4 +143,32 @@
 </form>
 </section>
 {{end}}
+{{end}}
+
+{{define "scout"}}
+<p><a href="/">{{t "Back"}}</a></p>
+<section>
+<h2>{{t "Check my site"}}</h2>
+<p class="note">{{t "The Scout reads your own site like a visitor and looks for common mistakes. It attacks nothing."}}</p>
+{{if not .Site}}<p>{{t "Set the public address of your site first, for example SABLEWARDEN_SITE=https://example.com, and restart SableWarden."}}</p>
+{{else if .Running}}<p class="request">{{.Site}}</p><p role="status">{{t "The Scout is working. This page refreshes by itself."}}</p>
+{{else}}
+<p class="request">{{.Site}}</p>
+{{with .Problem}}<p class="error" role="alert">{{t .}}{{with $.Detail}} {{.}}{{end}}</p>{{end}}
+{{if .Proof}}<p>{{t "SableWarden did not answer at this address. If it does not stand in front of this site, publish a file at"}} <code>{{.ProofURL}}</code> {{t "with this text:"}}</p><pre tabindex="0">{{.Proof}}</pre>{{end}}
+<form method="post" action="/scout"><button class="main">{{t "Check now"}}</button></form>
+{{end}}
+</section>
+{{if not .Running}}{{with .Report}}<section>
+<div class="head"><h2>{{t "Result"}} ({{len .Findings}})</h2><span class="time">{{when .Time}} UTC</span></div>
+{{range .Findings}}<article class="finding">
+<h3><span class="level {{.Severity}}">{{t .Severity}}</span> {{(describe .ID).Title}}{{if .New}} <span class="new">{{t "new"}}</span>{{end}}</h3>
+<p class="request">{{.Where}}{{with .Detail}}: {{.}}{{end}}</p>
+{{if .Hidden}}<p>{{t "Visitors get a decoy here, but the real file is still in your application."}}</p>{{end}}
+{{if .Unchecked}}<p>{{t "Found earlier, could not be checked this time."}}</p>{{end}}
+<p><strong>{{t "What to do"}}:</strong> {{(describe .ID).Fix}}</p>
+</article>{{else}}<p class="empty">{{t "No mistakes found. The Scout checks only a fixed list, so this does not prove that the site is safe."}}</p>{{end}}
+{{if .Fixed}}<h3>{{t "Repaired since the last check"}}</h3><ul>{{range .Fixed}}<li>{{(describe .ID).Title}} <span class="request">{{.Where}}</span></li>{{end}}</ul>{{end}}
+{{if .Unchecked}}<h3>{{t "No usable answer, not checked"}}</h3><p class="request">{{range $i, $x := .Unchecked}}{{if $i}}, {{end}}{{$x}}{{end}}</p>{{end}}
+</section>{{end}}{{end}}
 {{end}}

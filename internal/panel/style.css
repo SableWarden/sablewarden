@@ -53,3 +53,7 @@ nav { flex-wrap: wrap; }
 .ask select, .ask button { justify-self: start; width: auto; }
 .ask textarea:focus-visible, .ask select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ask .note { margin: 0; }
+.finding { border-top: 1px solid var(--line); padding: 12px 0; max-width: 75ch; }
+.finding h3 { margin: 0 0 4px; }
+.finding p { margin: 4px 0; }
+.new { font-size: 13px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 1px 6px; }
