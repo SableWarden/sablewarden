@@ -47,13 +47,13 @@ Status: built, tested with real scanners on a closed test shop and with simulate
 
 * Automatic blocks for a series of attacks, such as SQL injection, and for floods. Off by default, as before.
 * Tests in which somebody tries to get an innocent visitor, a search engine or a whole office blocked.
+* [Refusing throwaway email addresses](docs/junk-accounts.md) in sign up forms.
 * Repaired: several ways to abuse version 0.6, listed in the [threat model](docs/threat-model.md).
 
 ## Next
 
 [Why this direction](docs/direction.md)
 
-* **Against junk accounts:** a list of disposable email domains, and ready code to refuse them in a sign up form.
 * **One click help for other layers:** rules for Cloudflare that the owner reviews and adds with a button, and for other hosting providers a file and a guide.
 * **Recommended tools:** what to use beside SableWarden, and what for.
 * **Skills for coding assistants**, in a repository of their own: what to protect in an application and how, for people who build with AI.
@@ -125,13 +125,13 @@ Stan: gotowe, sprawdzone na prawdziwych skanerach w zamkniętym sklepie testowym
 
 * Automatyczne blokady za serię ataków, na przykład SQL injection, i za zalewanie strony. Jak dotąd domyślnie wyłączone.
 * Testy, w których ktoś próbuje doprowadzić do zablokowania niewinnego gościa, wyszukiwarki lub całego biura.
+* [Odrzucanie jednorazowych adresów e-mail](docs/pl/junk-accounts.md) w formularzach rejestracji.
 * Naprawione: kilka sposobów nadużycia wersji 0.6, opisanych w [modelu zagrożeń](docs/pl/threat-model.md).
 
 ## Dalej
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
-* **Przeciw śmieciowym kontom:** lista domen z jednorazową pocztą i gotowy kod, który odrzuci je w formularzu rejestracji.
 * **Pomoc jednym kliknięciem w innych miejscach:** reguły dla Cloudflare, które właściciel przegląda i dodaje przyciskiem, a dla innych hostingów plik i instrukcja.
 * **Polecane narzędzia:** czego używać obok SableWardena i do czego.
 * **Skille dla asystentów kodowania**, w osobnym repozytorium: co i jak chronić w aplikacji, dla osób, które budują z AI.

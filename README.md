@@ -99,6 +99,10 @@ Run in watch mode first. `sablewarden report` and the panel show `would_block` w
 
 `-slow` or `SABLEWARDEN_SLOW=true` limits visitors who reached 50 points to 60 pages a minute, without pictures and scripts. After that they get status 429 and the time to wait. Decoys still answer. Everyone else is never limited by this. Without a finding of their own, for example after a hostile page, visitors get 300 pages. People behind the same address as an attacker can be slowed down too. It is off by default.
 
+### Refuse throwaway email addresses
+
+`SABLEWARDEN_JUNK_MAIL=refuse` rejects sign ups with a mailbox from one of more than 12,000 known throwaway services. Off by default. [How it works, and code without SableWarden](docs/junk-accounts.md)
+
 ## Panel
 
 The panel shows the findings of the last 24 hours and lists blocks, suspicious visitors and exceptions. You can undo a block, block an address by hand or mark one that must never be blocked. An undone block stays off for 24 hours. Blocks by hand also work in watch mode. Every action goes to `audit.jsonl`.

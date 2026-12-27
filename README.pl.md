@@ -99,6 +99,10 @@ Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block
 
 `-slow` lub `SABLEWARDEN_SLOW=true` ogranicza gości, którzy mają co najmniej 50 punktów, do 60 stron na minutę, nie licząc obrazków i skryptów. Potem dostają status 429 i czas oczekiwania. Przynęty nadal odpowiadają. Pozostałych to nie ogranicza. Goście bez własnego wykrycia, na przykład po wejściu na wrogą stronę, dostają 300 stron. Zwolnione mogą być też osoby, które mają ten sam adres co atakujący. Domyślnie wyłączone.
 
+### Odrzucanie jednorazowych adresów e-mail
+
+`SABLEWARDEN_JUNK_MAIL=refuse` odrzuca rejestracje ze skrzynką z jednej z ponad 12 000 znanych usług tymczasowej poczty. Domyślnie wyłączone. [Jak to działa i kod bez SableWardena](docs/pl/junk-accounts.md)
+
 ## Panel
 
 Panel pokazuje zdarzenia z ostatnich 24 godzin, blokady, podejrzanych gości i wyjątki. Możesz cofnąć blokadę, zablokować adres ręcznie lub oznaczyć taki, którego nigdy nie wolno blokować. Cofnięta blokada nie wraca przez 24 godziny. Ręczne blokady działają też w trybie obserwacji. Każda akcja trafia do `audit.jsonl`.

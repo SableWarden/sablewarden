@@ -9,6 +9,7 @@
   "disabled_decoys": [],
   "alerts": { "min_level": "high", "language": "en" },
   "blocking": { "enabled": false, "duration": "15m", "max_active": 100, "rate": 30 },
+  "junk_mail": { "mode": "off", "paths": [], "allow": [], "file": "" },
   "slow": false,
   "trail": false,
   "ecs_log": false,

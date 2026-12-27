@@ -15,6 +15,7 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -25,6 +26,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/junkmail"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
@@ -44,6 +46,7 @@ type Handler struct {
 	warnOnce sync.Once
 	look     look
 
+	junk     *junkmail.List     // nil when it is off
 	bodies   map[netip.Addr]int // requests with a body that are open now
 	bodiesMu sync.Mutex
 
@@ -83,6 +86,48 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 	}
 	return h
 }
+
+// JunkHeader tells the application about a throwaway address in a form.
+const JunkHeader = "X-Sablewarden-Junk-Mail"
+
+// Refuse looks for throwaway addresses with this list. Call it before serving.
+func (h *Handler) Refuse(l *junkmail.List) { h.junk = l }
+
+// junkMail checks a form that creates an account and reports whether it was refused. It
+// has to read the form before the application does, so it looks at no other requests.
+func (h *Handler) junkMail(w http.ResponseWriter, r *http.Request) bool {
+	if h.junk == nil || r.Body == nil || r.ContentLength == 0 || r.Method != http.MethodPost && r.Method != http.MethodPut {
+		return false
+	}
+	if paths := h.cfg.JunkMail.Paths; len(paths) > 0 && !slices.Contains(paths, r.URL.Path) || len(paths) == 0 && !junkmail.SignUp(r.URL.Path) {
+		return false
+	}
+	start, err := io.ReadAll(io.LimitReader(r.Body, maxScan))
+	rest := io.Reader(r.Body)
+	if err != nil {
+		rest = broken{err}
+	}
+	r.Body = struct {
+		io.Reader
+		io.Closer
+	}{io.MultiReader(bytes.NewReader(start), rest), r.Body}
+	domain := h.junk.Find(r.Header.Get("Content-Type"), string(start))
+	if domain == "" {
+		return false
+	}
+	h.log.Info("a throwaway email address was used for a new account", "domain", domain, "mode", h.cfg.JunkMail.Mode)
+	if h.cfg.JunkMail.Mode != "refuse" {
+		r.Header.Set(JunkHeader, domain)
+		return false
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	http.Error(w, "Please use a permanent email address. Throwaway mailboxes are not accepted here.", http.StatusUnprocessableEntity)
+	return true
+}
+
+type broken struct{ err error }
+
+func (b broken) Read([]byte) (int, error) { return 0, b.err }
 
 // LetScout lets the owner's Scout see the real site behind the decoys. Call it before serving.
 func (h *Handler) LetScout(k *scout.Keys, host string) { h.scout, h.scoutHost = k, host }
@@ -129,6 +174,7 @@ func (h *Handler) rewrite(p *httputil.ProxyRequest) {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	r.Header.Del(JunkHeader) // only we may say this
 	if h.scouted(w, r) {
 		return
 	}
@@ -183,6 +229,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		spy = &spyBody{ReadCloser: r.Body}
 		r.Body = spy
+	}
+	if h.junkMail(w, r) {
+		return
 	}
 	// Deferred because ReverseProxy panics when a client disconnects mid response.
 	defer func() {

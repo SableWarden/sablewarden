@@ -31,6 +31,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/detect"
 	"github.com/SableWarden/sablewarden/internal/eventlog"
 	"github.com/SableWarden/sablewarden/internal/export"
+	"github.com/SableWarden/sablewarden/internal/junkmail"
 	"github.com/SableWarden/sablewarden/internal/panel"
 	"github.com/SableWarden/sablewarden/internal/plan"
 	"github.com/SableWarden/sablewarden/internal/proxy"
@@ -54,6 +55,7 @@ unless you turn on automatic blocking.
   sablewarden scout -site https://example.com        check your own site for common mistakes
   sablewarden demo                                  see it work, no setup needed
   sablewarden bench                                 measure what is noticed and what is not
+  sablewarden mail < addresses.txt                  find throwaway addresses among your accounts
   sablewarden test-alert                            send a test message to your channels
   sablewarden test-ai                                send a made up incident to your AI model
   sablewarden version
@@ -74,6 +76,8 @@ func main() {
 		err = runExport(args)
 	case "bench":
 		err = runBench(args)
+	case "mail":
+		err = checkMail(args, os.Stdin, os.Stdout)
 	case "password":
 		err = password(args)
 	case "scout":
@@ -210,6 +214,13 @@ func run(args []string) error {
 	handler := proxy.New(&cfg, minter, decoys, engine, blocks, log)
 	if cfg.SiteURL != nil {
 		handler.LetScout(keys, cfg.SiteURL.Host)
+	}
+	if cfg.JunkMail.Mode != "off" {
+		junk, err := junkmail.New(cfg.JunkMail.File, cfg.JunkMail.Allow)
+		if err != nil {
+			return err
+		}
+		handler.Refuse(junk)
 	}
 	srv := proxy.Server(handler)
 	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))

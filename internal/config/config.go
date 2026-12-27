@@ -25,6 +25,7 @@ type Config struct {
 	DisabledDecoys []string `json:"disabled_decoys"`
 	Alerts         Alerts   `json:"alerts"`
 	Blocking       Blocking `json:"blocking"`
+	JunkMail       JunkMail `json:"junk_mail"`
 	Slow           bool     `json:"slow"`    // answer suspicious visitors who ask too fast with 429
 	Trail          bool     `json:"trail"`   // name the decoy panel in robots.txt
 	ECSLog         bool     `json:"ecs_log"` // also write findings for a SIEM
@@ -60,6 +61,14 @@ type Blocking struct {
 	Rate      int    `json:"rate"` // requests a second for one visitor, 0 for no limit
 }
 
+// JunkMail looks for throwaway email addresses in forms that create accounts.
+type JunkMail struct {
+	Mode  string   `json:"mode"`  // "off", "mark" to tell the application, or "refuse"
+	Paths []string `json:"paths"` // of the forms, empty to recognise them by name
+	Allow []string `json:"allow"` // domains that are fine
+	File  string   `json:"file"`  // more domains, one in each line
+}
+
 // Alerts configures notification channels. Secrets are better passed by environment.
 type Alerts struct {
 	MinLevel       string `json:"min_level"`
@@ -78,6 +87,7 @@ func Default() Config {
 		PanelPath: "/internal/legacy-admin",
 		Alerts:    Alerts{MinLevel: "high", Language: "en"},
 		Blocking:  Blocking{Duration: "15m", MaxActive: 100, Rate: 30},
+		JunkMail:  JunkMail{Mode: "off"},
 		Panel:     "127.0.0.1:9090",
 		AI:        AI{DailyLimit: 50},
 	}
@@ -111,6 +121,7 @@ func Load(file string) (Config, error) {
 		"SABLEWARDEN_WEBHOOK":         &c.Alerts.Webhook,
 		"SABLEWARDEN_BLOCK_DURATION":  &c.Blocking.Duration,
 		"SABLEWARDEN_PANEL":           &c.Panel,
+		"SABLEWARDEN_JUNK_MAIL":       &c.JunkMail.Mode,
 		"SABLEWARDEN_AI_PROVIDER":     &c.AI.Provider,
 		"SABLEWARDEN_AI_MODEL":        &c.AI.Model,
 		"SABLEWARDEN_AI_URL":          &c.AI.URL,
@@ -184,6 +195,11 @@ func (c *Config) Validate() error {
 	c.PanelPath = strings.TrimRight(c.PanelPath, "/")
 	if !strings.HasPrefix(c.PanelPath, "/") {
 		return errors.New("panel_path must start with / and must not be the site root")
+	}
+	switch c.JunkMail.Mode {
+	case "off", "mark", "refuse":
+	default:
+		return fmt.Errorf("junk_mail.mode %q must be off, mark or refuse", c.JunkMail.Mode)
 	}
 	switch c.Alerts.MinLevel {
 	case "low", "medium", "high":
