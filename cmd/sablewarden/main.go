@@ -18,6 +18,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/SableWarden/sablewarden/internal/ai"
 	"github.com/SableWarden/sablewarden/internal/alert"
 	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/canary"
@@ -30,7 +31,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/proxy"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -41,6 +42,7 @@ unless you turn on automatic blocking.
   sablewarden report                                summarise what was seen
   sablewarden demo                                  see it work, no setup needed
   sablewarden test-alert                            send a test message to your channels
+  sablewarden test-ai                                send a made up incident to your AI model
   sablewarden version
 `
 
@@ -61,6 +63,8 @@ func main() {
 		err = runDemo()
 	case "test-alert":
 		err = testAlert(args)
+	case "test-ai":
+		err = testAI(args)
 	case "version":
 		fmt.Println(version)
 	case "help", "-h", "--help":
@@ -121,15 +125,16 @@ func run(args []string) error {
 		return err
 	}
 	defer audit.Close()
+	record := func(a block.Action) {
+		if err := audit.Write(a); err != nil {
+			log.Error("audit entry not stored", "error", err)
+		}
+		log.Info("action", "action", a.Action, "target", a.Target, "by", a.By, "reason", a.Reason)
+	}
 	blocks, err := block.Open(block.Options{
 		File: filepath.Join(cfg.DataDir, "blocks.json"), Auto: cfg.Blocking.Enabled, For: cfg.BlockFor,
 		Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log,
-		Audit: func(a block.Action) {
-			if err := audit.Write(a); err != nil {
-				log.Error("audit entry not stored", "error", err)
-			}
-			log.Info("action", "action", a.Action, "target", a.Target, "by", a.By, "reason", a.Reason)
-		},
+		Audit: record,
 	})
 	if err != nil {
 		return err
@@ -138,7 +143,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	ui := panel.New(blocks, pass, cfg.Alerts.Language)
+	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record)
 	if _, err := eventlog.Read(filepath.Join(cfg.DataDir, "events.jsonl"), ui.Record); err != nil {
 		log.Warn("earlier findings are not shown in the panel", "error", err)
 	}
@@ -156,7 +161,7 @@ func run(args []string) error {
 		return err
 	}
 	srv := proxy.Server(proxy.New(&cfg, minter, decoys, engine, blocks, log))
-	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
+	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
 
 	var panelServer *http.Server
 	if cfg.Panel != "off" {
@@ -320,5 +325,36 @@ func testAlert(args []string) error {
 	defer cancel()
 	n.Close(ctx)
 	fmt.Println("Tried:", strings.Join(n.Channels(), ", ")+". A failed delivery is reported above, no error means it was accepted.")
+	return nil
+}
+
+func testAI(args []string) error {
+	fs := flag.NewFlagSet("test-ai", flag.ExitOnError)
+	file := fs.String("config", "", "JSON configuration file")
+	fs.Parse(args)
+	cfg, err := config.Load(*file)
+	if err != nil {
+		return err
+	}
+	if cfg.Upstream == "" {
+		cfg.Upstream = "http://127.0.0.1" // not used here, only validated
+	}
+	if err := cfg.Validate(); err != nil {
+		return err
+	}
+	a := ai.New(cfg.AI, cfg.Alerts.Language, slog.New(slog.NewTextHandler(os.Stderr, nil)))
+	if a == nil {
+		return errors.New("no AI is configured, set SABLEWARDEN_AI_PROVIDER")
+	}
+	text, _ := ai.Describe([]detect.Event{{Time: time.Now(), Client: "192.0.2.1", Level: "low", Score: 40, Signal: detect.SigDecoy,
+		Signals: []string{detect.SigDecoy}, Detail: "opened the decoy /.env", Method: http.MethodGet, Path: "/.env", UserAgent: "curl/8.5.0"}}, nil, false, false, false)
+	fmt.Printf("Sending a made up incident to %s, model %s.\n\n", a.Host(), a.Model())
+	ctx, cancel := context.WithTimeout(context.Background(), ai.Timeout)
+	defer cancel()
+	answer, err := a.Explain(ctx, text)
+	if err != nil {
+		return err
+	}
+	fmt.Print(answer.Text())
 	return nil
 }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
 <title>SableWarden</title>
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -20,6 +21,7 @@
 <button class="main">{{t "Sign in"}}</button>
 <p class="note">{{t "Run this on your server to see the password:"}} <code>sablewarden password</code></p>
 </form>
+{{else if .Incident}}{{template "incident" .Incident}}
 {{else}}
 <p class="mode {{if .Auto}}on{{end}}">{{if .Auto}}{{t "Automatic blocking is on"}}{{else}}{{t "Watching only, nothing is blocked automatically"}}{{end}}</p>
 
@@ -44,7 +46,7 @@
 <thead><tr><th>{{t "Risk"}}</th><th>{{t "Address"}}</th><th>{{t "Reasons"}}</th><th>{{t "Last request"}}</th><th>{{t "Last finding (UTC)"}}</th><th></th></tr></thead>
 <tbody>{{range .Recent}}<tr>
 <td><span class="level {{.Level}}">{{t .Level}} {{.Score}}</span></td>
-<td class="ip">{{.Client}}{{with .LinkedTo}}<small>{{t "linked to"}} {{.}}</small>{{end}}</td>
+<td class="ip"><a href="/incident?client={{.Client}}">{{.Client}}</a>{{with .LinkedTo}}<small>{{t "linked to"}} {{.}}</small>{{end}}</td>
 <td>{{range $i, $s := .Signals}}{{if $i}}, {{end}}{{t $s}}{{end}}</td>
 <td class="request">{{.Method}} {{.Path}}</td>
 <td class="time">{{when .Time}}</td>
@@ -67,3 +69,39 @@
 </main>
 </body>
 </html>
+{{define "incident"}}
+<p><a href="/">{{t "Back"}}</a></p>
+<section>
+<div class="head"><h2 class="ip">{{.Client}}</h2><span class="level {{.Last.Level}}">{{t .Last.Level}} {{.Last.Score}}{{if .Blocked}}, {{t "blocked"}}{{end}}</span></div>
+<h3>{{t "What happened"}}</h3>
+<div class="scroll"><table>
+<thead><tr><th>{{t "Time (UTC)"}}</th><th>{{t "Finding"}}</th><th>{{t "Request"}}</th><th>{{t "User agent"}}</th></tr></thead>
+<tbody>{{range .Events}}<tr>
+<td class="time">{{.Time.UTC.Format "2006-01-02 15:04:05"}}</td>
+<td>{{t .Signal}}{{with .LinkedTo}}<small>{{t "linked to"}} {{.}}</small>{{end}}</td>
+<td class="request">{{.Method}} {{.Path}}</td><td class="request">{{.UserAgent}}</td>
+</tr>{{end}}</tbody></table></div>
+</section>
+<section>
+<h2>{{t "AI explanation"}}</h2>
+{{if not .AIOn}}<p class="empty">{{t "AI is off. Everything else works without it. The README shows how to connect your own model."}}</p>
+{{else if .Running}}<p role="status">{{t "The model is working. This page refreshes by itself."}}</p>
+{{else}}
+{{with .Problem}}<p class="error" role="alert">{{t .}}</p>{{end}}
+{{with .Answer}}
+<p class="answer">{{.Summary}}</p>
+<p>{{t "Risk according to the AI"}}: <span class="level {{.Risk}}">{{t .Risk}}</span>, {{t .Kind}}</p>
+{{if .NextSteps}}<h3>{{t "What to do next"}}</h3><ol>{{range .NextSteps}}<li>{{.}}</li>{{end}}</ol>{{end}}
+{{if and (eq .Suggest "block") (not $.Blocked)}}<div class="suggest"><p><strong>{{t "The AI suggests a block"}}.</strong> {{.Why}}</p>
+<form method="post" action="/block"><input type="hidden" name="target" value="{{$.Client}}"><input type="hidden" name="duration" value="1h"><button>{{t "Block for 1 hour"}}</button></form></div>{{end}}
+{{if $.Stale}}<p class="note">{{t "There are newer findings than this explanation covers."}}</p>{{end}}
+<p class="note">{{t "The AI can be wrong, and an attacker can try to mislead it. The score comes from fixed rules, not from the AI."}}</p>
+{{end}}
+<h3>{{t "This text will be sent to"}} {{.Host}}, {{t "model"}} {{.Model}}</h3>
+<p class="note">{{if .Share}}{{t "Real addresses are included."}}{{else}}{{t "Addresses are replaced with labels."}}{{end}}</p>
+<pre tabindex="0">{{.Text}}</pre>
+<details><summary>{{t "Fixed instructions for the model"}}</summary><pre tabindex="0">{{.Instructions}}</pre></details>
+<form method="post" action="/explain"><input type="hidden" name="client" value="{{.Client}}"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{if .Answer}}{{t "Explain again"}}{{else}}{{t "Explain with AI"}}{{end}}</button></form>
+{{end}}
+</section>
+{{end}}

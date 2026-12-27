@@ -79,6 +79,36 @@ ssh -L 9090:127.0.0.1:9090 ty@twoj-serwer
 
 Panel używa zwykłego HTTP, więc nie wystawiaj go do internetu. Adres zmienisz przez `SABLEWARDEN_PANEL`, a wartość `off` go wyłącza. Język panelu i alertów ustawia `SABLEWARDEN_ALERT_LANGUAGE`.
 
+## Własne AI (opcjonalnie)
+
+Domyślnie wyłączone, a wszystko działa także bez niego. Po podłączeniu modelu przy każdym gościu w panelu pojawia się przycisk **Wyjaśnij z AI**. Opisuje on incydent prostym językiem i może zaproponować godzinną blokadę, którą zatwierdzasz kliknięciem.
+
+Model na własnym komputerze, na przykład przez Ollama:
+
+```bash
+export SABLEWARDEN_AI_PROVIDER=openai SABLEWARDEN_AI_URL=http://127.0.0.1:11434/v1 SABLEWARDEN_AI_MODEL=twoj-model
+```
+
+Claude, z własnym kluczem API w prywatnym pliku:
+
+```bash
+export SABLEWARDEN_AI_PROVIDER=anthropic SABLEWARDEN_AI_KEY_FILE=/sciezka/do/klucza
+```
+
+Sprawdź połączenie na zmyślonym incydencie:
+
+```bash
+sablewarden test-ai
+```
+
+* `openai` oznacza dowolną usługę ze zgodnym adresem chat completions. `anthropic` używa `claude-opus-5-6`, chyba że ustawisz `SABLEWARDEN_AI_MODEL`. Dostawca przechowuje dane wysłane do tego modelu przez 30 dni.
+* Nic nie jest wysyłane, dopóki nie naciśniesz przycisku. Panel najpierw pokazuje dokładny tekst i miejsce, do którego trafi.
+* Adresy gości stają się etykietami, na przykład `visitor_A`. Adresy email i długie tokeny w ścieżkach są usuwane. Inne dane osobowe w ścieżce mogą zostać, więc przeczytaj tekst przed wysłaniem. `ai.share_addresses` wysyła prawdziwe adresy.
+* Model zwraca tylko tekst. Nie ma narzędzi, nie może nikogo zablokować ani zmienić wyniku. Jego odpowiedź jest sprawdzana, a nieznane wartości odrzucane.
+* Atakujący może wpisać w ścieżkę lub user agenta tekst, który ma zmylić model. Traktuj odpowiedź jako poradę.
+* Najwyżej 50 wyjaśnień dziennie (`SABLEWARDEN_AI_DAILY_LIMIT`). Licznik zeruje się po restarcie. Dostawca może naliczać opłatę za każde z nich.
+* Klucz można też podać jako `SABLEWARDEN_AI_KEY`. Usługi zdalne muszą używać HTTPS.
+
 ## Przynęty
 
 `/.env`, `/.env.production`, `/.env.backup` i `/.git/config` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
@@ -99,7 +129,7 @@ Jeden alert na odwiedzającego i poziom na godzinę, łącznie najwyżej 20 na g
 
 ## Prywatność
 
-Wszystko zostaje na Twoim serwerze, poza alertami, które sam włączysz. Log zawiera tylko podejrzane żądania: adres, ścieżkę, metodę i user agenta, nigdy treść ani parametry zapytania. Logi ogranicza rozmiar (około 50 MB każdy), a nie wiek wpisów. Adresy IP to dane osobowe według RODO, więc uwzględnij to w polityce prywatności.
+Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydentami, które wyślesz do swojego AI. Log zawiera tylko podejrzane żądania: adres, ścieżkę, metodę i user agenta, nigdy treść ani parametry zapytania. Logi ogranicza rozmiar (około 50 MB każdy), a nie wiek wpisów. Adresy IP to dane osobowe według RODO, więc uwzględnij to w polityce prywatności.
 
 ## Znane ograniczenia
 
@@ -108,6 +138,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które sam włączysz. Log za
 * Wiele osób za jednym adresem (biuro, sieć komórkowa) ma wspólny wynik.
 * Podłożone dane są szukane tylko w pierwszych 64 KB treści i nie w treści skompresowanej.
 * SableWarden to kolejny element między odwiedzającymi a stroną, który może zawieść. Zacznij od strony testowej.
+* Połączenie z AI sprawdzono tylko na symulowanych usługach.
 * Nie było jeszcze zewnętrznego audytu bezpieczeństwa.
 
 ## Zasady
