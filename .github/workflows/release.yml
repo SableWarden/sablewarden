@@ -1,11 +1,12 @@
-# A tag such as v0.5.0 builds the files and prepares a draft. A person publishes it.
+# Started with a button under Actions. It builds the files of the version in the code and
+# prepares a draft. A person publishes the draft, and GitHub then creates the tag.
 name: release
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 permissions: {}
 jobs:
   release:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -20,13 +21,14 @@ jobs:
           go-version: "1.27"
           cache: false
       - run: go test ./...
-      - run: scripts/release.sh "$GITHUB_REF_NAME"
+      - run: echo "TAG=v$(go run ./cmd/sablewarden version)" >> "$GITHUB_ENV"
+      - run: scripts/release.sh "$TAG"
       # Private repositories cannot store the proof of origin on every plan.
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         if: ${{ !github.event.repository.private }}
         with:
           subject-path: dist/sablewarden_*
-      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes dist/*
+      - run: gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "SableWarden $TAG" --generate-notes dist/*
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
