@@ -22,7 +22,7 @@ We are not connected with any of them.
 ## Our rules
 
 1. **Behaviour before names.** A name is easy to change, a way of working is not.
-2. **Evidence before action.** Only proof blocks automatically. A guess is shown as a guess.
+2. **Evidence before action.** Only what an innocent person cannot have caused blocks automatically. A guess is shown as a guess.
 3. **Publish the misses.** [The benchmark](benchmark.md) lists attackers that we do not see.
 4. **Repair first, decoys second.** Decoys tell you about an attack. They do not close a hole.
 5. **Never attack back.** [Why](agents.md#attacking-back)
@@ -33,7 +33,7 @@ We are not connected with any of them.
 
 | Step | Why |
 |---|---|
-| Runs of real agents in a closed network | The largest gap today: we test with simulated traffic only |
+| Runs of real agents in a closed network | The largest gap today: we test with simulated traffic and ordinary scanners only |
 | Sharing proven attackers between installations that choose it | One site warns the others |
 | An external security audit | Others should not have to trust our word |
 | Signed releases and a list of components | Needed by companies and public bodies |

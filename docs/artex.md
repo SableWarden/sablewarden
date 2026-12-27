@@ -54,7 +54,7 @@ Source: [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/11/25/wha
 
 **Your task.** Turn off public API documentation if the API is not meant for others.
 
-**What we do not stop.** Speed alone never blocks anyone, because offices and mobile networks share addresses.
+**What we do not stop.** With `-block`, a program that floods the site is blocked. A fast browser is only limited, because offices and mobile networks share addresses.
 
 ## 3. It can also be patient
 

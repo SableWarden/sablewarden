@@ -22,7 +22,7 @@ Nie jesteśmy powiązani z żadną z tych organizacji.
 ## Nasze zasady
 
 1. **Zachowanie przed nazwą.** Nazwę łatwo zmienić, sposobu pracy nie.
-2. **Dowód przed działaniem.** Automatycznie blokuje tylko dowód. Domysł pokazujemy jako domysł.
+2. **Dowód przed działaniem.** Automatycznie blokuje tylko to, czego nie mogła wywołać niewinna osoba. Domysł pokazujemy jako domysł.
 3. **Publikujemy porażki.** [Pomiar](benchmark.md) wymienia atakujących, których nie widzimy.
 4. **Najpierw naprawa, potem przynęty.** Przynęta informuje o ataku, ale nie zamyka dziury.
 5. **Nigdy nie atakujemy zwrotnie.** [Dlaczego](agents.md#atakowanie-zwrotne)
@@ -33,7 +33,7 @@ Nie jesteśmy powiązani z żadną z tych organizacji.
 
 | Krok | Po co |
 |---|---|
-| Uruchomienie prawdziwych agentów w zamkniętej sieci | Największa dziś luka: testujemy tylko na symulowanym ruchu |
+| Uruchomienie prawdziwych agentów w zamkniętej sieci | Największa dziś luka: testujemy tylko na symulowanym ruchu i zwykłych skanerach |
 | Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą | Jedna strona ostrzega inne |
 | Zewnętrzny audyt bezpieczeństwa | Nikt nie powinien wierzyć nam na słowo |
 | Podpisane wydania i lista składników | Potrzebują ich firmy i instytucje publiczne |

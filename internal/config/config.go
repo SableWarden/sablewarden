@@ -25,6 +25,7 @@ type Config struct {
 	DisabledDecoys []string `json:"disabled_decoys"`
 	Alerts         Alerts   `json:"alerts"`
 	Blocking       Blocking `json:"blocking"`
+	JunkMail       JunkMail `json:"junk_mail"`
 	Slow           bool     `json:"slow"`    // answer suspicious visitors who ask too fast with 429
 	Trail          bool     `json:"trail"`   // name the decoy panel in robots.txt
 	ECSLog         bool     `json:"ecs_log"` // also write findings for a SIEM
@@ -57,6 +58,15 @@ type Blocking struct {
 	Enabled   bool   `json:"enabled"`
 	Duration  string `json:"duration"`
 	MaxActive int    `json:"max_active"`
+	Rate      int    `json:"rate"` // requests a second for one visitor, 0 for no limit
+}
+
+// JunkMail looks for throwaway email addresses in forms that create accounts.
+type JunkMail struct {
+	Mode  string   `json:"mode"`  // "off", "mark" to tell the application, or "refuse"
+	Paths []string `json:"paths"` // of the forms, empty to recognise them by name
+	Allow []string `json:"allow"` // domains that are fine
+	File  string   `json:"file"`  // more domains, one in each line
 }
 
 // Alerts configures notification channels. Secrets are better passed by environment.
@@ -76,7 +86,8 @@ func Default() Config {
 		DataDir:   "data",
 		PanelPath: "/internal/legacy-admin",
 		Alerts:    Alerts{MinLevel: "high", Language: "en"},
-		Blocking:  Blocking{Duration: "15m", MaxActive: 100},
+		Blocking:  Blocking{Duration: "15m", MaxActive: 100, Rate: 30},
+		JunkMail:  JunkMail{Mode: "off"},
 		Panel:     "127.0.0.1:9090",
 		AI:        AI{DailyLimit: 50},
 	}
@@ -110,6 +121,7 @@ func Load(file string) (Config, error) {
 		"SABLEWARDEN_WEBHOOK":         &c.Alerts.Webhook,
 		"SABLEWARDEN_BLOCK_DURATION":  &c.Blocking.Duration,
 		"SABLEWARDEN_PANEL":           &c.Panel,
+		"SABLEWARDEN_JUNK_MAIL":       &c.JunkMail.Mode,
 		"SABLEWARDEN_AI_PROVIDER":     &c.AI.Provider,
 		"SABLEWARDEN_AI_MODEL":        &c.AI.Model,
 		"SABLEWARDEN_AI_URL":          &c.AI.URL,
@@ -135,6 +147,13 @@ func Load(file string) (Config, error) {
 			return c, fmt.Errorf("SABLEWARDEN_AI_DAILY_LIMIT must be a number, not %q", v)
 		}
 		c.AI.DailyLimit = n
+	}
+	if v := os.Getenv("SABLEWARDEN_BLOCK_RATE"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil {
+			return c, fmt.Errorf("SABLEWARDEN_BLOCK_RATE must be a number, not %q", v)
+		}
+		c.Blocking.Rate = n
 	}
 	if v := os.Getenv("SABLEWARDEN_TRUSTED_PROXIES"); v != "" {
 		c.TrustedProxies = strings.Split(v, ",")
@@ -177,6 +196,11 @@ func (c *Config) Validate() error {
 	if !strings.HasPrefix(c.PanelPath, "/") {
 		return errors.New("panel_path must start with / and must not be the site root")
 	}
+	switch c.JunkMail.Mode {
+	case "off", "mark", "refuse":
+	default:
+		return fmt.Errorf("junk_mail.mode %q must be off, mark or refuse", c.JunkMail.Mode)
+	}
 	switch c.Alerts.MinLevel {
 	case "low", "medium", "high":
 	default:
@@ -190,6 +214,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Blocking.MaxActive < 1 {
 		return errors.New("blocking.max_active must be at least 1")
+	}
+	if c.Blocking.Rate != 0 && (c.Blocking.Rate < 5 || c.Blocking.Rate > 100000) {
+		return errors.New("blocking.rate must be 0 for no limit, or from 5 to 100000 requests a second")
 	}
 	if err := c.AI.validate(); err != nil {
 		return err

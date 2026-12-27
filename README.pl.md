@@ -6,7 +6,7 @@
 
 SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak ARTEX, oraz zwykłe skanery na stronie, którą sam hostujesz. Podkłada fałszywe sekrety, zauważa ich użycie i informuje Cię prostym językiem.
 
-**Domyślnie tylko obserwuje.** Czasowe automatyczne blokady możesz włączyć, gdy zaufasz temu, co raportuje. Nie zastępuje aktualizacji, MFA, WAF ani rotacji sekretów.
+**Domyślnie tylko obserwuje.** Czasowe automatyczne blokady i limit przeciw zalewaniu możesz włączyć, gdy zaufasz temu, co raportuje. Nie zastępuje aktualizacji, MFA, WAF ani rotacji sekretów.
 
 ![Panel z przykładowymi danymi](docs/panel.pl.png)
 
@@ -66,11 +66,14 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 | 300 żądań w minutę | 10 |
 | Kroki z przerwami, jak u myślącego modelu, tylko obok innego sygnału | 10 |
 
-50 punktów to poziom średni, 80 wysoki. Bez użycia podłożonych danych lub user agenta narzędzia ataku wynik zatrzymuje się na 79, więc zwykły skaner nigdy nie osiąga poziomu wysokiego. Sygnały wygasają po godzinie.
+| 5 różnych ataków w godzinę, które mógł wysłać tylko program | 60 |
+| 300 żądań ponad limit w minutę od programu (przy `blocking.rate` 30) | 80 |
+
+50 punktów to poziom średni, 80 wysoki. Bez podłożonych danych, user agenta narzędzia ataku lub jednego z dwóch ostatnich sygnałów wynik zatrzymuje się na 79. Sygnały wygasają po godzinie.
 
 Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Gdy wróci z innego adresu, SableWarden połączy oba.
 
-[Co to zauważa, a czego nie](docs/pl/benchmark.md), zmierzone na symulowanych gościach. Powtórzysz to poleceniem `sablewarden bench`.
+[Co to zauważa, a czego nie](docs/pl/benchmark.md), zmierzone na symulowanych gościach i prawdziwych skanerach. Powtórzysz to poleceniem `sablewarden bench`.
 
 Podłożone dane, które mógł wysłać spreparowany link lub wroga strona, są zgłaszane jako `planted_credential_unconfirmed`. To wysokie ryzyko, ale nigdy nie powoduje blokady.
 
@@ -78,7 +81,14 @@ Podłożone dane, które mógł wysłać spreparowany link lub wroga strona, są
 
 Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block` tam, gdzie doszłoby do blokady. Gdy wygląda to dobrze, dodaj `-block` albo ustaw `SABLEWARDEN_BLOCKING=true`.
 
-* Blokuje tylko mocny dowód: podłożone dane użyte przez program lub w fałszywym panelu albo user agent narzędzia ataku AI razem z przynętą. Zwykłe skanery nie są blokowane automatycznie.
+* Blokują cztery rzeczy:
+  * podłożone dane użyte przez program lub w fałszywym panelu,
+  * user agent narzędzia ataku AI razem z przynętą,
+  * **pięć różnych ataków w godzinę**, na przykład prób SQL injection lub wejść na przynęty,
+  * **zalewanie strony**, które trwa mimo odpowiedzi 429.
+* Jeden gość może wysyłać 30 żądań na sekundę dłużej niż przez chwilę (`SABLEWARDEN_BLOCK_RATE`, 0 to brak limitu). Obrazki i skrypty liczą się jako jedna piąta. Reszta dostaje status 429. Podnieś limit dla dużego biura za jednym adresem.
+* Dwie ostatnie reguły blokują tylko programy. Żądania, które mógł wywołać link, obrazek lub wroga strona, nigdy się nie liczą, podobnie jak wiadomości przekazywane przez usługi takie jak GitHub. [Jak ktoś mógłby nadużyć blokowania](docs/pl/threat-model.md#ataki-na-samego-sablewardena)
+* Google, Bing, Apple, Yandex i Baidu rozpoznajemy przez DNS, a blokadę ich robotów zdejmujemy od razu.
 * Jeśli dane trafiły wcześniej na inny adres, blokowane są oba.
 * Blokada trwa 15 minut (`SABLEWARDEN_BLOCK_DURATION`, od 1m do 24h), a naraz działa najwyżej 100 automatycznych blokad (`blocking.max_active`).
 * Adresy prywatne, zaufane proxy i Cloudflare nigdy nie są blokowane, bo błędne `trusted_proxies` mogłoby odciąć wszystkich. Atakujący przez Cloudflare WARP też nie zostaną więc zablokowani.
@@ -87,7 +97,11 @@ Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block
 
 ### Zwalnianie zamiast blokady
 
-`-slow` lub `SABLEWARDEN_SLOW=true` ogranicza gości, którzy mają co najmniej 50 punktów, do 60 stron na minutę, nie licząc obrazków i skryptów. Potem dostają status 429 i czas oczekiwania. Przynęty nadal odpowiadają. Pozostali nigdy nie są ograniczani, więc nie jest to ochrona przed zalaniem ruchem. Zwolnione mogą być też osoby, które mają ten sam adres co atakujący. Domyślnie wyłączone.
+`-slow` lub `SABLEWARDEN_SLOW=true` ogranicza gości, którzy mają co najmniej 50 punktów, do 60 stron na minutę, nie licząc obrazków i skryptów. Potem dostają status 429 i czas oczekiwania. Przynęty nadal odpowiadają. Pozostałych to nie ogranicza. Goście bez własnego wykrycia, na przykład po wejściu na wrogą stronę, dostają 300 stron. Zwolnione mogą być też osoby, które mają ten sam adres co atakujący. Domyślnie wyłączone.
+
+### Odrzucanie jednorazowych adresów e-mail
+
+`SABLEWARDEN_JUNK_MAIL=refuse` odrzuca rejestracje ze skrzynką z jednej z ponad 12 000 znanych usług tymczasowej poczty. Domyślnie wyłączone. [Jak to działa i kod bez SableWardena](docs/pl/junk-accounts.md)
 
 ## Panel
 
@@ -222,7 +236,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 
 ## Znane ograniczenia
 
-* Testy obejmują tylko symulowanych odwiedzających, nie prawdziwy atak ARTEX.
+* Testy obejmują symulowanych odwiedzających i [prawdziwe skanery](docs/pl/benchmark.md#prawdziwe-skanery), ale nie prawdziwego agenta AI, takiego jak ARTEX.
 * Agent z prawdziwą przeglądarką, który nie otworzy przynęty i nie wyśle wzorca ataku, nie zostanie zauważony. Więcej w [modelu zagrożeń](docs/pl/threat-model.md).
 * Wzorce ataków obejmują tylko typowe postacie. Są zgłaszane, a nie zatrzymywane, i czasem pasuje do nich niewinny tekst.
 * Atakujący, który zmieni adres i program, a nie użyje podłożonych danych, będzie widoczny jako osobni goście.

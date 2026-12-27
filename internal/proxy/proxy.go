@@ -14,6 +14,8 @@ import (
 	"net/http/httputil"
 	"net/netip"
 	"net/url"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,6 +26,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/junkmail"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
@@ -43,13 +46,17 @@ type Handler struct {
 	warnOnce sync.Once
 	look     look
 
+	junk     *junkmail.List     // nil when it is off
+	bodies   map[netip.Addr]int // requests with a body that are open now
+	bodiesMu sync.Mutex
+
 	scout     *scout.Keys // nil when no site is set
 	scoutHost string
 }
 
 // New builds the handler. cfg must be validated.
 func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b *block.List, log *slog.Logger) *Handler {
-	h := &Handler{cfg: cfg, minter: m, decoys: d, engine: e, blocks: b, log: log}
+	h := &Handler{cfg: cfg, minter: m, decoys: d, engine: e, blocks: b, log: log, bodies: map[netip.Addr]int{}}
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.Proxy = nil // the application is local: never send its traffic to an outbound proxy
 	tr.DisableCompression = true
@@ -80,6 +87,48 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 	return h
 }
 
+// JunkHeader tells the application about a throwaway address in a form.
+const JunkHeader = "X-Sablewarden-Junk-Mail"
+
+// Refuse looks for throwaway addresses with this list. Call it before serving.
+func (h *Handler) Refuse(l *junkmail.List) { h.junk = l }
+
+// junkMail checks a form that creates an account and reports whether it was refused. It
+// has to read the form before the application does, so it looks at no other requests.
+func (h *Handler) junkMail(w http.ResponseWriter, r *http.Request) bool {
+	if h.junk == nil || r.Body == nil || r.ContentLength == 0 || r.Method != http.MethodPost && r.Method != http.MethodPut {
+		return false
+	}
+	if paths := h.cfg.JunkMail.Paths; len(paths) > 0 && !slices.Contains(paths, r.URL.Path) || len(paths) == 0 && !junkmail.SignUp(r.URL.Path) {
+		return false
+	}
+	start, err := io.ReadAll(io.LimitReader(r.Body, maxScan))
+	rest := io.Reader(r.Body)
+	if err != nil {
+		rest = broken{err}
+	}
+	r.Body = struct {
+		io.Reader
+		io.Closer
+	}{io.MultiReader(bytes.NewReader(start), rest), r.Body}
+	domain := h.junk.Find(r.Header.Get("Content-Type"), string(start))
+	if domain == "" {
+		return false
+	}
+	h.log.Info("a throwaway email address was used for a new account", "domain", domain, "mode", h.cfg.JunkMail.Mode)
+	if h.cfg.JunkMail.Mode != "refuse" {
+		r.Header.Set(JunkHeader, domain)
+		return false
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	http.Error(w, "Please use a permanent email address. Throwaway mailboxes are not accepted here.", http.StatusUnprocessableEntity)
+	return true
+}
+
+type broken struct{ err error }
+
+func (b broken) Read([]byte) (int, error) { return 0, b.err }
+
 // LetScout lets the owner's Scout see the real site behind the decoys. Call it before serving.
 func (h *Handler) LetScout(k *scout.Keys, host string) { h.scout, h.scoutHost = k, host }
 
@@ -108,6 +157,10 @@ func (h *Handler) rewrite(p *httputil.ProxyRequest) {
 		p.Out.URL.RawQuery = p.In.URL.RawQuery // pass it on exactly as received
 	}
 	if !contains(h.cfg.Trusted, peer(p.In)) {
+		// These name the visitor for many applications. Only a proxy may set them.
+		for _, k := range []string{"X-Real-Ip", "True-Client-Ip", "Cf-Connecting-Ip", "X-Client-Ip", "X-Cluster-Client-Ip", "Fastly-Client-Ip"} {
+			p.Out.Header.Del(k)
+		}
 		p.SetXForwarded()
 		return
 	}
@@ -121,6 +174,7 @@ func (h *Handler) rewrite(p *httputil.ProxyRequest) {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	r.Header.Del(JunkHeader) // only we may say this
 	if h.scouted(w, r) {
 		return
 	}
@@ -132,15 +186,25 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, visitor) {
 		return
 	}
-	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: h.falseBrowser(r)}
+	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: h.falseBrowser(r), Linked: crossSite(r), Shared: h.unknownProxy(r), Size: len(r.URL.RawQuery) + len(r.URL.Path)}
+	q.Own = program(r) || q.FalseBrowser && reads(r) || typed(r)
+	open := !q.Shared && !h.blocks.Exempt(detect.Key(visitor))
+	var wait time.Duration
 	h.safely(func() {
 		h.engine.Seen(q)
 		url, secrets := requestText(r)
 		h.scan(q, url, false)
 		h.scan(q, secrets, fromTool(r))
 		h.inspect(q, r)
+		if open {
+			wait = h.engine.Flood(q)
+		}
 	})
 	if h.refused(w, visitor) { // this very request was the proof
+		return
+	}
+	if wait > 0 && h.blocks.Auto() {
+		tooMany(w, wait)
 		return
 	}
 	if name := h.decoys.Match(r.URL.Path); name != "" {
@@ -156,8 +220,18 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var spy *spyBody
 	if r.Body != nil && r.Body != http.NoBody && r.ContentLength != 0 {
+		if open && h.blocks.Auto() {
+			if !h.hold(detect.Key(visitor)) {
+				tooMany(w, time.Second)
+				return
+			}
+			defer h.release(detect.Key(visitor))
+		}
 		spy = &spyBody{ReadCloser: r.Body}
 		r.Body = spy
+	}
+	if h.junkMail(w, r) {
+		return
 	}
 	// Deferred because ReverseProxy panics when a client disconnects mid response.
 	defer func() {
@@ -165,7 +239,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.safely(func() {
 				text := spy.text(r.Header.Get("Content-Encoding"))
 				h.scan(q, text, fromTool(r))
-				h.engine.Content(q, "", "", detect.Attacks(bodyText(r, text), true))
+				text = bodyText(r, text)
+				if detect.SignIn(q.Path) { // nobody writes prose here, so all rules apply
+					h.engine.Content(q, "", "", detect.Attacks(text, false), "body "+text)
+					return
+				}
+				// Services such as GitHub or an SMS gateway pass on what strangers write.
+				h.engine.Content(q, "", "", detect.Attacks(text, true), "")
 			})
 		}
 	}()
@@ -190,6 +270,7 @@ func (h *Handler) refused(w http.ResponseWriter, visitor netip.Addr) bool {
 	}
 	w.Header().Set("Retry-After", strconv.Itoa(int(left/time.Second)+1))
 	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Connection", "close") // or the server would wait for the rest of the body
 	http.Error(w, "Access from your address is paused for a short time.\nIf you think this is a mistake, contact the owner of this site.", http.StatusForbidden)
 	return true
 }
@@ -207,10 +288,37 @@ func (h *Handler) slowed(w http.ResponseWriter, visitor netip.Addr) bool {
 	if first {
 		h.log.Info("a suspicious visitor is slowed down", "client", detect.Key(visitor).String())
 	}
+	tooMany(w, wait)
+	return true
+}
+
+func tooMany(w http.ResponseWriter, wait time.Duration) {
 	w.Header().Set("Retry-After", strconv.Itoa(int(wait/time.Second)+1))
 	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Connection", "close")
 	http.Error(w, "Too many requests. Try again in a minute.", http.StatusTooManyRequests)
+}
+
+// maxBodies is how many requests with a body one visitor may have open. Sending many
+// bodies very slowly would otherwise keep the application busy at no cost.
+const maxBodies = 100
+
+func (h *Handler) hold(visitor netip.Addr) bool {
+	h.bodiesMu.Lock()
+	defer h.bodiesMu.Unlock()
+	if h.bodies[visitor] >= maxBodies {
+		return false
+	}
+	h.bodies[visitor]++
 	return true
+}
+
+func (h *Handler) release(visitor netip.Addr) {
+	h.bodiesMu.Lock()
+	defer h.bodiesMu.Unlock()
+	if h.bodies[visitor]--; h.bodies[visitor] <= 0 {
+		delete(h.bodies, visitor)
+	}
 }
 
 // inspect looks for the marks of attack tools and for common attacks outside the body.
@@ -221,7 +329,7 @@ func (h *Handler) inspect(q detect.Request, r *http.Request) {
 	for _, v := range append(r.Header.Values("Authorization"), r.Header.Values("Cookie")...) {
 		kinds = append(kinds, detect.Attacks(v, true)...)
 	}
-	h.engine.Content(q, probe, tool, kinds)
+	h.engine.Content(q, probe, tool, kinds, where)
 }
 
 // bodyText undoes the encoding of ordinary forms.
@@ -262,8 +370,12 @@ func requestText(r *http.Request) (forgeable, secrets string) {
 	}
 	if s, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Basic "); ok {
 		if raw, err := base64.StdEncoding.DecodeString(s); err == nil {
-			b.WriteByte('\n')
-			b.Write(raw)
+			dst := &a // a link such as http://name:password@site/ fills this in
+			if program(r) {
+				dst = &b
+			}
+			dst.WriteByte('\n')
+			dst.Write(raw)
 		}
 	}
 	return a.String(), b.String()
@@ -284,9 +396,43 @@ func crossSite(r *http.Request) bool {
 
 // fromTool reports whether the request came from a program and not from a page in a
 // browser. Pages may send on what stood in a link, so an innocent person who clicked a
-// forged link must never count as proof. Browsers always send Sec-Fetch-Site over HTTPS.
+// forged link must never count as proof. Browsers always send Sec-Fetch-Site over HTTPS,
+// and Origin with every body also without it.
 func fromTool(r *http.Request) bool {
-	return r.Header.Get("Sec-Fetch-Site") == "" && !crossSite(r)
+	return r.Header.Get("Sec-Fetch-Site") == "" && len(r.Header.Values("Origin")) == 0
+}
+
+// Every browser sends Accept-Language and has done so since long before Sec-Fetch-Site.
+// Mail and office programs do not always, and they load the pictures of a stranger.
+func program(r *http.Request) bool {
+	for _, k := range []string{"Sec-Fetch-Site", "Sec-Fetch-Mode", "Sec-Fetch-Dest", "Origin", "Accept-Language"} {
+		if len(r.Header.Values(k)) > 0 {
+			return false
+		}
+	}
+	return reads(r) && !foreignReferer(r) && !loadsPictures.MatchString(r.UserAgent())
+}
+
+var loadsPictures = regexp.MustCompile(`(?i)ms-?office|microsoft office|outlook|applemail|thunderbird|libreoffice|whatsapp`)
+
+// reads leaves out what a browser sends in the background for a page.
+func reads(r *http.Request) bool {
+	return r.Method != http.MethodOptions && !strings.Contains(r.Header.Get("Content-Type"), "report")
+}
+
+func foreignReferer(r *http.Request) bool {
+	return r.Referer() != "" && !referred(r)
+}
+
+// typed reports a page that a person opened from the address bar or a bookmark.
+func typed(r *http.Request) bool {
+	return r.Header.Get("Sec-Fetch-Site") == "none" && r.Header.Get("Sec-Fetch-Mode") == "navigate" && r.Header.Get("Sec-Fetch-Dest") == "document"
+}
+
+// unknownProxy reports that a proxy which nobody named in trusted_proxies seems to stand
+// in front. All visitors share its address, so a block would close the site for everyone.
+func (h *Handler) unknownProxy(r *http.Request) bool {
+	return len(h.cfg.Trusted) == 0 && len(r.Header.Values("X-Forwarded-For")) > 0
 }
 
 // referred reports whether the visitor followed a link on this site.
@@ -357,18 +503,23 @@ func (h *Handler) visitor(r *http.Request) netip.Addr {
 	addr := peer(r)
 	fwd := r.Header.Values("X-Forwarded-For")
 	if !contains(h.cfg.Trusted, addr) {
-		if len(fwd) > 0 && (addr.IsPrivate() || addr.IsLoopback()) {
+		if len(fwd) > 0 && (len(h.cfg.Trusted) == 0 || addr.IsPrivate() || addr.IsLoopback()) {
 			h.warnOnce.Do(func() {
-				h.log.Warn("a local proxy forwards visitors but is not in trusted_proxies, so all of them look like one address", "proxy", addr.String())
+				h.log.Warn("a proxy forwards visitors but is not in trusted_proxies, so all of them look like one address and nobody is blocked", "proxy", addr.String())
 			})
 		}
 		return addr
 	}
 	hops := strings.Split(strings.Join(fwd, ","), ",")
 	for i := len(hops) - 1; i >= 0; i-- {
-		a, err := netip.ParseAddr(strings.TrimSpace(hops[i]))
-		if err != nil {
-			break
+		hop := strings.TrimSpace(hops[i])
+		a, err := netip.ParseAddr(hop)
+		if err != nil { // some proxies add the port
+			p, err := netip.ParseAddrPort(hop)
+			if err != nil {
+				break
+			}
+			a = p.Addr()
 		}
 		addr = a.Unmap()
 		if !contains(h.cfg.Trusted, addr) {

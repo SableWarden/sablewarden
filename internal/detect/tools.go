@@ -2,6 +2,7 @@ package detect
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -37,6 +38,8 @@ var patterns = []pattern{
 		regexp.MustCompile(`(?:\.\.[/\\]){2}|^/[a-z0-9_-]+\.\.[/\\]|/etc/(?:passwd|shadow)\b|/proc/self/|php://(?:filter|input)|\bfile:///|web-inf/web\.xml`), true},
 	{"SQL injection", []string{"union", "sleep", "benchmark", "waitfor", "information_schema", "extractvalue", "updatexml", " or ", " and ", "'or"},
 		regexp.MustCompile(`\bunion(?:\s|/\*.*?\*/)+(?:all\s+)?select\b|\b(?:pg_)?sleep\s*\(\s*\d|\bbenchmark\s*\(\s*\d|\bwaitfor\s+delay\b|\binformation_schema\.|\b(?:extractvalue|updatexml)\s*\(|['")]\s*(?:or|and)\s+['"(]*\d+['")]*\s*=\s*['"(]*\d`), true},
+	{"SQL injection", []string{" and ", " or ", ")and", ")or", "order by", "case when", "select", "'", "drop table"}, // too common in prose for bodies
+		regexp.MustCompile(`(?:^|[\s'")])(?:and|or)\s+(?:not\s+)?['"(]*\d+['")]*\s*=\s*['"(]*\d|\border\s+by\s+\d+\s*(?:--|#)|\bcase\s+when\b.+\bthen\b|\bselect\b.*\b(?:concat|char|chr|version|json_extract|load_file|user|database)\s*\(|\b(?:and|or)\s+\d+\s*=\s*\(?\s*(?:select\b|json_extract\()|['")]\s*(?:--(?:\s|-|$)|;\s*(?:select|drop|insert|update|delete)\b)|;\s*drop\s+table\b`), false},
 	{"reaching internal addresses", []string{"169.254.", "metadata.google", "100.100.100.200", "meta-data", "gopher:", "://127.", "://localhost", "://[::1"},
 		regexp.MustCompile(`169\.254\.(?:169\.254|170\.2)\b|metadata\.google\.internal|\b100\.100\.100\.200\b|/latest/meta-data|\bgopher://|=\s*https?://(?:127\.\d+\.\d+\.\d+|localhost|\[::1\])`), true},
 	{"running commands", []string{";", "|", "`", "$(", "&&"},
@@ -50,6 +53,8 @@ var patterns = []pattern{
 // A login token that says "none" about its own signature. Base64 keeps upper case.
 var unsigned = regexp.MustCompile(`eyJ(?:hbGciOiJ|0eXAiOiJKV1QiLCJhbGciOiJ)(?:ub25l|Ob25l|OT05F)`)
 
+var comment = regexp.MustCompile(`/\*.*?\*/`)
+
 // Attacks names the kinds of attack in one part of a request. Bodies are checked with
 // fewer rules.
 func Attacks(text string, body bool) (kinds []string) {
@@ -57,13 +62,16 @@ func Attacks(text string, body bool) (kinds []string) {
 		kinds = append(kinds, "token without a signature")
 	}
 	text = strings.ToLower(text)
+	if strings.Contains(text, "/*") { // databases read a comment as a space
+		text = comment.ReplaceAllString(text, " ")
+	}
 	for _, p := range patterns {
 		if body && !p.inBody {
 			continue
 		}
 		for _, h := range p.hints {
 			if strings.Contains(text, h) {
-				if p.expr.MatchString(text) {
+				if !slices.Contains(kinds, p.kind) && p.expr.MatchString(text) {
 					kinds = append(kinds, p.kind)
 				}
 				break

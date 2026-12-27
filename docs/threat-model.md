@@ -10,23 +10,31 @@ It stands in front of a web application, notices attackers early and keeps evide
 
 | Attacker | Noticed | Stopped |
 |---|---|---|
-| Agent or scanner with a known name | Yes | Named AI agents that also open a decoy, if blocking is on |
-| Agent that hides its name | Usually, by decoys or behaviour | Only after it uses a planted credential |
+| Agent or scanner with a known name | Yes | Usually after about five attack requests, if blocking is on |
+| SQL injection tool | Yes | After five different attempts, if blocking is on |
+| Agent that hides its name | Usually, by decoys or behaviour | After five attacks if it gives itself away as a program, or after it uses a planted credential |
 | Thief of a planted credential | Yes, also from another address | Yes, if blocking is on |
 | Slow password guessing on the real login | Yes, from 20 refused logins in an hour | No, limit it in the application |
 | One attack spread over very many addresses | Only with a shared credential or tool name | No |
 | Person or agent with a real browser that touches nothing suspicious | No | No |
-| Flood of traffic | No | No, use your hosting provider or a CDN |
+| Flood from one address | Yes | Yes, if blocking is on |
+| Flood from many addresses, or one that fills your connection | No | No, use your hosting provider or a CDN |
 | Attack on something other than the website, for example SSH or a stolen laptop | No | No |
 
 ## Attacks on SableWarden itself
 
 | Danger | What limits it | What remains |
 |---|---|---|
-| Someone sends victims to a decoy to get them blocked | Credentials that could come from a forged link never block. Browser headers are checked. | Older browsers and plain HTTP give less information |
+| Links, pictures or a hostile page make an innocent browser send attacks | Only requests that a browser cannot send for a stranger count towards a block. A hostile page has its own request limit, so it cannot use up that of its victim. | The visitor can look suspicious in the panel. A mail or office program that we do not know could be mistaken for an attack tool |
+| Someone makes a search engine, GitHub or an SMS gateway send attacks, so that it is blocked | Search engines are recognised through DNS. Text in messages never blocks. | Smaller services that open links can be blocked for 15 minutes. Make an exception for the ones you need |
+| An attacker shares an address with innocent people, for example an office, a mobile network or a VPN | Blocks are short, and you can make exceptions | **Everyone behind that address is blocked with them** |
+| An unknown proxy or CDN stands in front, so everyone has one address | Without `trusted_proxies`, forwarded visitors are never blocked and the log warns | If the list is not complete, a block can close the site for many |
+| Many addresses use up the limit of blocks | One network gets a fifth of the places, and proof replaces weaker blocks | A large botnet can still fill them |
+| Many alerts hide the one that matters | The last message says that alerts stop for a while | Look at the panel then |
+| Expensive or very slow requests | Limits on size, speed and open uploads for each address | Many addresses together |
 | A false address in `X-Forwarded-For` | Accepted only from `trusted_proxies` | A wrong setting makes every address worthless |
 | Many false visitors fill the memory | Fixed limit of remembered visitors | Old visitors are forgotten during a flood |
-| Many findings fill the disk | Logs change files at a fixed size | Old evidence is overwritten, so copy it early |
+| Many findings fill the disk and push out old evidence | Logs change files at a fixed size, and one network can add only so many findings in an hour | Many networks can still do it, so copy evidence early |
 | Hostile text in logs, panel, alerts, reports or the AI | Cleaned, escaped and passed as data | A person can still believe a lie in a user agent |
 | Someone opens the panel | Local address and password | Anyone with access to the server account |
 | Someone reads the data folder | Files are readable only by their owner | The secret inside can create valid decoy passwords |

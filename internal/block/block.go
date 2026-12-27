@@ -63,6 +63,11 @@ type Options struct {
 	Trusted []netip.Prefix // proxies that must never be blocked
 	Audit   func(Action)
 	Log     *slog.Logger
+
+	// Known reports whether an address belongs to a search engine. It may be slow. A
+	// block of such an address is lifted at once, because strangers can make search
+	// engines send almost anything to a site.
+	Known func(netip.Addr) bool
 }
 
 type entry struct {
@@ -138,14 +143,14 @@ func (l *List) Enforce(p detect.Evidence) string {
 	defer l.mu.Unlock()
 	now := l.now()
 	l.purge(now)
-	result := l.auto(p.Client, p.Reason, now)
+	result := l.auto(p.Client, p.Address, p.Reason, now)
 	if p.Origin.IsValid() && p.Origin != p.Client {
-		l.auto(p.Origin, p.Reason, now)
+		l.auto(p.Origin, p.Origin, p.Reason, now)
 	}
 	return result
 }
 
-func (l *List) auto(c netip.Addr, reason string, now time.Time) string {
+func (l *List) auto(c, address netip.Addr, reason string, now time.Time) string {
 	switch {
 	case l.protected(c):
 		return "protected"
@@ -156,18 +161,56 @@ func (l *List) auto(c netip.Addr, reason string, now time.Time) string {
 	case l.blocks[c] != nil:
 		return "blocked"
 	}
-	active := 0
+	active, near := 0, 0
+	var weakest *entry // the oldest block that rests on behaviour alone
 	for _, e := range l.blocks {
-		if e.By == "auto" {
-			active++
+		if e.By != "auto" {
+			continue
 		}
+		active++
+		if detect.Network(e.Client) == detect.Network(c) {
+			near++
+		}
+		if e.Reason != detect.SigCanary && (weakest == nil || e.Since.Before(weakest.Since)) {
+			weakest = e
+		}
+	}
+	// One network must not use up all places and so protect the attackers after it.
+	if near >= max(5, l.opt.Max/5) {
+		l.opt.Log.Warn("many blocks in one network, visitor not blocked", "client", c.String(), "network", detect.Network(c).String())
+		return "limit_reached"
+	}
+	if active >= l.opt.Max && reason == detect.SigCanary && weakest != nil {
+		delete(l.blocks, weakest.Client)
+		active--
 	}
 	if active >= l.opt.Max {
 		l.opt.Log.Warn("limit of active blocks reached, visitor not blocked", "client", c.String(), "limit", l.opt.Max)
 		return "limit_reached"
 	}
 	l.set(c, reason, "auto", now, l.opt.For)
+	if l.opt.Known != nil {
+		go func() {
+			if l.opt.Known(address) {
+				l.lift(c)
+			}
+		}()
+	}
 	return "blocked"
+}
+
+// lift ends an automatic block of a search engine.
+func (l *List) lift(c netip.Addr) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if e := l.blocks[c]; e == nil || e.By != "auto" {
+		return
+	}
+	delete(l.blocks, c)
+	until := l.now().Add(UndoGrace).UTC()
+	l.exceptions = append(l.exceptions, Exception{visitorRange(c), until})
+	l.save()
+	l.audit(Action{Action: "undo", Target: c.String(), By: "auto", Reason: "search_engine", Until: &until})
 }
 
 // Add blocks a visitor at the request of a person.
@@ -367,13 +410,14 @@ func (l *List) protected(c netip.Addr) bool {
 	return false
 }
 
-// From https://www.cloudflare.com/ips/
+// From https://www.cloudflare.com/ips/ and Google's list for Googlebot.
 var cloudflare = prefixes(
 	"173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18",
 	"108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17",
 	"162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
 	"2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32",
 	"2a06:98c0::/29", "2c0f:f248::/32",
+	"2001:4860:4801::/48", // Googlebot, whose IPv6 visitors are known only by their /64
 )
 
 func prefixes(in ...string) []netip.Prefix {
