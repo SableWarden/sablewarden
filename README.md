@@ -6,6 +6,8 @@ SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, 
 
 **By default it only watches.** You can turn on temporary automatic blocks once you trust what it reports. It does not replace updates, MFA, a WAF or secret rotation.
 
+![The panel with sample data](docs/panel.png)
+
 ## Try it
 
 You need Go 1.25 or newer. The demo starts its own test site and needs no setup.
@@ -63,7 +65,7 @@ Run in watch mode first. `sablewarden report` and the panel show `would_block` w
 
 ## Panel
 
-The panel lists blocks, suspicious visitors and exceptions. You can undo a block, block an address by hand or mark one that must never be blocked. An undone block stays off for 24 hours. Blocks by hand also work in watch mode. Every action goes to `audit.jsonl`.
+The panel shows the findings of the last 24 hours and lists blocks, suspicious visitors and exceptions. You can undo a block, block an address by hand or mark one that must never be blocked. An undone block stays off for 24 hours. Blocks by hand also work in watch mode. Every action goes to `audit.jsonl`.
 
 It listens on http://127.0.0.1:9090, only on the server itself. Show the password with:
 
@@ -181,4 +183,4 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 
 Use it only in front of systems you own or may protect. SableWarden never attacks back and never touches the visitor's machine.
 
-Apache License 2.0.
+Apache License 2.0. The panel includes the fonts Hubot Sans and JetBrains Mono under the SIL Open Font License, see `internal/panel/fonts`.
