@@ -4,11 +4,11 @@
 
 SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 
-**Version 0.1 only watches. It never blocks anyone.** It does not replace updates, MFA, a WAF or secret rotation.
+**By default it only watches.** You can turn on temporary automatic blocks once you trust what it reports. It does not replace updates, MFA, a WAF or secret rotation.
 
 ## Try it
 
-You need Go 1.24 or newer. The demo starts its own test site and needs no setup.
+You need Go 1.25 or newer. The demo starts its own test site and needs no setup.
 
 ```bash
 go run ./cmd/sablewarden demo
@@ -48,6 +48,37 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 
 Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
 
+A credential that a forged link or a hostile page could have sent is reported as `planted_credential_unconfirmed`. It is high risk, but it never causes a block.
+
+## Blocking
+
+Run in watch mode first. `sablewarden report` and the panel show `would_block` where a block would have happened. When that looks right, add `-block` or set `SABLEWARDEN_BLOCKING=true`.
+
+* Only strong evidence blocks: a planted credential used by a program or in the decoy panel, or an AI attack tool user agent together with a decoy. Ordinary scanners are not blocked automatically.
+* If the credential was given to another address, both are blocked.
+* A block lasts 15 minutes (`SABLEWARDEN_BLOCK_DURATION`, from 1m to 24h) and at most 100 automatic blocks are active at once (`blocking.max_active`).
+* Private addresses, trusted proxies and Cloudflare are never blocked, because a wrong `trusted_proxies` could lock everyone out. Attackers who come through Cloudflare WARP are therefore not blocked either.
+* Connections that are already open, such as WebSockets, are not cut.
+* Serve the site over HTTPS. Browsers send the headers that expose forged requests only over HTTPS.
+
+## Panel
+
+The panel lists blocks, suspicious visitors and exceptions. You can undo a block, block an address by hand or mark one that must never be blocked. An undone block stays off for 24 hours. Blocks by hand also work in watch mode. Every action goes to `audit.jsonl`.
+
+It listens on http://127.0.0.1:9090, only on the server itself. Show the password with:
+
+```bash
+./bin/sablewarden password
+```
+
+From your own computer, open an SSH tunnel and then visit http://localhost:9090:
+
+```bash
+ssh -L 9090:127.0.0.1:9090 you@your-server
+```
+
+The panel speaks plain HTTP, so do not publish it on the internet. Change the address with `SABLEWARDEN_PANEL`, or set it to `off`.
+
 ## Decoys
 
 `/.env`, `/.env.production`, `/.env.backup` and `/.git/config` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
@@ -62,13 +93,13 @@ Set environment variables, then run `sablewarden test-alert`.
 | `SABLEWARDEN_TELEGRAM_TOKEN`, `SABLEWARDEN_TELEGRAM_CHAT` | Telegram bot token and chat id |
 | `SABLEWARDEN_WEBHOOK` | any URL that accepts JSON |
 | `SABLEWARDEN_ALERT_LEVEL` | `low`, `medium` or `high` (default) |
-| `SABLEWARDEN_ALERT_LANGUAGE` | `en` (default) or `pl` |
+| `SABLEWARDEN_ALERT_LANGUAGE` | `en` (default) or `pl`, also for the panel |
 
 One alert per visitor and level per hour, and at most 20 per hour in total. Everything is still written to the log. All other settings are shown in `config.example.json` and can also be set as `SABLEWARDEN_LISTEN`, `SABLEWARDEN_UPSTREAM`, `SABLEWARDEN_DATA_DIR`, `SABLEWARDEN_TRUSTED_PROXIES` and `SABLEWARDEN_IGNORE`.
 
 ## Privacy
 
-Everything stays on your server, apart from the alerts you turn on. The log holds only suspicious requests: address, path, method and user agent, never bodies or query strings. It is limited to about 50 MB by size, not by age. IP addresses are personal data under the GDPR, so mention this in your privacy policy.
+Everything stays on your server, apart from the alerts you turn on. The log holds only suspicious requests: address, path, method and user agent, never bodies or query strings. The logs are limited to about 50 MB each by size, not by age. IP addresses are personal data under the GDPR, so mention this in your privacy policy.
 
 ## Known limits
 

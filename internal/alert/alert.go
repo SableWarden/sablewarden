@@ -160,13 +160,24 @@ func (n *Notifier) post(s sender, text string, e detect.Event) error {
 }
 
 var polish = map[string]string{
-	detect.SigDecoy:     "otwarcie przynęty",
-	detect.SigCanary:    "użycie podłożonych danych logowania",
-	detect.SigAgentUA:   "podpis znanego narzędzia ataku AI",
-	detect.SigScannerUA: "podpis skanera",
-	detect.SigErrors:    "wiele nieistniejących stron",
-	detect.SigBreadth:   "wiele różnych stron w minutę",
-	detect.SigRate:      "tempo maszynowe",
+	detect.SigDecoy:      "otwarcie przynęty",
+	detect.SigCanary:     "użycie podłożonych danych logowania",
+	detect.SigCanaryWeak: "podłożone dane w żądaniu, które mógł wywołać spreparowany link",
+	detect.SigAgentUA:    "podpis znanego narzędzia ataku AI",
+	detect.SigScannerUA:  "podpis skanera",
+	detect.SigErrors:     "wiele nieistniejących stron",
+	detect.SigBreadth:    "wiele różnych stron w minutę",
+	detect.SigRate:       "tempo maszynowe",
+}
+
+// actions explains what was done, in English and Polish.
+var actions = map[string][2]string{
+	"":              {"Nothing was blocked. Check your application logs for this address.", "Nic nie zostało zablokowane. Sprawdź logi aplikacji dla tego adresu."},
+	"blocked":       {"The address was blocked for a limited time. You can undo it in the panel.", "Adres został czasowo zablokowany. Możesz to cofnąć w panelu."},
+	"would_block":   {"Nothing was blocked, because automatic blocking is off.", "Nic nie zostało zablokowane, bo automatyczna blokada jest wyłączona."},
+	"exception":     {"Nothing was blocked, because you made an exception for this address.", "Nic nie zostało zablokowane, bo ten adres jest na liście wyjątków."},
+	"limit_reached": {"NOT blocked: the limit of active blocks is reached. Check the panel.", "NIE zablokowano: osiągnięto limit aktywnych blokad. Sprawdź panel."},
+	"protected":     {"NOT blocked: this is a private, proxy or Cloudflare address. Check trusted_proxies.", "NIE zablokowano: to adres prywatny, proxy lub Cloudflare. Sprawdź trusted_proxies."},
 }
 
 var polishLevel = map[string]string{"low": "niski", "medium": "średni", "high": "wysoki"}
@@ -184,7 +195,7 @@ func Text(e detect.Event, lang string) string {
 		if e.LinkedTo != "" {
 			fmt.Fprintf(&b, "Powiązany adres: %s (tam trafiły te fałszywe dane)\n", e.LinkedTo)
 		}
-		fmt.Fprintf(&b, "Żądanie: %s\nPrzeglądarka: %s\nNic nie zostało zablokowane. Sprawdź logi aplikacji dla tego adresu.", quote(e.Method+" "+e.Path), quote(e.UserAgent))
+		fmt.Fprintf(&b, "Żądanie: %s\nPrzeglądarka: %s\n%s", quote(e.Method+" "+e.Path), quote(e.UserAgent), actions[e.Action][1])
 		return b.String()
 	}
 	for _, s := range e.Signals {
@@ -194,6 +205,6 @@ func Text(e detect.Event, lang string) string {
 	if e.LinkedTo != "" {
 		fmt.Fprintf(&b, "Linked address: %s (these fake credentials were given to it)\n", e.LinkedTo)
 	}
-	fmt.Fprintf(&b, "Request: %s\nUser agent: %s\nNothing was blocked. Check your application logs for this address.", quote(e.Method+" "+e.Path), quote(e.UserAgent))
+	fmt.Fprintf(&b, "Request: %s\nUser agent: %s\n%s", quote(e.Method+" "+e.Path), quote(e.UserAgent), actions[e.Action][0])
 	return b.String()
 }

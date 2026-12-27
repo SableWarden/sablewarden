@@ -15,13 +15,15 @@ import (
 
 // Signal names. They are part of the log format.
 const (
-	SigDecoy     = "decoy_touched"
-	SigCanary    = "planted_credential_used"
-	SigAgentUA   = "ai_attack_tool_user_agent"
-	SigScannerUA = "scanner_user_agent"
-	SigErrors    = "many_missing_paths"
-	SigBreadth   = "many_distinct_paths"
-	SigRate      = "machine_speed"
+	SigDecoy  = "decoy_touched"
+	SigCanary = "planted_credential_used"
+	// The same, but the request could have been caused by a forged link or a hostile page.
+	SigCanaryWeak = "planted_credential_unconfirmed"
+	SigAgentUA    = "ai_attack_tool_user_agent"
+	SigScannerUA  = "scanner_user_agent"
+	SigErrors     = "many_missing_paths"
+	SigBreadth    = "many_distinct_paths"
+	SigRate       = "machine_speed"
 )
 
 const (
@@ -50,6 +52,15 @@ type Event struct {
 	Method    string    `json:"method,omitempty"`
 	Path      string    `json:"path,omitempty"`
 	UserAgent string    `json:"user_agent,omitempty"`
+	Action    string    `json:"action,omitempty"`
+}
+
+// Evidence is proof strong enough for an automatic block.
+type Evidence struct {
+	Client netip.Addr
+	Origin netip.Addr // the address that first received the credential, if any
+	Reason string
+	Score  int
 }
 
 // Request holds what the engine needs to know. Query strings are left out on purpose.
@@ -79,12 +90,15 @@ type Engine struct {
 	clients    map[netip.Addr]*client
 	maxClients int
 	now        func() time.Time
+	enforce    func(Evidence) string
 	emit       func(Event)
 }
 
-// New returns an engine that calls emit for each new finding.
-func New(maxClients int, emit func(Event)) *Engine {
-	return &Engine{clients: map[netip.Addr]*client{}, maxClients: maxClients, now: time.Now, emit: emit}
+// New returns an engine that calls emit for each new finding. It calls enforce, which may
+// be nil, each time strong evidence is seen, also when it is not new. The result of
+// enforce becomes the action of the event.
+func New(maxClients int, enforce func(Evidence) string, emit func(Event)) *Engine {
+	return &Engine{clients: map[netip.Addr]*client{}, maxClients: maxClients, now: time.Now, enforce: enforce, emit: emit}
 }
 
 // Key maps an address to a visitor. One IPv6 customer usually has a whole /64.
@@ -144,17 +158,22 @@ func (e *Engine) Decoy(r Request, name string) {
 	})
 }
 
-// Canary records the use of a planted credential that was given to origin.
-func (e *Engine) Canary(r Request, kind string, origin netip.Addr) {
+// Canary records the use of a planted credential that was given to origin. confirmed
+// means that nobody could have made an innocent visitor's browser send it.
+func (e *Engine) Canary(r Request, kind string, origin netip.Addr, confirmed bool) {
 	origin = Key(origin)
-	e.update(r, func(c *client, now time.Time) []Event {
+	name := SigCanaryWeak
+	if confirmed {
+		name = SigCanary
+	}
+	e.updateFrom(r, origin, func(c *client, now time.Time) []Event {
 		detail := "used a planted " + kind
 		linked := ""
 		if origin != Key(r.Client) {
 			linked = origin.String()
 			detail += " that was given to " + linked
 		}
-		out := c.add(nil, now, SigCanary, 100, 0, origin.String(), detail)
+		out := c.add(nil, now, name, 100, 0, origin.String(), detail)
 		for i := range out {
 			out[i].LinkedTo = linked
 		}
@@ -163,6 +182,10 @@ func (e *Engine) Canary(r Request, kind string, origin netip.Addr) {
 }
 
 func (e *Engine) update(r Request, fn func(*client, time.Time) []Event) {
+	e.updateFrom(r, netip.Addr{}, fn)
+}
+
+func (e *Engine) updateFrom(r Request, origin netip.Addr, fn func(*client, time.Time) []Event) {
 	key := Key(r.Client)
 	now := e.now()
 	e.mu.Lock()
@@ -185,9 +208,15 @@ func (e *Engine) update(r Request, fn func(*client, time.Time) []Event) {
 		}
 	}
 	events := fn(c, now)
+	proof, strong := c.evidence(now)
 	e.mu.Unlock()
+	action := ""
+	if strong && e.enforce != nil {
+		proof.Client, proof.Origin = key, origin
+		action = e.enforce(proof)
+	}
 	for _, ev := range events {
-		ev.Client = key.String()
+		ev.Client, ev.Action = key.String(), action
 		ev.Method, ev.Path, ev.UserAgent = Clean(r.Method, 16), Clean(r.Path, 200), Clean(r.UserAgent, 200)
 		e.emit(ev)
 	}
@@ -240,12 +269,26 @@ func (c *client) add(out []Event, now time.Time, name string, points, extra int,
 	return append(out, Event{Time: now.UTC(), Level: Level(score), Score: score, Signal: name, Detail: detail, Signals: names})
 }
 
+// evidence reports whether this very request showed proof that justifies a block.
+func (c *client) evidence(now time.Time) (Evidence, bool) {
+	score, _ := c.score()
+	if score < highPoints {
+		return Evidence{}, false
+	}
+	for _, name := range []string{SigCanary, SigAgentUA} {
+		if s := c.signals[name]; s != nil && s.at.Equal(now) {
+			return Evidence{Reason: name, Score: score}, true
+		}
+	}
+	return Evidence{}, false
+}
+
 func (c *client) score() (int, []string) {
 	total, strong := 0, false
 	var names []string
 	for k, s := range c.signals {
 		total += s.points
-		strong = strong || k == SigCanary || k == SigAgentUA
+		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA
 		names = append(names, k)
 	}
 	sort.Strings(names)

@@ -11,7 +11,7 @@ import (
 func setup(max int) (*Engine, *[]Event, *time.Time) {
 	var got []Event
 	now := time.Unix(1_800_000_000, 0)
-	e := New(max, func(ev Event) { got = append(got, ev) })
+	e := New(max, nil, func(ev Event) { got = append(got, ev) })
 	e.now = func() time.Time { return now }
 	return e, &got, &now
 }
@@ -51,11 +51,11 @@ func TestAgentUserAgent(t *testing.T) {
 
 func TestCanaryLinksAddresses(t *testing.T) {
 	e, got, _ := setup(10)
-	e.Canary(req("192.0.2.2", "/", ""), "api_key", netip.MustParseAddr("192.0.2.1"))
+	e.Canary(req("192.0.2.2", "/", ""), "api_key", netip.MustParseAddr("192.0.2.1"), true)
 	if l := last(*got); l.Level != "high" || l.LinkedTo != "192.0.2.1" {
 		t.Fatalf("%+v", l)
 	}
-	e.Canary(req("192.0.2.3", "/", ""), "api_key", netip.MustParseAddr("192.0.2.3"))
+	e.Canary(req("192.0.2.3", "/", ""), "api_key", netip.MustParseAddr("192.0.2.3"), true)
 	if l := last(*got); l.Level != "high" || l.LinkedTo != "" {
 		t.Fatalf("%+v", l)
 	}
@@ -122,5 +122,40 @@ func TestKeyAndClean(t *testing.T) {
 	}
 	if s := Clean("a\x1b[31m\nb\u202e"+strings.Repeat("x", 50), 10); s != "a?[31m?b?x..." {
 		t.Errorf("%q", s)
+	}
+}
+
+func TestEvidence(t *testing.T) {
+	var got []Evidence
+	now := time.Unix(1_800_000_000, 0)
+	e := New(10, func(p Evidence) string { got = append(got, p); return "blocked" }, func(Event) {})
+	e.now = func() time.Time { now = now.Add(time.Second); return now }
+	origin := netip.MustParseAddr("192.0.2.1")
+
+	victim := req("192.0.2.9", "/", "Mozilla/5.0")
+	e.Canary(victim, "api_key", origin, false)
+	for _, d := range []string{"/a", "/b", "/c", "/d"} {
+		e.Decoy(victim, d)
+	}
+	if len(got) != 0 {
+		t.Fatalf("a forged link was taken as proof: %+v", got)
+	}
+	e.Canary(req("192.0.2.2", "/", ""), "api_key", origin, true)
+	e.Canary(req("192.0.2.2", "/", ""), "api_key", origin, true)
+	if len(got) != 2 || got[0].Origin != origin {
+		t.Fatalf("repeated proof must count each time: %+v", got)
+	}
+	e.Seen(req("192.0.2.2", "/", "")) // an ordinary request afterwards is not new proof
+	if len(got) != 2 {
+		t.Fatalf("%+v", got)
+	}
+	e.Seen(req("192.0.2.3", "/", "artex"))
+	if len(got) != 2 {
+		t.Fatal("a user agent alone was taken as proof")
+	}
+	e.Decoy(req("192.0.2.3", "/.env", "artex"), "/.env")
+	e.Seen(req("192.0.2.3", "/", "artex"))
+	if len(got) != 3 {
+		t.Fatalf("%+v", got)
 	}
 }

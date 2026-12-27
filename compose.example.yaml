@@ -4,11 +4,15 @@ services:
     image: nginx:alpine
   sablewarden:
     build: .
-    ports: ["8080:8080"]
+    ports:
+      - "8080:8080"
+      - "127.0.0.1:9090:9090" # the panel, only on this machine
     environment:
       SABLEWARDEN_UPSTREAM: http://app:80
       SABLEWARDEN_DISCORD_WEBHOOK: ${SABLEWARDEN_DISCORD_WEBHOOK:-}
       SABLEWARDEN_ALERT_LANGUAGE: en
+      SABLEWARDEN_PANEL: 0.0.0.0:9090 # inside the container only, see ports
+      SABLEWARDEN_BLOCKING: "false"
     volumes: ["sablewarden-data:/data"]
     restart: unless-stopped
 volumes:
