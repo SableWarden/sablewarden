@@ -64,3 +64,28 @@ func TestSite(t *testing.T) {
 		}
 	}
 }
+
+func TestCloudflare(t *testing.T) {
+	c := Default()
+	c.Upstream, c.TrustedProxies = "http://127.0.0.1:3000", []string{"127.0.0.1", " Cloudflare "}
+	if err := c.Validate(); err != nil || len(c.Trusted) < 20 {
+		t.Fatal(err, c.Trusted)
+	}
+	c.Ignore = nil
+	c.Cloudflare.Token = "word"
+	if c.Validate() == nil {
+		t.Error("a token without a site was accepted")
+	}
+	c.Site = "https://example.com"
+	if err := c.Validate(); err != nil {
+		t.Error(err)
+	}
+	c.Cloudflare.Zone = "../accounts"
+	if c.Validate() == nil {
+		t.Error("a wrong zone was accepted")
+	}
+	c.Cloudflare.Zone, c.Cloudflare.Token = "", "two words"
+	if c.Validate() == nil {
+		t.Error("a broken token was accepted")
+	}
+}

@@ -16,6 +16,7 @@
 <a href="/"{{if eq .Page "home"}} aria-current="page"{{end}}>{{t "Overview"}}</a>
 <a href="/scout"{{if eq .Page "scout"}} aria-current="page"{{end}}>{{t "Check my site"}}</a>
 {{if .PlanOn}}<a href="/decoys"{{if eq .Page "decoys"}} aria-current="page"{{end}}>{{t "Decoys"}}</a>{{end}}
+{{if .EdgeOn}}<a href="/cloudflare"{{if eq .Page "cloudflare"}} aria-current="page"{{end}}>Cloudflare</a>{{end}}
 {{if .AIOn}}<a href="/ask"{{if eq .Page "ask"}} aria-current="page"{{end}}>{{t "Ask AI"}}</a>{{end}}
 </nav>
 <form method="post" action="/logout"><button>{{t "Sign out"}}</button></form>
@@ -38,6 +39,7 @@
 {{else if .Ask}}{{template "ask" .Ask}}
 {{else if .Scout}}{{template "scout" .Scout}}
 {{else if .Decoys}}{{template "decoys" .Decoys}}
+{{else if .Cloudflare}}{{template "cloudflare" .Cloudflare}}
 {{else}}
 <div class="top head"><div><h1>{{if .Auto}}{{t "Protecting your site"}}{{else}}{{t "Watching your site"}}{{end}}</h1>
 <p class="lead">{{if .Auto}}{{t "Automatic blocking is on"}}{{else}}{{t "Watching only, nothing is blocked automatically"}}{{end}}.</p></div>
@@ -58,7 +60,7 @@
 <td>{{template "stage" .Stage}}</td>
 <td data-label="{{t "Addresses"}}">{{len .Members}}</td>
 <td class="time">{{when .Last}}</td>
-<td>{{if .Going}}{{t "going on"}}{{else}}<span class="note">{{t "quiet for over an hour"}}</span>{{end}}</td>
+<td>{{if .Stopped}}{{t "blocked"}}{{else if .Going}}{{t "going on"}}{{else}}<span class="note">{{t "quiet for over an hour"}}</span>{{end}}</td>
 </tr>{{end}}</tbody></table>
 {{else}}<p class="empty">{{t "No attack at the moment. Findings that belong together appear here."}}</p>{{end}}
 </section>
@@ -111,7 +113,7 @@
 {{define "attack"}}
 <p><a href="/">{{t "Back"}}</a></p>
 <div class="head top"><div><h1>{{if gt (len .Members) 1}}{{t "Attack from several addresses"}}{{else}}{{t "Attack from one address"}}{{end}}</h1>
-<p class="lead">{{t "from"}} {{when .First}} {{t "to"}} {{when .Last}} UTC, {{if .Going}}{{t "going on"}}{{else}}{{t "quiet for over an hour"}}{{end}}</p></div>
+<p class="lead">{{t "from"}} {{when .First}} {{t "to"}} {{when .Last}} UTC, {{if .Stopped}}{{t "blocked"}}{{else if .Going}}{{t "going on"}}{{else}}{{t "quiet for over an hour"}}{{end}}</p></div>
 <span class="level {{.Level}}">{{t .Level}}</span></div>
 <ol class="stages" aria-label="{{t "How far it got"}}">{{range .Stages}}<li{{if .Reached}} class="reached"{{end}}{{if .Last}} aria-current="step"{{end}}>{{t .Name}}</li>{{end}}</ol>
 <section>
@@ -312,4 +314,42 @@
 <p class="note">{{t "The AI can choose only from the fixed list. You turn on each decoy yourself."}}</p>
 </section>{{end}}{{end}}{{template "consult" .}}{{end}}
 {{end}}
+{{define "cloudflare"}}
+{{with .Detail}}<p class="request">{{.}}</p>{{end}}
+<div class="top"><h1>Cloudflare</h1>
+<p class="lead">{{t "What reaches Cloudflare first can be stopped there, before it costs your server anything."}}</p>
+{{with .Status}}<p class="request">{{.Zone}}{{with .Plan}}, {{.}}{{end}}</p>{{end}}</div>
+{{if not .On}}<section>
+<h2>{{t "Connect your account"}}</h2>
+<ol><li>{{t "Open this page at Cloudflare, sign in and check that the form shows three permissions:"}} <strong>Zone, Read</strong>; <strong>Zone WAF, Edit</strong>; <strong>Zone Settings, Edit</strong>. {{t "Add the ones that are missing. Under Zone Resources choose only the domain of this site."}}</li>
+<li>{{t "Copy the token, set it on your server and restart SableWarden:"}} <code>SABLEWARDEN_CLOUDFLARE_TOKEN</code>, <code>SABLEWARDEN_SITE=https://example.com</code></li></ol>
+<p><a class="button" href="{{.TokenPage}}" target="_blank" rel="noopener noreferrer">{{t "Create a token at Cloudflare"}}</a></p>
+<p class="note">{{t "Nothing changes at Cloudflare until you press a button here."}}</p>
+</section>{{end}}
+{{$untrusted := .Untrusted}}{{with .Status}}
+{{if .Pending}}<p class="suggest">{{t "This domain is not active at Cloudflare yet, or it is paused."}}</p>{{end}}
+{{if .Direct}}<p class="suggest">{{t "The name of your site leads past Cloudflare, so these rules do nothing yet. Turn on the orange cloud (Proxied) in the DNS settings there."}}</p>{{end}}
+{{if $untrusted}}<p class="suggest">{{t "SableWarden does not trust Cloudflare yet. If visitors come through Cloudflare, add the word cloudflare to trusted_proxies. Otherwise their real addresses stay hidden and nobody can be blocked."}}</p>{{end}}
+<section>
+<div class="head"><h2>{{t "Rules"}}</h2>{{if .Present}}<form method="post" action="/cloudflare/remove"><button>{{t "Remove from Cloudflare"}}</button></form>{{end}}</div>
+<ul class="offers rules">{{range .Rules}}<li><span>
+{{if eq .Ref "sablewarden_tools"}}<strong>{{t "Attack tools"}}</strong><small>{{t "Visitors whose program names itself sqlmap, nikto or another known tool get a check that programs rarely pass."}}</small>
+{{else if eq .Ref "sablewarden_attack_text"}}<strong>{{t "Text of an attack"}}</strong><small>{{t "Addresses with SQL injection and similar text get the same check. A person passes it, for example after a search for such a phrase."}}</small>
+{{else}}<strong>{{t "Flood from one address"}}</strong><small>{{t "An address that sends too much is stopped for 10 seconds, again and again while it goes on."}} {{with .RateLimit}}{{.Requests}} {{t "requests in 10 seconds"}}.{{end}}</small>{{end}}
+<details><summary>{{t "Exact rule"}}</summary><pre tabindex="0">{{.Action}}{{with .RateLimit}}, {{.Requests}} / {{.Period}} s, {{.Timeout}} s{{end}}
+{{.Expression}}</pre></details></span>
+<span class="state {{.State}}">{{if eq .State "active"}}{{t "added"}}{{else}}{{t .State}}{{end}}</span></li>{{end}}</ul>
+{{if .Digest}}<form method="post" action="/cloudflare/add"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{t "Add to Cloudflare"}}</button></form>{{end}}
+<p class="note">{{t "Your own rules at Cloudflare are never touched. These fit the free plan."}}</p>
+</section>
+<section>
+<h2>{{t "Heavy attack"}}</h2>
+{{if .Attack}}<p class="error" role="status">{{t "The mode for heavy attacks is on. Do not forget to turn it off."}}</p>
+<form method="post" action="/cloudflare/attack-off"><button class="main">{{t "Turn off"}}</button></form>
+{{else}}<p>{{t "When many addresses flood your site at once, this mode checks every visitor in the browser first. It takes people a few seconds."}}</p>
+<p>{{t "It also stops mobile apps, payment messages and other programs that use your site. Turn it on only during an attack."}}</p>
+{{if .Level}}<form method="post" action="/cloudflare/attack-on"><button>{{t "Turn on now"}}</button></form>
+{{else}}<p class="note">{{t "The token may not read this setting. Add the permission Zone Settings, Edit."}}</p>{{end}}{{end}}
+</section>
+{{end}}{{end}}
 {{define "mark"}}<svg class="mark" viewBox="112 112 288 288" aria-hidden="true"><path d="M256 112 360 170H152Z"/><path fill-rule="evenodd" d="M168 188H344V256H168ZM196 210V234H316V210Z"/><path d="M193 274H222L194 400H165Z"/><path d="M319 274H290L318 400H347Z"/><path d="M193 274H222L347 400H318Z"/><path d="M319 274H290L165 400H194Z"/></svg>{{end}}

@@ -11,26 +11,29 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/SableWarden/sablewarden/internal/cloudflare"
 )
 
 // Config is the full configuration. Every field has a safe default except Upstream.
 type Config struct {
-	Listen         string   `json:"listen"`
-	Upstream       string   `json:"upstream"`
-	Site           string   `json:"site"` // public address of the site, for the Scout
-	DataDir        string   `json:"data_dir"`
-	TrustedProxies []string `json:"trusted_proxies"`
-	Ignore         []string `json:"ignore"`
-	PanelPath      string   `json:"panel_path"`
-	DisabledDecoys []string `json:"disabled_decoys"`
-	Alerts         Alerts   `json:"alerts"`
-	Blocking       Blocking `json:"blocking"`
-	JunkMail       JunkMail `json:"junk_mail"`
-	Slow           bool     `json:"slow"`    // answer suspicious visitors who ask too fast with 429
-	Trail          bool     `json:"trail"`   // name the decoy panel in robots.txt
-	ECSLog         bool     `json:"ecs_log"` // also write findings for a SIEM
-	Panel          string   `json:"panel"`
-	AI             AI       `json:"ai"`
+	Listen         string     `json:"listen"`
+	Upstream       string     `json:"upstream"`
+	Site           string     `json:"site"` // public address of the site, for the Scout
+	DataDir        string     `json:"data_dir"`
+	TrustedProxies []string   `json:"trusted_proxies"`
+	Ignore         []string   `json:"ignore"`
+	PanelPath      string     `json:"panel_path"`
+	DisabledDecoys []string   `json:"disabled_decoys"`
+	Alerts         Alerts     `json:"alerts"`
+	Blocking       Blocking   `json:"blocking"`
+	JunkMail       JunkMail   `json:"junk_mail"`
+	Slow           bool       `json:"slow"`    // answer suspicious visitors who ask too fast with 429
+	Trail          bool       `json:"trail"`   // name the decoy panel in robots.txt
+	ECSLog         bool       `json:"ecs_log"` // also write findings for a SIEM
+	Panel          string     `json:"panel"`
+	AI             AI         `json:"ai"`
+	Cloudflare     Cloudflare `json:"cloudflare"`
 
 	UpstreamURL *url.URL       `json:"-"`
 	SiteURL     *url.URL       `json:"-"` // nil when Site is empty
@@ -51,6 +54,15 @@ type AI struct {
 
 	Key     string   `json:"-"`
 	BaseURL *url.URL `json:"-"`
+}
+
+// Cloudflare connects the owner's account there. It is off while there is no token, and the
+// token is never part of the configuration file.
+type Cloudflare struct {
+	TokenFile string `json:"token_file"`
+	Zone      string `json:"zone"` // id of the domain, found by the site when empty
+
+	Token string `json:"-"`
 }
 
 // Blocking controls automatic blocks. They are off by default and always temporary.
@@ -109,24 +121,27 @@ func Load(file string) (Config, error) {
 		}
 	}
 	for name, dst := range map[string]*string{
-		"SABLEWARDEN_LISTEN":          &c.Listen,
-		"SABLEWARDEN_UPSTREAM":        &c.Upstream,
-		"SABLEWARDEN_SITE":            &c.Site,
-		"SABLEWARDEN_DATA_DIR":        &c.DataDir,
-		"SABLEWARDEN_ALERT_LEVEL":     &c.Alerts.MinLevel,
-		"SABLEWARDEN_ALERT_LANGUAGE":  &c.Alerts.Language,
-		"SABLEWARDEN_DISCORD_WEBHOOK": &c.Alerts.DiscordWebhook,
-		"SABLEWARDEN_TELEGRAM_TOKEN":  &c.Alerts.TelegramToken,
-		"SABLEWARDEN_TELEGRAM_CHAT":   &c.Alerts.TelegramChat,
-		"SABLEWARDEN_WEBHOOK":         &c.Alerts.Webhook,
-		"SABLEWARDEN_BLOCK_DURATION":  &c.Blocking.Duration,
-		"SABLEWARDEN_PANEL":           &c.Panel,
-		"SABLEWARDEN_JUNK_MAIL":       &c.JunkMail.Mode,
-		"SABLEWARDEN_AI_PROVIDER":     &c.AI.Provider,
-		"SABLEWARDEN_AI_MODEL":        &c.AI.Model,
-		"SABLEWARDEN_AI_URL":          &c.AI.URL,
-		"SABLEWARDEN_AI_KEY":          &c.AI.Key,
-		"SABLEWARDEN_AI_KEY_FILE":     &c.AI.KeyFile,
+		"SABLEWARDEN_LISTEN":                &c.Listen,
+		"SABLEWARDEN_UPSTREAM":              &c.Upstream,
+		"SABLEWARDEN_SITE":                  &c.Site,
+		"SABLEWARDEN_DATA_DIR":              &c.DataDir,
+		"SABLEWARDEN_ALERT_LEVEL":           &c.Alerts.MinLevel,
+		"SABLEWARDEN_ALERT_LANGUAGE":        &c.Alerts.Language,
+		"SABLEWARDEN_DISCORD_WEBHOOK":       &c.Alerts.DiscordWebhook,
+		"SABLEWARDEN_TELEGRAM_TOKEN":        &c.Alerts.TelegramToken,
+		"SABLEWARDEN_TELEGRAM_CHAT":         &c.Alerts.TelegramChat,
+		"SABLEWARDEN_WEBHOOK":               &c.Alerts.Webhook,
+		"SABLEWARDEN_BLOCK_DURATION":        &c.Blocking.Duration,
+		"SABLEWARDEN_PANEL":                 &c.Panel,
+		"SABLEWARDEN_JUNK_MAIL":             &c.JunkMail.Mode,
+		"SABLEWARDEN_CLOUDFLARE_TOKEN":      &c.Cloudflare.Token,
+		"SABLEWARDEN_CLOUDFLARE_TOKEN_FILE": &c.Cloudflare.TokenFile,
+		"SABLEWARDEN_CLOUDFLARE_ZONE":       &c.Cloudflare.Zone,
+		"SABLEWARDEN_AI_PROVIDER":           &c.AI.Provider,
+		"SABLEWARDEN_AI_MODEL":              &c.AI.Model,
+		"SABLEWARDEN_AI_URL":                &c.AI.URL,
+		"SABLEWARDEN_AI_KEY":                &c.AI.Key,
+		"SABLEWARDEN_AI_KEY_FILE":           &c.AI.KeyFile,
 	} {
 		if v := os.Getenv(name); v != "" {
 			*dst = v
@@ -221,8 +236,32 @@ func (c *Config) Validate() error {
 	if err := c.AI.validate(); err != nil {
 		return err
 	}
+	if err := c.Cloudflare.validate(c.SiteURL); err != nil {
+		return err
+	}
 	if (c.Alerts.TelegramToken == "") != (c.Alerts.TelegramChat == "") {
 		return errors.New("telegram needs both a token and a chat id")
+	}
+	return nil
+}
+
+func (f *Cloudflare) validate(site *url.URL) error {
+	if f.Token == "" && f.TokenFile != "" {
+		b, err := os.ReadFile(f.TokenFile)
+		if err != nil {
+			return fmt.Errorf("cloudflare.token_file: %w", err)
+		}
+		f.Token = string(b)
+	}
+	f.Token = strings.TrimSpace(f.Token)
+	if strings.ContainsAny(f.Token, " \t\r\n") {
+		return errors.New("cloudflare: the token must be a single word")
+	}
+	if f.Zone != "" && !cloudflare.ValidZone(f.Zone) {
+		return errors.New("cloudflare.zone must be the zone id, 32 letters and digits")
+	}
+	if f.Token != "" && f.Zone == "" && site == nil {
+		return errors.New("cloudflare: set the public address of the site, for example SABLEWARDEN_SITE=https://example.com")
 	}
 	return nil
 }
@@ -282,6 +321,10 @@ func parsePrefixes(in []string) ([]netip.Prefix, error) {
 	for _, s := range in {
 		s = strings.TrimSpace(s)
 		if s == "" {
+			continue
+		}
+		if strings.EqualFold(s, "cloudflare") {
+			out = append(out, cloudflare.Ranges()...)
 			continue
 		}
 		if p, err := netip.ParsePrefix(s); err == nil {

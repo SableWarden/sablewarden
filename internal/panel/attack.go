@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"time"
 
 	"github.com/SableWarden/sablewarden/internal/ai"
@@ -21,7 +22,8 @@ const (
 // attackRow is one attack in the overview.
 type attackRow struct {
 	watch.Attack
-	Going bool
+	Going   bool
+	Stopped bool // all its addresses are blocked at the moment
 }
 
 // ID is an address of the attack. An attack can grow, but this address stays in it.
@@ -68,8 +70,14 @@ func (p *Panel) attacks() []watch.Attack {
 }
 
 func (p *Panel) attackRows() (rows []attackRow) {
+	blocks, _ := p.blocks.Snapshot()
+	blocked := map[string]bool{}
+	for _, b := range blocks {
+		blocked[b.Client.String()] = true
+	}
 	for _, a := range p.attacks() {
-		rows = append(rows, attackRow{a, a.Going(time.Now())})
+		open := slices.ContainsFunc(a.Members, func(m watch.Member) bool { return !blocked[m.Client] })
+		rows = append(rows, attackRow{a, a.Going(time.Now()), !open})
 	}
 	return rows
 }

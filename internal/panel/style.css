@@ -99,6 +99,10 @@ li:first-child { border-top: 0; }
 .offers li { justify-content: space-between; }
 .offers li > span { flex: 1 1 220px; overflow-wrap: anywhere; }
 .offers small { display: block; }
+.rules li { align-items: baseline; }
+.rules li > span:first-child { flex-basis: 300px; }
+.rules li > .state { flex: 0 1 auto; max-width: 220px; color: var(--soft); }
+.rules li > .state.active { color: var(--text); font-weight: 600; }
 .offers code { margin-right: 8px; }
 ol { margin: 0; padding-left: 22px; max-width: 68ch; }
 ol li { display: list-item; padding: 3px 0; border: 0; }

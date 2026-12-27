@@ -183,7 +183,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.rp.ServeHTTP(w, r)
 		return
 	}
-	if h.refused(w, visitor) {
+	if h.refused(w, r, visitor) {
 		return
 	}
 	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: h.falseBrowser(r), Linked: crossSite(r), Shared: h.unknownProxy(r), Size: len(r.URL.RawQuery) + len(r.URL.Path)}
@@ -200,11 +200,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			wait = h.engine.Flood(q)
 		}
 	})
-	if h.refused(w, visitor) { // this very request was the proof
+	if h.refused(w, r, visitor) { // this very request was the proof
 		return
 	}
 	if wait > 0 && h.blocks.Auto() {
-		tooMany(w, wait)
+		tooMany(w, r, wait)
 		return
 	}
 	if name := h.decoys.Match(r.URL.Path); name != "" {
@@ -215,14 +215,14 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// After the decoys: they cost the application nothing and may bring the proof.
-	if h.slowed(w, visitor) {
+	if h.slowed(w, r, visitor) {
 		return
 	}
 	var spy *spyBody
 	if r.Body != nil && r.Body != http.NoBody && r.ContentLength != 0 {
 		if open && h.blocks.Auto() {
 			if !h.hold(detect.Key(visitor)) {
-				tooMany(w, time.Second)
+				tooMany(w, r, time.Second)
 				return
 			}
 			defer h.release(detect.Key(visitor))
@@ -263,21 +263,19 @@ func (h *Handler) safely(fn func()) {
 }
 
 // refused answers a blocked visitor.
-func (h *Handler) refused(w http.ResponseWriter, visitor netip.Addr) bool {
+func (h *Handler) refused(w http.ResponseWriter, r *http.Request, visitor netip.Addr) bool {
 	left := h.blocks.Check(detect.Key(visitor))
 	if left <= 0 {
 		return false
 	}
 	w.Header().Set("Retry-After", strconv.Itoa(int(left/time.Second)+1))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Connection", "close") // or the server would wait for the rest of the body
-	http.Error(w, "Access from your address is paused for a short time.\nIf you think this is a mistake, contact the owner of this site.", http.StatusForbidden)
+	stop(w, r, http.StatusForbidden, pausedText)
 	return true
 }
 
 // slowed answers a suspicious visitor who asks too fast with "try later". Tools that
 // respect it, such as ARTEX with a noise profile, then pause for the whole site.
-func (h *Handler) slowed(w http.ResponseWriter, visitor netip.Addr) bool {
+func (h *Handler) slowed(w http.ResponseWriter, r *http.Request, visitor netip.Addr) bool {
 	if !h.cfg.Slow || h.blocks.Exempt(detect.Key(visitor)) {
 		return false
 	}
@@ -288,15 +286,13 @@ func (h *Handler) slowed(w http.ResponseWriter, visitor netip.Addr) bool {
 	if first {
 		h.log.Info("a suspicious visitor is slowed down", "client", detect.Key(visitor).String())
 	}
-	tooMany(w, wait)
+	tooMany(w, r, wait)
 	return true
 }
 
-func tooMany(w http.ResponseWriter, wait time.Duration) {
+func tooMany(w http.ResponseWriter, r *http.Request, wait time.Duration) {
 	w.Header().Set("Retry-After", strconv.Itoa(int(wait/time.Second)+1))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Connection", "close")
-	http.Error(w, "Too many requests. Try again in a minute.", http.StatusTooManyRequests)
+	stop(w, r, http.StatusTooManyRequests, tooFastText)
 }
 
 // maxBodies is how many requests with a body one visitor may have open. Sending many

@@ -11,6 +11,7 @@ You built something and put it online. This is the short way to protect it, writ
 | Do the most important things today | [Ten steps for today](start.md) | about an hour of work |
 | Protect a site or an app | [Your site](website.md) | 10 minutes |
 | Protect code, keys, accounts and AI tools | [Your project](project.md) | 10 minutes |
+| Stop part of an attack at Cloudflare | [Cloudflare](cloudflare.md) | 5 minutes |
 | Stop accounts made with throwaway email | [Junk accounts](junk-accounts.md) | 5 minutes |
 | Know what to do when something happens | [When you are attacked](incident.md) | 5 minutes |
 | Understand AI attack agents | [ARTEX: what it does and how we defend](artex.md) | 15 minutes |

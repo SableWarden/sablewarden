@@ -50,11 +50,20 @@ Status: built, tested with real scanners on a closed test shop and with simulate
 * [Refusing throwaway email addresses](docs/junk-accounts.md) in sign up forms.
 * Repaired: several ways to abuse version 0.6, listed in the [threat model](docs/threat-model.md).
 
+## v0.8: protection at Cloudflare
+
+Status: built, tested with a simulated account, not yet with a real one.
+
+* [Three rules added with a button](docs/cloudflare.md) after the owner has seen them, and removed with another.
+* A mode for floods from many addresses.
+* The word `cloudflare` in `trusted_proxies`.
+* A clear page in English or Polish for a visitor who is blocked.
+
 ## Next
 
 [Why this direction](docs/direction.md)
 
-* **One click help for other layers:** rules for Cloudflare that the owner reviews and adds with a button, and for other hosting providers a file and a guide.
+* **Help for other hosting providers:** a file and a guide, as with Cloudflare.
 * **Recommended tools:** what to use beside SableWarden, and what for.
 * **Skills for coding assistants**, in a repository of their own: what to protect in an application and how, for people who build with AI.
 * Runs of real agents in a closed network.
@@ -128,11 +137,20 @@ Stan: gotowe, sprawdzone na prawdziwych skanerach w zamkniętym sklepie testowym
 * [Odrzucanie jednorazowych adresów e-mail](docs/pl/junk-accounts.md) w formularzach rejestracji.
 * Naprawione: kilka sposobów nadużycia wersji 0.6, opisanych w [modelu zagrożeń](docs/pl/threat-model.md).
 
+## v0.8: ochrona w Cloudflare
+
+Stan: zbudowane, sprawdzone na symulowanym koncie, jeszcze nie na prawdziwym.
+
+* [Trzy reguły dodawane przyciskiem](docs/pl/cloudflare.md), gdy właściciel je zobaczy, i usuwane drugim.
+* Tryb na zalew z wielu adresów.
+* Słowo `cloudflare` w `trusted_proxies`.
+* Czytelna strona po polsku lub angielsku dla zablokowanego gościa.
+
 ## Dalej
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
-* **Pomoc jednym kliknięciem w innych miejscach:** reguły dla Cloudflare, które właściciel przegląda i dodaje przyciskiem, a dla innych hostingów plik i instrukcja.
+* **Pomoc dla innych hostingów:** plik i instrukcja, jak przy Cloudflare.
 * **Polecane narzędzia:** czego używać obok SableWardena i do czego.
 * **Skille dla asystentów kodowania**, w osobnym repozytorium: co i jak chronić w aplikacji, dla osób, które budują z AI.
 * Uruchomienie prawdziwych agentów w zamkniętej sieci.

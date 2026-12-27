@@ -71,6 +71,9 @@ func TestAttackIsShownAndBlocked(t *testing.T) {
 	if resp.StatusCode != 400 || strings.Contains(get(t, c, page), `name="target"`) {
 		t.Error("wrong state after the block", resp.StatusCode)
 	}
+	if home := get(t, c, s.URL+"/"); strings.Contains(home, ">trwa<") || !strings.Contains(home, "<td>zablokowany</td>") {
+		t.Error("a blocked attack is shown as going on")
+	}
 	if !strings.Contains(get(t, c, s.URL+"/attack?client="+other), "Tego ataku nie ma") {
 		t.Error("an ordinary finding is called an attack")
 	}

@@ -44,7 +44,7 @@ The demo starts its own test site and needs no setup.
 
 Send your visitors to port 8080 and make sure the application itself cannot be reached from outside. For Docker, see `compose.example.yaml`.
 
-**If Caddy, nginx, Traefik or Cloudflare stands in front of SableWarden**, list its address in `trusted_proxies`. Without that, all visitors look like one address. List only proxies you control, because a trusted proxy decides which address SableWarden sees.
+**If Caddy, nginx, Traefik or Cloudflare stands in front of SableWarden**, list its address in `trusted_proxies`. Without that, all visitors look like one address. List only proxies you control, because a trusted proxy decides which address SableWarden sees. For Cloudflare write the word `cloudflare`.
 
 ## How it decides
 
@@ -65,7 +65,6 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | 40 different pages in a minute | 10 |
 | 300 requests in a minute | 10 |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
-
 | 5 different attack requests in an hour that only a program can have sent | 60 |
 | 300 requests over the limit in a minute from a program (with `blocking.rate` 30) | 80 |
 
@@ -102,6 +101,10 @@ Run in watch mode first. `sablewarden report` and the panel show `would_block` w
 ### Refuse throwaway email addresses
 
 `SABLEWARDEN_JUNK_MAIL=refuse` rejects sign ups with a mailbox from one of more than 12,000 known throwaway services. Off by default. [How it works, and code without SableWarden](docs/junk-accounts.md)
+
+### Stop attacks at Cloudflare
+
+If your domain is at Cloudflare, the panel shows three rules and adds them with one button. Another button checks every visitor during a flood from many addresses. Nothing changes there without your click, and your own rules stay as they are. [How to connect it](docs/cloudflare.md)
 
 ## Panel
 
