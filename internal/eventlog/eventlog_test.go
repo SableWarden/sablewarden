@@ -39,7 +39,7 @@ func TestRotationAndRead(t *testing.T) {
 	if err != nil || bad != 1 || prev != 199 || n == 0 {
 		t.Fatal(err, bad, prev, n)
 	}
-	if _, err := Read(filepath.Join(dir, "none"), nil); err == nil {
+	if _, err := Read[detect.Event](filepath.Join(dir, "none"), nil); err == nil {
 		t.Error("missing log must be an error, not an empty report")
 	}
 }

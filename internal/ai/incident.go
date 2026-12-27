@@ -2,8 +2,11 @@ package ai
 
 import (
 	"encoding/json"
+	"maps"
 	"net/netip"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -40,28 +43,42 @@ func Describe(own, linked []detect.Event, blocked, auto, share bool) (string, *s
 	last := own[len(own)-1]
 	r := &redactor{share: share, labels: map[string]string{}}
 	out := incident{Visitor: r.label(last.Client), Risk: last.Level, Score: last.Score, Signals: last.Signals, BlockedNow: blocked, AutomaticBlocks: auto}
-	conv := func(es []detect.Event) (items []item) {
-		for _, e := range es {
-			i := item{Time: e.Time.UTC().Format(time.RFC3339), Visitor: r.label(e.Client), Signal: e.Signal,
-				Method: e.Method, Action: e.Action}
-			if e.LinkedTo != "" {
-				i.LinkedTo = r.label(e.LinkedTo)
-			}
-			i.Detail, i.Path, i.UserAgent = r.text(e.Detail), r.path(e.Path), r.text(e.UserAgent)
-			items = append(items, i)
-		}
-		return items
-	}
-	out.Findings, out.FindingsOfLinked = conv(own), conv(linked)
+	out.Findings, out.FindingsOfLinked = r.items(own), r.items(linked)
 	b, _ := json.MarshalIndent(out, "", "  ")
-	var back []string
-	for client, l := range r.labels {
-		if l != "visitor_other" {
-			back = append(back, l, client)
+	return string(b), r.back()
+}
+
+func (r *redactor) items(es []detect.Event) (items []item) {
+	for _, e := range es {
+		i := item{Time: e.Time.UTC().Format(time.RFC3339), Visitor: r.label(e.Client), Signal: e.Signal,
+			Method: e.Method, Action: e.Action}
+		if e.LinkedTo != "" {
+			i.LinkedTo = r.label(e.LinkedTo)
+		}
+		i.Detail, i.Path, i.UserAgent = r.text(e.Detail), r.path(e.Path), r.text(e.UserAgent)
+		items = append(items, i)
+	}
+	return items
+}
+
+// back turns labels into addresses. Longer labels go first, because visitor_27 is also
+// the start of visitor_270.
+func (r *redactor) back() *strings.Replacer {
+	clients := slices.Collect(maps.Keys(r.labels))
+	slices.SortFunc(clients, func(a, b string) int { return len(r.labels[b]) - len(r.labels[a]) })
+	var pairs []string
+	for _, c := range clients {
+		if r.labels[c] != other {
+			pairs = append(pairs, r.labels[c], c)
 		}
 	}
-	return string(b), strings.NewReplacer(back...)
+	return strings.NewReplacer(pairs...)
 }
+
+const (
+	other     = "visitor_other"
+	maxLabels = 400
+)
 
 type redactor struct {
 	share  bool
@@ -75,9 +92,14 @@ func (r *redactor) label(client string) string {
 	if l, ok := r.labels[client]; ok {
 		return l
 	}
-	l := "visitor_other"
-	if n := len(r.labels); n < 26 {
+	l, n := other, len(r.labels)
+	switch {
+	case strings.Contains(client, "/"):
+		l = "network_" + strconv.Itoa(n+1)
+	case n < 26:
 		l = "visitor_" + string(rune('A'+n))
+	case n < maxLabels:
+		l = "visitor_" + strconv.Itoa(n+1)
 	}
 	r.labels[client] = l
 	return l

@@ -45,6 +45,7 @@ type Panel struct {
 	blocks   *block.List
 	ai       *ai.Assistant // nil when it is off
 	audit    func(block.Action)
+	dir      string // where the logs are
 	password string
 	lang     string
 	tmpl     *template.Template
@@ -54,6 +55,8 @@ type Panel struct {
 	recent   map[string][]detect.Event // oldest first, never empty
 	analyses map[string]*analysis
 	running  bool
+	draft    *draft // shown to the owner, not sent yet
+	asked    *asked // the last question sent
 	sessions map[[32]byte]time.Time
 }
 
@@ -75,9 +78,9 @@ func LoadPassword(dir string) (string, error) {
 	return p, nil
 }
 
-// New builds the panel. The assistant may be nil.
-func New(b *block.List, password, lang string, assistant *ai.Assistant, audit func(block.Action)) *Panel {
-	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, sessions: map[[32]byte]time.Time{}}
+// New builds the panel. The assistant may be nil. Its questions read the logs in dir.
+func New(b *block.List, password, lang string, assistant *ai.Assistant, audit func(block.Action), dir string) *Panel {
+	p := &Panel{blocks: b, password: password, lang: lang, ai: assistant, audit: audit, dir: dir, recent: map[string][]detect.Event{}, analyses: map[string]*analysis{}, sessions: map[[32]byte]time.Time{}}
 	p.tmpl = template.Must(template.New("page").Funcs(template.FuncMap{
 		"t":    p.text,
 		"when": func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") },
@@ -86,6 +89,9 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("GET /{$}", p.home)
 	mux.HandleFunc("GET /incident", p.incident)
 	mux.HandleFunc("POST /explain", p.explain)
+	mux.HandleFunc("GET /ask", p.askPage)
+	mux.HandleFunc("POST /ask/preview", p.preview)
+	mux.HandleFunc("POST /ask", p.ask)
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Write(styleCSS)
@@ -127,7 +133,13 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 		if err != nil {
 			return err
 		}
-		return p.blocks.Except(x)
+		var d time.Duration
+		if s := r.PostFormValue("duration"); s != "" {
+			if d, err = time.ParseDuration(s); err != nil || d <= 0 {
+				return errors.New("this is not a duration")
+			}
+		}
+		return p.blocks.Except(x, d)
 	}))
 	mux.HandleFunc("POST /unexcept", p.action(func(r *http.Request) error {
 		x, err := parseRange(r.PostFormValue("target"))
@@ -240,6 +252,8 @@ type view struct {
 	Exceptions  []block.Exception
 	Recent      []row
 	Incident    *incidentView
+	Ask         *askView
+	AIOn        bool
 }
 
 type row struct {
@@ -272,7 +286,7 @@ func (p *Panel) show(w http.ResponseWriter, status int, problem string) {
 }
 
 func (p *Panel) render(w http.ResponseWriter, status int, v view) {
-	v.Lang = p.lang
+	v.Lang, v.AIOn = p.lang, p.ai != nil
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	p.tmpl.Execute(w, v)
@@ -350,7 +364,49 @@ var polish = map[string]string{
 
 	"the incident has changed, check the text again before sending": "Incydent się zmienił. Sprawdź tekst ponownie przed wysłaniem.",
 
-	"another explanation is still running": "Trwa już inne wyjaśnianie.",
+	"the model is still working on another request": "Model pracuje jeszcze nad innym zapytaniem.",
+
+	"Ask AI": "Zapytaj AI",
+
+	"Ask about the findings": "Zapytaj o zdarzenia",
+
+	"Question": "Pytanie",
+
+	"For example: what were the most serious attacks this week?": "Na przykład: jakie ataki były najpoważniejsze w tym tygodniu?",
+
+	"Period": "Okres",
+
+	"last 24 hours": "ostatnie 24 godziny",
+
+	"last 7 days": "ostatnie 7 dni",
+
+	"last 30 days": "ostatnie 30 dni",
+
+	"Show what will be sent": "Pokaż, co zostanie wysłane",
+
+	"Nothing is sent yet. You will see the exact text first.": "Nic jeszcze nie zostanie wysłane. Najpierw zobaczysz dokładny tekst.",
+
+	"Check and send": "Sprawdź i wyślij",
+
+	"Send to the AI": "Wyślij do AI",
+
+	"Last answer": "Ostatnia odpowiedź",
+
+	"The logs do not hold enough data for a sure answer.": "W logach nie ma dość danych na pewną odpowiedź.",
+
+	"The answer uses only the text that was sent. The AI can be wrong, and an attacker can try to mislead it.": "Odpowiedź opiera się tylko na wysłanym tekście. AI może się mylić, a atakujący może próbować je oszukać.",
+
+	"write a question of at most 500 characters": "Wpisz pytanie o długości do 500 znaków.",
+
+	"the prepared text is gone, prepare it again": "Przygotowany tekst już nie istnieje. Przygotuj go ponownie.",
+
+	"the logs could not be read, see the log": "Nie udało się odczytać logów. Szczegóły są w logu programu.",
+
+	"The AI suggests an exception": "AI proponuje wyjątek",
+
+	"Do not block for 24 hours": "Nie blokuj przez 24 godziny",
+
+	"The AI suggested an exception. It is not offered, because there is strong evidence of an attack.": "AI zaproponowało wyjątek. Nie jest on dostępny, bo są mocne dowody ataku.",
 
 	ai.ErrLimit.Error(): "Osiągnięto dzienny limit zapytań do AI.",
 

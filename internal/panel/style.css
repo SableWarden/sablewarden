@@ -47,3 +47,9 @@ ol li { display: list-item; padding: 3px 0; }
 .suggest { border: 1px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
 .suggest p { margin: 0 0 10px; }
 .suggest form { margin: 0; }
+nav { flex-wrap: wrap; }
+.ask { display: grid; gap: 8px; max-width: 70ch; }
+.ask textarea, .ask select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+.ask select, .ask button { justify-self: start; width: auto; }
+.ask textarea:focus-visible, .ask select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ask .note { margin: 0; }

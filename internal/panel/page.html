@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
+{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
 <title>SableWarden</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
 <h1>SableWarden</h1>
-{{if .SignedIn}}<nav><a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
+{{if .SignedIn}}<nav>{{if .AIOn}}<a class="button" href="/ask">{{t "Ask AI"}}</a>{{end}}<a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
 </header>
 <main>
 {{with .Error}}<p class="error" role="alert">{{t .}}</p>{{end}}
@@ -22,6 +22,7 @@
 <p class="note">{{t "Run this on your server to see the password:"}} <code>sablewarden password</code></p>
 </form>
 {{else if .Incident}}{{template "incident" .Incident}}
+{{else if .Ask}}{{template "ask" .Ask}}
 {{else}}
 <p class="mode {{if .Auto}}on{{end}}">{{if .Auto}}{{t "Automatic blocking is on"}}{{else}}{{t "Watching only, nothing is blocked automatically"}}{{end}}</p>
 
@@ -92,8 +93,11 @@
 <p class="answer">{{.Summary}}</p>
 <p>{{t "Risk according to the AI"}}: <span class="level {{.Risk}}">{{t .Risk}}</span>, {{t .Kind}}</p>
 {{if .NextSteps}}<h3>{{t "What to do next"}}</h3><ol>{{range .NextSteps}}<li>{{.}}</li>{{end}}</ol>{{end}}
-{{if and (eq .Suggest "block") (not $.Blocked)}}<div class="suggest"><p><strong>{{t "The AI suggests a block"}}.</strong> {{.Why}}</p>
+{{if and (eq .Suggest "block") (not $.Blocked) (not $.Excepted)}}<div class="suggest"><p><strong>{{t "The AI suggests a block"}}.</strong> {{.Why}}</p>
 <form method="post" action="/block"><input type="hidden" name="target" value="{{$.Client}}"><input type="hidden" name="duration" value="1h"><button>{{t "Block for 1 hour"}}</button></form></div>{{end}}
+{{if eq .Suggest "except"}}{{if $.Strong}}<p class="note">{{t "The AI suggested an exception. It is not offered, because there is strong evidence of an attack."}}</p>
+{{else if not $.Excepted}}<div class="suggest"><p><strong>{{t "The AI suggests an exception"}}.</strong> {{.Why}}</p>
+<form method="post" action="/except"><input type="hidden" name="target" value="{{$.Client}}"><input type="hidden" name="duration" value="24h"><button>{{t "Do not block for 24 hours"}}</button></form></div>{{end}}{{end}}
 {{if $.Stale}}<p class="note">{{t "There are newer findings than this explanation covers."}}</p>{{end}}
 <p class="note">{{t "The AI can be wrong, and an attacker can try to mislead it. The score comes from fixed rules, not from the AI."}}</p>
 {{end}}
@@ -104,4 +108,38 @@
 <form method="post" action="/explain"><input type="hidden" name="client" value="{{.Client}}"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{if .Answer}}{{t "Explain again"}}{{else}}{{t "Explain with AI"}}{{end}}</button></form>
 {{end}}
 </section>
+{{end}}
+{{define "ask"}}
+<p><a href="/">{{t "Back"}}</a></p>
+{{if .Running}}<section><h2>{{t "Ask about the findings"}}</h2><p class="answer">{{.Asked}}</p><p role="status">{{t "The model is working. This page refreshes by itself."}}</p></section>
+{{else}}
+{{if .Asked}}<section>
+<h2>{{t "Last answer"}}</h2>
+<p><strong>{{.Asked}}</strong></p>
+{{with .Problem}}<p class="error" role="alert">{{t .}}</p>{{end}}
+{{with .Reply}}{{range .Paragraphs}}<p class="answer">{{.}}</p>{{end}}
+{{if not .Enough}}<p>{{t "The logs do not hold enough data for a sure answer."}}</p>{{end}}
+<p class="note">{{t "The answer uses only the text that was sent. The AI can be wrong, and an attacker can try to mislead it."}}</p>{{end}}
+</section>{{end}}
+{{if .Text}}<section>
+<h2>{{t "Check and send"}}</h2>
+<h3>{{t "This text will be sent to"}} {{.Host}}, {{t "model"}} {{.Model}}</h3>
+<p class="note">{{if .Share}}{{t "Real addresses are included."}}{{else}}{{t "Addresses are replaced with labels."}}{{end}}</p>
+<pre tabindex="0">{{.Text}}</pre>
+<details><summary>{{t "Fixed instructions for the model"}}</summary><pre tabindex="0">{{.Instructions}}</pre></details>
+<form method="post" action="/ask"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{t "Send to the AI"}}</button></form>
+</section>{{end}}
+<section>
+<h2>{{t "Ask about the findings"}}</h2>
+<form class="ask" method="post" action="/ask/preview">
+<label for="question">{{t "Question"}}</label>
+<textarea id="question" name="question" required maxlength="500" rows="3" aria-describedby="hint">{{.Question}}</textarea>
+<p class="note" id="hint">{{t "For example: what were the most serious attacks this week?"}}</p>
+<label for="days">{{t "Period"}}</label>
+<select id="days" name="days"><option value="1"{{if eq .Days 1}} selected{{end}}>{{t "last 24 hours"}}</option><option value="7"{{if eq .Days 7}} selected{{end}}>{{t "last 7 days"}}</option><option value="30"{{if eq .Days 30}} selected{{end}}>{{t "last 30 days"}}</option></select>
+<button{{if not .Text}} class="main"{{end}}>{{t "Show what will be sent"}}</button>
+<p class="note">{{t "Nothing is sent yet. You will see the exact text first."}}</p>
+</form>
+</section>
+{{end}}
 {{end}}

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"sort"
 	"strings"
@@ -36,6 +37,8 @@ type incidentView struct {
 	Stale        bool
 	Answer       *ai.Answer
 	Problem      string
+	Excepted     bool // already never blocked
+	Strong       bool // strong evidence: no exception may be suggested
 
 	labels *strings.Replacer
 }
@@ -43,7 +46,7 @@ type incidentView struct {
 // load collects an incident. The text it returns is what would be sent.
 func (p *Panel) load(client string) (incidentView, bool) {
 	blocked := false
-	active, _ := p.blocks.Snapshot()
+	active, exceptions := p.blocks.Snapshot()
 	for _, b := range active {
 		blocked = blocked || b.Client.String() == client
 	}
@@ -83,6 +86,17 @@ func (p *Panel) load(client string) (incidentView, bool) {
 	})
 	if len(linked) > maxLinked {
 		linked = linked[len(linked)-maxLinked:]
+	}
+	if a, err := netip.ParseAddr(client); err == nil {
+		for _, x := range exceptions {
+			v.Excepted = v.Excepted || x.Range.Contains(a)
+		}
+	}
+	// An attacker could talk the model into an exception, so this is decided here.
+	for _, e := range append(own[:len(own):len(own)], linked...) {
+		for _, s := range append([]string{e.Signal}, e.Signals...) {
+			v.Strong = v.Strong || s == detect.SigCanary || s == detect.SigAgentUA
+		}
 	}
 	v.Host, v.Model, v.Share, v.Instructions = p.ai.Host(), p.ai.Model(), p.ai.ShareAddresses(), p.ai.Instructions()
 	v.Text, v.labels = ai.Describe(own, linked, blocked, p.blocks.Auto(), v.Share)
@@ -130,7 +144,7 @@ func (p *Panel) explain(w http.ResponseWriter, r *http.Request) {
 	p.mu.Lock()
 	if p.running {
 		p.mu.Unlock()
-		p.showIncident(w, http.StatusConflict, client, "another explanation is still running")
+		p.showIncident(w, http.StatusConflict, client, "the model is still working on another request")
 		return
 	}
 	p.running = true
@@ -139,29 +153,39 @@ func (p *Panel) explain(w http.ResponseWriter, r *http.Request) {
 	p.mu.Unlock()
 	p.audit(block.Action{Time: time.Now().UTC(), Action: "ai_request", Target: client, By: "panel", Reason: v.Host + " " + v.Model})
 
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), ai.Timeout)
-		defer cancel()
-		answer, err := p.askSafely(ctx, v.Text)
-		p.mu.Lock()
-		defer p.mu.Unlock()
-		p.running, a.running = false, false
+	var answer ai.Answer
+	p.think(func(ctx context.Context) (err error) {
+		answer, err = p.ai.Explain(ctx, v.Text)
+		return err
+	}, func(err error) {
+		a.running = false
 		if err != nil {
 			a.problem = err.Error()
 			return
 		}
 		answer.Restore(v.labels)
 		a.answer = &answer
-	}()
+	})
 	http.Redirect(w, r, "/incident?client="+url.QueryEscape(client), http.StatusSeeOther)
 }
 
-// askSafely keeps a bug in the optional AI part from stopping the whole proxy.
-func (p *Panel) askSafely(ctx context.Context, text string) (answer ai.Answer, err error) {
-	defer func() {
-		if recover() != nil {
-			err = ai.ErrBadAnswer
-		}
+// think asks the model in the background. done runs with p.mu held. A bug in this
+// optional part must not stop the whole proxy.
+func (p *Panel) think(ask func(context.Context) error, done func(error)) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), ai.Timeout)
+		defer cancel()
+		err := func() (err error) {
+			defer func() {
+				if recover() != nil {
+					err = ai.ErrBadAnswer
+				}
+			}()
+			return ask(ctx)
+		}()
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		p.running = false
+		done(err)
 	}()
-	return p.ai.Explain(ctx, text)
 }

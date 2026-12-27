@@ -31,7 +31,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/proxy"
 )
 
-const version = "0.3.0"
+const version = "0.3.1"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.
@@ -143,7 +143,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record)
+	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record, cfg.DataDir)
 	if _, err := eventlog.Read(filepath.Join(cfg.DataDir, "events.jsonl"), ui.Record); err != nil {
 		log.Warn("earlier findings are not shown in the panel", "error", err)
 	}

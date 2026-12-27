@@ -23,7 +23,7 @@ func setup(t *testing.T) (*Panel, *block.List, *httptest.Server, *http.Client) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := New(b, pass, "pl", nil, nil)
+	p := New(b, pass, "pl", nil, nil, "")
 	s := httptest.NewServer(p)
 	t.Cleanup(s.Close)
 	jar, _ := cookiejar.New(nil)

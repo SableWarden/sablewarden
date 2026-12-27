@@ -53,7 +53,7 @@ func TestExplainNeedsConsentAndOnlySuggests(t *testing.T) {
 			if a.Action == "ai_request" {
 				audit.Add(1)
 			}
-		})
+		}, "")
 	s := httptest.NewServer(p)
 	defer s.Close()
 	jar, _ := cookiejar.New(nil)
