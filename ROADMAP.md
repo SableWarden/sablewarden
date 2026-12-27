@@ -59,13 +59,18 @@ Status: built, tested with a simulated account, not yet with a real one.
 * The word `cloudflare` in `trusted_proxies`.
 * A clear page in English or Polish for a visitor who is blocked.
 
+## Skills for coding assistants
+
+Status: public, tested with two AI models on one small app.
+
+* [Four skills](https://github.com/SableWarden/skills), in a repository of their own: secure an app, stop junk accounts, act during an attack, set up SableWarden.
+
 ## Next
 
 [Why this direction](docs/direction.md)
 
 * **Help for other hosting providers:** a file and a guide, as with Cloudflare.
 * **Recommended tools:** what to use beside SableWarden, and what for.
-* **Skills for coding assistants**, in a repository of their own: what to protect in an application and how, for people who build with AI.
 * Runs of real agents in a closed network.
 * Sharing proven attackers between installations that choose it.
 
@@ -146,13 +151,18 @@ Stan: zbudowane, sprawdzone na symulowanym koncie, jeszcze nie na prawdziwym.
 * Słowo `cloudflare` w `trusted_proxies`.
 * Czytelna strona po polsku lub angielsku dla zablokowanego gościa.
 
+## Skille dla asystentów kodowania
+
+Stan: publiczne, sprawdzone na dwóch modelach AI i jednej małej aplikacji.
+
+* [Cztery skille](https://github.com/SableWarden/skills/blob/main/README.pl.md) w osobnym repozytorium: zabezpieczenie aplikacji, śmieciowe konta, pomoc podczas ataku, ustawienie SableWardena.
+
 ## Dalej
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
 * **Pomoc dla innych hostingów:** plik i instrukcja, jak przy Cloudflare.
 * **Polecane narzędzia:** czego używać obok SableWardena i do czego.
-* **Skille dla asystentów kodowania**, w osobnym repozytorium: co i jak chronić w aplikacji, dla osób, które budują z AI.
 * Uruchomienie prawdziwych agentów w zamkniętej sieci.
 * Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą.
 

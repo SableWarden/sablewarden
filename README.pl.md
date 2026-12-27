@@ -163,6 +163,10 @@ Możesz też uruchomić go w terminalu lub w CI, z tym samym katalogiem danych:
 * Zapora przed stroną może zablokować część żądań. Jeśli odpowie błędem 429 lub 5xx, te ścieżki trafią na listę niesprawdzonych, ale zwykłe 403 lub 404 wygląda tak, jakby pliku nie było.
 * Samo sprawdzenie nie używa AI. Jeśli podłączysz model, **Wyjaśnij z AI** powie, co naprawić najpierw. Panel pokazuje dokładny tekst przed wysłaniem, bez adresu Twojej strony.
 
+## Skille dla asystenta kodowania
+
+Jeśli budujesz z Claude Code, Cursorem lub podobnym asystentem, [skille SableWarden](https://github.com/SableWarden/skills/blob/main/README.pl.md) nauczą go sprawdzać i naprawiać Twoją aplikację, zatrzymywać śmieciowe konta, pomagać podczas ataku i ustawiać SableWardena. Są darmowe, to zwykły tekst, a trzy z czterech działają bez SableWardena.
+
 ## Własne AI (opcjonalnie)
 
 Domyślnie wyłączone, a wszystko działa także bez niego. Po podłączeniu modelu przy każdym gościu w panelu pojawia się przycisk **Wyjaśnij z AI**. Opisuje on incydent prostym językiem i może zaproponować godzinną blokadę albo wyjątek na 24 godziny, które zatwierdzasz kliknięciem.
