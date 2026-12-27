@@ -8,19 +8,29 @@ SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, 
 
 ![The panel with sample data](docs/panel.png)
 
-## Try it
+## Install
 
-You need Go 1.25 or newer. The demo starts its own test site and needs no setup.
+On a Linux server:
 
 ```bash
-go run ./cmd/sablewarden demo
+mkdir -p bin && curl -fsSL https://github.com/SableWarden/sablewarden/releases/latest/download/sablewarden_linux_amd64.tar.gz | tar -xz -C bin ./sablewarden
 ```
 
-## Protect a site
+Files for ARM, macOS and Windows, with checksums, are on the [release page](https://github.com/SableWarden/sablewarden/releases/latest). To build it yourself you need Go 1.25 or newer:
 
 ```bash
 go build -o bin/sablewarden ./cmd/sablewarden
 ```
+
+## Try it
+
+The demo starts its own test site and needs no setup.
+
+```bash
+./bin/sablewarden demo
+```
+
+## Protect a site
 
 ```bash
 ./bin/sablewarden run -upstream http://127.0.0.1:3000 -listen :8080
@@ -207,6 +217,10 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 * The Scout and the decoy proposals were tested on local test sites only.
 * The AI connection was tested with simulated services only.
 * No external security audit yet.
+
+## Help and contact
+
+Questions and ideas: [issues](https://github.com/SableWarden/sablewarden/issues). Security problems: [SECURITY.md](SECURITY.md). Working on the code: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Rules
 
