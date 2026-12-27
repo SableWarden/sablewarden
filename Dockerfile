@@ -8,6 +8,6 @@ COPY --from=build /out/sablewarden /sablewarden
 COPY --from=build --chown=nonroot:nonroot /out/data /data
 ENV SABLEWARDEN_DATA_DIR=/data
 VOLUME /data
-EXPOSE 8080
+EXPOSE 8080 9090
 ENTRYPOINT ["/sablewarden"]
 CMD ["run"]

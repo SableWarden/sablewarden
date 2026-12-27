@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/canary"
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
@@ -25,6 +26,7 @@ type rig struct {
 	minter *canary.Minter
 	mu     sync.Mutex
 	events []detect.Event
+	blocks *block.List
 }
 
 func (r *rig) last() detect.Event {
@@ -54,12 +56,17 @@ func newRig(t testing.TB, app http.HandlerFunc, edit func(*config.Config)) *rig 
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := detect.New(1000, func(ev detect.Event) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	r.blocks, err = block.Open(block.Options{Auto: cfg.Blocking.Enabled, For: cfg.BlockFor, Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := detect.New(1000, r.blocks.Enforce, func(ev detect.Event) {
 		r.mu.Lock()
 		r.events = append(r.events, ev)
 		r.mu.Unlock()
 	})
-	r.front = httptest.NewServer(New(&cfg, r.minter, d, e, slog.New(slog.NewTextHandler(io.Discard, nil))))
+	r.front = httptest.NewServer(New(&cfg, r.minter, d, e, r.blocks, log))
 	t.Cleanup(r.front.Close)
 	return r
 }
@@ -120,6 +127,7 @@ func TestDecoysNeverReachTheApplication(t *testing.T) {
 func TestPlantedCredentialIsFoundEverywhere(t *testing.T) {
 	origin := netip.MustParseAddr("203.0.113.5")
 	pad := strings.Repeat("a=b&", 100)
+	want := map[string]string{"bearer": detect.SigCanary, "basic": detect.SigCanary, "query": detect.SigCanaryWeak, "json": detect.SigCanary, "panel": detect.SigCanary}
 	for name, do := range map[string]func(*rig, string){
 		"bearer": func(r *rig, k string) {
 			send(t, "GET", r.front.URL+"/api", "", http.Header{"Authorization": {"Bearer " + k}})
@@ -138,7 +146,7 @@ func TestPlantedCredentialIsFoundEverywhere(t *testing.T) {
 		r := newRig(t, func(w http.ResponseWriter, q *http.Request) { io.Copy(io.Discard, q.Body) }, nil)
 		do(r, r.minter.Token("api_key", origin))
 		r.front.Close() // waits until the handler has finished
-		if e := r.last(); e.Signal != detect.SigCanary || e.LinkedTo != origin.String() {
+		if e := r.last(); e.Signal != want[name] || e.LinkedTo != origin.String() {
 			t.Errorf("%s: %+v", name, e)
 		}
 	}
@@ -245,6 +253,94 @@ func TestDetectionBugDoesNotBreakTheSite(t *testing.T) {
 	h.minter = nil // makes every scan panic
 	if resp, b := send(t, "POST", r.front.URL+"/", "x", nil); resp.StatusCode != 200 || b != "REAL" {
 		t.Errorf("%d %q", resp.StatusCode, b)
+	}
+}
+
+func blockingRig(t *testing.T, reached *int) *rig {
+	return newRig(t, func(w http.ResponseWriter, q *http.Request) {
+		io.Copy(io.Discard, q.Body)
+		*reached++
+	}, func(c *config.Config) {
+		c.Blocking.Enabled = true
+		c.TrustedProxies = []string{"127.0.0.1"}
+	})
+}
+
+func TestBlockStopsTheProvingRequest(t *testing.T) {
+	reached := 0
+	r := blockingRig(t, &reached)
+	origin := netip.MustParseAddr("203.0.113.5")
+	resp, _ := send(t, "GET", r.front.URL+"/admin", "", http.Header{
+		"X-Forwarded-For": {"203.0.113.6"}, "Authorization": {"Bearer " + r.minter.Token("api_key", origin)}})
+	if resp.StatusCode != 403 || resp.Header.Get("Retry-After") == "" || reached != 0 {
+		t.Fatalf("status %d, application reached %d times", resp.StatusCode, reached)
+	}
+	if a := r.last().Action; a != "blocked" {
+		t.Errorf("action %q", a)
+	}
+	for ip, want := range map[string]int{"203.0.113.5": 403, "203.0.113.6": 403, "203.0.113.7": 200} {
+		if resp, _ := send(t, "GET", r.front.URL+"/", "", http.Header{"X-Forwarded-For": {ip}}); resp.StatusCode != want {
+			t.Errorf("%s got %d", ip, resp.StatusCode)
+		}
+	}
+	r.blocks.Undo(netip.MustParseAddr("203.0.113.6"))
+	if resp, _ := send(t, "GET", r.front.URL+"/", "", http.Header{"X-Forwarded-For": {"203.0.113.6"}}); resp.StatusCode != 200 {
+		t.Error("undo did not work")
+	}
+}
+
+// An attacker can make an innocent browser send a planted credential. That must never
+// lock the innocent person out.
+func TestForgedRequestsNeverBlock(t *testing.T) {
+	type try struct {
+		method, path, body string
+		h                  http.Header
+	}
+	reached := 0
+	r := blockingRig(t, &reached)
+	tok := r.minter.Token("api_key", netip.MustParseAddr("203.0.113.5"))
+	form := "username=a&password=" + tok
+	for name, c := range map[string]try{
+		"link in an email":       {"GET", "/?k=" + tok, "", http.Header{"Sec-Fetch-Site": {"none"}}},
+		"link, old browser":      {"GET", "/?k=" + tok, "", nil},
+		"path":                   {"GET", "/" + tok, "", nil},
+		"referer":                {"GET", "/", "", http.Header{"Referer": {"https://evil.example/" + tok}}},
+		"cookie copy of a query": {"GET", "/", "", http.Header{"Cookie": {"utm=" + tok}}},
+		"proxy header with URL":  {"GET", "/", "", http.Header{"X-Original-Url": {"/?k=" + tok}}},
+		"preflight header name":  {"OPTIONS", "/", "", http.Header{"Access-Control-Request-Headers": {tok}}},
+		"cross site form":        {"POST", "/login", form, http.Header{"Origin": {"https://evil.example"}}},
+		"opaque origin form":     {"POST", "/login", form, http.Header{"Origin": {"null"}}},
+		"form to the decoy":      {"POST", "/internal/legacy-admin/login", form, http.Header{"Sec-Fetch-Site": {"cross-site"}}},
+		"user info in a link":    {"GET", "/", "", http.Header{"Authorization": {"Bearer " + tok}, "Sec-Fetch-Site": {"none"}}},
+		"page reports its URL":   {"POST", "/analytics", form, http.Header{"Sec-Fetch-Site": {"same-origin"}}},
+	} {
+		if c.h == nil {
+			c.h = http.Header{}
+		}
+		c.h.Set("X-Forwarded-For", "198.51.100.9")
+		send(t, c.method, r.front.URL+c.path, c.body, c.h)
+		time.Sleep(5 * time.Millisecond) // bodies are checked just after the answer
+		if resp, _ := send(t, "GET", r.front.URL+"/", "", http.Header{"X-Forwarded-For": {"198.51.100.9"}}); resp.StatusCode != 200 {
+			t.Fatalf("%s: an innocent visitor was blocked", name)
+		}
+	}
+	if e := r.last(); e.Level != "high" || e.Action != "" {
+		t.Errorf("it must still be reported: %+v", e)
+	}
+	// A person who types it into the decoy panel had to read the planted file.
+	send(t, "POST", r.front.URL+"/internal/legacy-admin/login", form, http.Header{"Sec-Fetch-Site": {"same-origin"}, "X-Forwarded-For": {"198.51.100.9"}})
+	time.Sleep(5 * time.Millisecond)
+	if resp, _ := send(t, "GET", r.front.URL+"/", "", http.Header{"X-Forwarded-For": {"198.51.100.9"}}); resp.StatusCode != 403 {
+		t.Error("a login to the decoy panel was not blocked")
+	}
+}
+
+func TestMissingTrustedProxyDoesNotLockEveryoneOut(t *testing.T) {
+	r := newRig(t, func(w http.ResponseWriter, q *http.Request) {}, func(c *config.Config) { c.Blocking.Enabled = true })
+	tok := r.minter.Token("api_key", netip.MustParseAddr("203.0.113.5"))
+	resp, _ := send(t, "GET", r.front.URL+"/", "", http.Header{"Authorization": {"Bearer " + tok}})
+	if resp.StatusCode != 200 || r.last().Action != "protected" {
+		t.Errorf("%d %+v", resp.StatusCode, r.last())
 	}
 }
 

@@ -10,10 +10,13 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/netip"
+	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/canary"
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
@@ -30,14 +33,15 @@ type Handler struct {
 	minter   *canary.Minter
 	decoys   *decoy.Set
 	engine   *detect.Engine
+	blocks   *block.List
 	log      *slog.Logger
 	rp       *httputil.ReverseProxy
 	warnOnce sync.Once
 }
 
 // New builds the handler. cfg must be validated.
-func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, log *slog.Logger) *Handler {
-	h := &Handler{cfg: cfg, minter: m, decoys: d, engine: e, log: log}
+func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b *block.List, log *slog.Logger) *Handler {
+	h := &Handler{cfg: cfg, minter: m, decoys: d, engine: e, blocks: b, log: log}
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.Proxy = nil // the application is local: never send its traffic to an outbound proxy
 	tr.DisableCompression = true
@@ -86,15 +90,23 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.rp.ServeHTTP(w, r)
 		return
 	}
+	if h.refused(w, visitor) {
+		return
+	}
 	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent()}
 	h.safely(func() {
 		h.engine.Seen(q)
-		h.scan(q, requestText(r))
+		url, secrets := requestText(r)
+		h.scan(q, url, false)
+		h.scan(q, secrets, fromTool(r))
 	})
+	if h.refused(w, visitor) { // this very request was the proof
+		return
+	}
 	if name := h.decoys.Match(r.URL.Path); name != "" {
 		h.safely(func() { h.engine.Decoy(q, name) })
 		body := h.decoys.Serve(w, r, name, detect.Key(visitor))
-		h.safely(func() { h.scan(q, body) })
+		h.safely(func() { h.scan(q, body, !crossSite(r)) })
 		return
 	}
 	var spy *spyBody
@@ -105,7 +117,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Deferred because ReverseProxy panics when a client disconnects mid response.
 	defer func() {
 		if spy != nil {
-			h.safely(func() { h.scan(q, spy.text()) })
+			h.safely(func() { h.scan(q, spy.text(), fromTool(r)) })
 		}
 	}()
 	h.rp.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, q)))
@@ -121,22 +133,44 @@ func (h *Handler) safely(fn func()) {
 	fn()
 }
 
-func (h *Handler) scan(q detect.Request, text string) {
+// refused answers a blocked visitor.
+func (h *Handler) refused(w http.ResponseWriter, visitor netip.Addr) bool {
+	left := h.blocks.Check(detect.Key(visitor))
+	if left <= 0 {
+		return false
+	}
+	w.Header().Set("Retry-After", strconv.Itoa(int(left/time.Second)+1))
+	w.Header().Set("Cache-Control", "no-store")
+	http.Error(w, "Access from your address is paused for a short time.\nIf you think this is a mistake, contact the owner of this site.", http.StatusForbidden)
+	return true
+}
+
+func (h *Handler) scan(q detect.Request, text string, confirmed bool) {
 	if hit, ok := h.minter.Find(text); ok {
-		h.engine.Canary(q, hit.Kind, hit.Origin)
+		h.engine.Canary(q, hit.Kind, hit.Origin, confirmed)
 	}
 }
 
+// A stolen credential normally travels in one of these headers. A link or a hostile page
+// cannot fill them in. Other headers can repeat a URL, and cookies can hold a copy of a
+// query parameter, so a credential found there is reported but proves nothing.
+var secretHeaders = map[string]bool{
+	"Authorization": true, "X-Api-Key": true, "Api-Key": true, "X-Auth-Token": true, "X-Access-Token": true,
+}
+
 // requestText joins the places where a stolen credential can appear outside the body.
-func requestText(r *http.Request) string {
-	var b strings.Builder
-	b.WriteString(r.URL.Path)
-	b.WriteByte('\n')
-	b.WriteString(r.URL.RawQuery)
-	for _, vs := range r.Header {
+// The first part can be forged by a third party, the second one is for real secrets.
+func requestText(r *http.Request) (forgeable, secrets string) {
+	var a, b strings.Builder
+	a.WriteString(r.Host + "\n" + r.URL.Path + "\n" + r.URL.RawQuery)
+	for k, vs := range r.Header {
+		dst := &a
+		if secretHeaders[k] {
+			dst = &b
+		}
 		for _, v := range vs {
-			b.WriteByte('\n')
-			b.WriteString(v)
+			dst.WriteByte('\n')
+			dst.WriteString(v)
 		}
 	}
 	if s, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Basic "); ok {
@@ -145,7 +179,27 @@ func requestText(r *http.Request) string {
 			b.Write(raw)
 		}
 	}
-	return b.String()
+	return a.String(), b.String()
+}
+
+// crossSite reports whether another website may have caused the request.
+func crossSite(r *http.Request) bool {
+	switch r.Header.Get("Sec-Fetch-Site") {
+	case "cross-site", "same-site":
+		return true
+	}
+	if o := r.Header.Get("Origin"); o != "" {
+		u, err := url.Parse(o)
+		return err != nil || !strings.EqualFold(u.Host, r.Host)
+	}
+	return false
+}
+
+// fromTool reports whether the request came from a program and not from a page in a
+// browser. Pages may send on what stood in a link, so an innocent person who clicked a
+// forged link must never count as proof. Browsers always send Sec-Fetch-Site over HTTPS.
+func fromTool(r *http.Request) bool {
+	return r.Header.Get("Sec-Fetch-Site") == "" && !crossSite(r)
 }
 
 // spyBody keeps a copy of the first bytes while the body streams to the application.

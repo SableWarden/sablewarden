@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SableWarden</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+<h1>SableWarden</h1>
+{{if .SignedIn}}<nav><a class="button" href="/">{{t "Refresh"}}</a><form method="post" action="/logout"><button>{{t "Sign out"}}</button></form></nav>{{end}}
+</header>
+<main>
+{{with .Error}}<p class="error" role="alert">{{t .}}</p>{{end}}
+{{if not .SignedIn}}
+<form class="login" method="post" action="/login">
+<label for="password">{{t "Password"}}</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+<button class="main">{{t "Sign in"}}</button>
+<p class="note">{{t "Run this on your server to see the password:"}} <code>sablewarden password</code></p>
+</form>
+{{else}}
+<p class="mode {{if .Auto}}on{{end}}">{{if .Auto}}{{t "Automatic blocking is on"}}{{else}}{{t "Watching only, nothing is blocked automatically"}}{{end}}</p>
+
+<section>
+<div class="head"><h2>{{t "Active blocks"}} ({{len .Blocks}})</h2>
+{{if .Blocks}}<form method="post" action="/undo-all"><button>{{t "Undo all"}}</button></form>{{end}}</div>
+{{if .Blocks}}
+<div class="scroll"><table>
+<thead><tr><th>{{t "Address"}}</th><th>{{t "Reason"}}</th><th>{{t "Ends (UTC)"}}</th><th>{{t "Stopped requests"}}</th><th></th></tr></thead>
+<tbody>{{range .Blocks}}<tr>
+<td class="ip">{{.Client}}</td><td>{{t .Reason}}</td><td class="time">{{when .Until}}</td><td>{{.Stopped}}</td>
+<td class="act"><form method="post" action="/undo"><input type="hidden" name="target" value="{{.Client}}"><button aria-label="{{t "Undo"}} {{.Client}}">{{t "Undo"}}</button></form></td>
+</tr>{{end}}</tbody></table></div>
+<p class="note">{{t "An undone block stays off for 24 hours."}}</p>
+{{else}}<p class="empty">{{t "Nobody is blocked."}}</p>{{end}}
+</section>
+
+<section>
+<h2>{{t "Suspicious visitors"}} ({{len .Recent}})</h2>
+{{if .Recent}}
+<div class="scroll"><table>
+<thead><tr><th>{{t "Risk"}}</th><th>{{t "Address"}}</th><th>{{t "Reasons"}}</th><th>{{t "Last request"}}</th><th>{{t "Last finding (UTC)"}}</th><th></th></tr></thead>
+<tbody>{{range .Recent}}<tr>
+<td><span class="level {{.Level}}">{{t .Level}} {{.Score}}</span></td>
+<td class="ip">{{.Client}}{{with .LinkedTo}}<small>{{t "linked to"}} {{.}}</small>{{end}}</td>
+<td>{{range $i, $s := .Signals}}{{if $i}}, {{end}}{{t $s}}{{end}}</td>
+<td class="request">{{.Method}} {{.Path}}</td>
+<td class="time">{{when .Time}}</td>
+<td class="act">{{if .Blocked}}{{t "blocked"}}{{else}}
+<form method="post" action="/block"><input type="hidden" name="target" value="{{.Client}}"><input type="hidden" name="duration" value="1h"><button aria-label="{{t "Block for 1 hour"}} {{.Client}}">{{t "Block for 1 hour"}}</button></form>
+<form method="post" action="/except"><input type="hidden" name="target" value="{{.Client}}"><button aria-label="{{t "Never block"}} {{.Client}}">{{t "Never block"}}</button></form>{{end}}</td>
+</tr>{{end}}</tbody></table></div>
+{{else}}<p class="empty">{{t "Nothing suspicious so far."}}</p>{{end}}
+</section>
+
+<section>
+<h2>{{t "Exceptions"}} ({{len .Exceptions}})</h2>
+<p class="note">{{t "These addresses are watched but never blocked."}}</p>
+{{if .Exceptions}}<ul>{{range .Exceptions}}<li><span class="ip">{{.Range}}</span> <span class="time">{{if .Until.IsZero}}{{t "no end"}}{{else}}{{t "until"}} {{when .Until}} UTC{{end}}</span>
+<form method="post" action="/unexcept"><input type="hidden" name="target" value="{{.Range}}"><button aria-label="{{t "Remove"}} {{.Range}}">{{t "Remove"}}</button></form></li>{{end}}</ul>
+{{else}}<p class="empty">{{t "No exceptions."}}</p>{{end}}
+<form class="add" method="post" action="/except"><label for="target">{{t "IP address or range"}}</label><input id="target" name="target" required placeholder="203.0.113.7"><button>{{t "Add"}}</button></form>
+</section>
+{{end}}
+</main>
+</body>
+</html>

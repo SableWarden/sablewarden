@@ -19,20 +19,25 @@ import (
 	"time"
 
 	"github.com/SableWarden/sablewarden/internal/alert"
+	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/canary"
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/demo"
 	"github.com/SableWarden/sablewarden/internal/detect"
 	"github.com/SableWarden/sablewarden/internal/eventlog"
+	"github.com/SableWarden/sablewarden/internal/panel"
 	"github.com/SableWarden/sablewarden/internal/proxy"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
-const usage = `SableWarden watches a site for AI attack agents and scanners. Version ` + version + ` never blocks anyone.
+const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
+unless you turn on automatic blocking.
 
   sablewarden run -upstream http://127.0.0.1:3000   protect a site
+  sablewarden run -upstream URL -block                the same, with automatic blocking
+  sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
   sablewarden demo                                  see it work, no setup needed
   sablewarden test-alert                            send a test message to your channels
@@ -50,6 +55,8 @@ func main() {
 		err = run(args)
 	case "report":
 		err = report(args)
+	case "password":
+		err = password(args)
 	case "demo":
 		err = runDemo()
 	case "test-alert":
@@ -73,11 +80,13 @@ func run(args []string) error {
 	listen := fs.String("listen", "", "address to listen on (default :8080)")
 	upstream := fs.String("upstream", "", "URL of the application to protect")
 	data := fs.String("data", "", "directory for the key and the event log (default data)")
+	blocking := fs.Bool("block", false, "block strong evidence of an attack for a limited time")
 	fs.Parse(args)
 	cfg, err := config.Load(*file)
 	if err != nil {
 		return err
 	}
+	cfg.Blocking.Enabled = cfg.Blocking.Enabled || *blocking
 	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, data: &cfg.DataDir} {
 		if *v != "" {
 			*dst = *v
@@ -107,20 +116,59 @@ func run(args []string) error {
 		return err
 	}
 	defer events.Close()
+	audit, err := eventlog.Open(filepath.Join(cfg.DataDir, "audit.jsonl"), 10<<20)
+	if err != nil {
+		return err
+	}
+	defer audit.Close()
+	blocks, err := block.Open(block.Options{
+		File: filepath.Join(cfg.DataDir, "blocks.json"), Auto: cfg.Blocking.Enabled, For: cfg.BlockFor,
+		Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log,
+		Audit: func(a block.Action) {
+			if err := audit.Write(a); err != nil {
+				log.Error("audit entry not stored", "error", err)
+			}
+			log.Info("action", "action", a.Action, "target", a.Target, "by", a.By, "reason", a.Reason)
+		},
+	})
+	if err != nil {
+		return err
+	}
+	pass, err := panel.LoadPassword(cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	ui := panel.New(blocks, pass, cfg.Alerts.Language)
+	if _, err := eventlog.Read(filepath.Join(cfg.DataDir, "events.jsonl"), ui.Record); err != nil {
+		log.Warn("earlier findings are not shown in the panel", "error", err)
+	}
 	notifier := alert.New(cfg.Alerts, log)
-	engine := detect.New(50000, func(e detect.Event) {
+	engine := detect.New(50000, blocks.Enforce, func(e detect.Event) {
 		if err := events.Write(e); err != nil {
 			log.Error("event not stored", "error", err)
 		}
-		log.Info("finding", "level", e.Level, "score", e.Score, "client", e.Client, "detail", e.Detail)
+		log.Info("finding", "level", e.Level, "score", e.Score, "client", e.Client, "detail", e.Detail, "action", e.Action)
+		ui.Record(e)
 		notifier.Notify(e)
 	})
 	ln, err := proxy.Listen(cfg.Listen)
 	if err != nil {
 		return err
 	}
-	srv := proxy.Server(proxy.New(&cfg, minter, decoys, engine, log))
-	log.Info("sablewarden is watching, nothing is blocked", "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
+	srv := proxy.Server(proxy.New(&cfg, minter, decoys, engine, blocks, log))
+	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
+
+	var panelServer *http.Server
+	if cfg.Panel != "off" {
+		// The panel is optional: a busy port must not take the protected site down.
+		if pl, err := proxy.Listen(cfg.Panel); err != nil {
+			log.Error("panel is not available", "error", err)
+		} else {
+			panelServer = &http.Server{Handler: ui, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute, MaxHeaderBytes: 16 << 10}
+			go panelServer.Serve(pl)
+			log.Info("panel is ready, run \"sablewarden password\" to sign in", "address", pl.Addr().String())
+		}
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -134,6 +182,9 @@ func run(args []string) error {
 	log.Info("stopping")
 	end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+	if panelServer != nil {
+		panelServer.Close()
+	}
 	if err := srv.Shutdown(end); err != nil {
 		// Requests may still be running, so the notifier has to stay open.
 		srv.Close()
@@ -151,13 +202,7 @@ func report(args []string) error {
 	fs := flag.NewFlagSet("report", flag.ExitOnError)
 	data := fs.String("data", "", "data directory (default SABLEWARDEN_DATA_DIR or data)")
 	fs.Parse(args)
-	dir := *data
-	if dir == "" {
-		dir = os.Getenv("SABLEWARDEN_DATA_DIR")
-	}
-	if dir == "" {
-		dir = "data"
-	}
+	dir := dataDir(*data)
 	worst := map[string]detect.Event{}
 	bad, err := eventlog.Read(filepath.Join(dir, "events.jsonl"), func(e detect.Event) {
 		if old, ok := worst[e.Client]; !ok || e.Score >= old.Score {
@@ -174,6 +219,31 @@ func report(args []string) error {
 	return nil
 }
 
+func dataDir(flagValue string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	if v := os.Getenv("SABLEWARDEN_DATA_DIR"); v != "" {
+		return v
+	}
+	return "data"
+}
+
+func password(args []string) error {
+	fs := flag.NewFlagSet("password", flag.ExitOnError)
+	data := fs.String("data", "", "data directory (default SABLEWARDEN_DATA_DIR or data)")
+	fs.Parse(args)
+	b, err := os.ReadFile(filepath.Join(dataDir(*data), "panel.password"))
+	if errors.Is(err, os.ErrNotExist) {
+		return errors.New("no password yet: start \"sablewarden run\" once, or point -data at its data directory")
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Println(strings.TrimSpace(string(b)))
+	return nil
+}
+
 func printTable(w io.Writer, events map[string]detect.Event, names map[string]string) {
 	list := make([]detect.Event, 0, len(events))
 	for _, e := range events {
@@ -186,17 +256,21 @@ func printTable(w io.Writer, events map[string]detect.Event, names map[string]st
 		return list[i].Client < list[j].Client
 	})
 	t := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(t, "LEVEL\tSCORE\tADDRESS\tLINKED TO\tLAST SEEN (UTC)\tSIGNALS")
+	fmt.Fprintln(t, "LEVEL\tSCORE\tADDRESS\tLINKED TO\tLAST SEEN (UTC)\tACTION\tSIGNALS")
 	for _, e := range list {
 		linked := e.LinkedTo
 		if linked == "" {
 			linked = "none"
 		}
+		action := e.Action
+		if action == "" {
+			action = "none"
+		}
 		who := e.Client
 		if n := names[e.Client]; n != "" {
 			who += " (" + n + ")"
 		}
-		fmt.Fprintf(t, "%s\t%d\t%s\t%s\t%s\t%s\n", e.Level, e.Score, who, linked, e.Time.UTC().Format("2006-01-02 15:04"), strings.Join(e.Signals, ", "))
+		fmt.Fprintf(t, "%s\t%d\t%s\t%s\t%s\t%s\t%s\n", e.Level, e.Score, who, linked, e.Time.UTC().Format("2006-01-02 15:04"), action, strings.Join(e.Signals, ", "))
 	}
 	t.Flush()
 	if len(list) == 0 {
@@ -205,15 +279,17 @@ func printTable(w io.Writer, events map[string]detect.Event, names map[string]st
 }
 
 func runDemo() error {
-	last, err := demo.Run()
+	res, err := demo.Run()
 	if err != nil {
 		return err
 	}
-	fmt.Print("Three simulated visitors used a local test site through SableWarden.\n\n")
+	last := res.Last
+	fmt.Print("Three simulated visitors used a local test site through SableWarden with blocking on.\n\n")
 	printTable(os.Stdout, last, map[string]string{demo.Scanner: "scanner", demo.AgentOne: "agent, first address", demo.AgentTwo: "agent, second address"})
 	if _, flagged := last[demo.User]; !flagged {
 		fmt.Printf("\nThe ordinary user (%s) raised no signal.\n", demo.User)
 	}
+	fmt.Printf("\nThe next request of each visitor was answered with:\n  user %d, scanner %d, agent %d and %d\n", res.After[demo.User], res.After[demo.Scanner], res.After[demo.AgentOne], res.After[demo.AgentTwo])
 	if e := last[demo.AgentTwo]; e.Level != "" {
 		fmt.Printf("\nThe alert you would get:\n\n%s\n", alert.Text(e, "en"))
 	}

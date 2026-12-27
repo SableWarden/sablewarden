@@ -8,7 +8,9 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Config is the full configuration. Every field has a safe default except Upstream.
@@ -21,10 +23,20 @@ type Config struct {
 	PanelPath      string   `json:"panel_path"`
 	DisabledDecoys []string `json:"disabled_decoys"`
 	Alerts         Alerts   `json:"alerts"`
+	Blocking       Blocking `json:"blocking"`
+	Panel          string   `json:"panel"`
 
 	UpstreamURL *url.URL       `json:"-"`
 	Trusted     []netip.Prefix `json:"-"`
 	Ignored     []netip.Prefix `json:"-"`
+	BlockFor    time.Duration  `json:"-"`
+}
+
+// Blocking controls automatic blocks. They are off by default and always temporary.
+type Blocking struct {
+	Enabled   bool   `json:"enabled"`
+	Duration  string `json:"duration"`
+	MaxActive int    `json:"max_active"`
 }
 
 // Alerts configures notification channels. Secrets are better passed by environment.
@@ -44,6 +56,8 @@ func Default() Config {
 		DataDir:   "data",
 		PanelPath: "/internal/legacy-admin",
 		Alerts:    Alerts{MinLevel: "high", Language: "en"},
+		Blocking:  Blocking{Duration: "15m", MaxActive: 100},
+		Panel:     "127.0.0.1:9090",
 	}
 }
 
@@ -72,10 +86,19 @@ func Load(file string) (Config, error) {
 		"SABLEWARDEN_TELEGRAM_TOKEN":  &c.Alerts.TelegramToken,
 		"SABLEWARDEN_TELEGRAM_CHAT":   &c.Alerts.TelegramChat,
 		"SABLEWARDEN_WEBHOOK":         &c.Alerts.Webhook,
+		"SABLEWARDEN_BLOCK_DURATION":  &c.Blocking.Duration,
+		"SABLEWARDEN_PANEL":           &c.Panel,
 	} {
 		if v := os.Getenv(name); v != "" {
 			*dst = v
 		}
+	}
+	if v := os.Getenv("SABLEWARDEN_BLOCKING"); v != "" {
+		on, err := strconv.ParseBool(v)
+		if err != nil {
+			return c, fmt.Errorf("SABLEWARDEN_BLOCKING must be true or false, not %q", v)
+		}
+		c.Blocking.Enabled = on
 	}
 	if v := os.Getenv("SABLEWARDEN_TRUSTED_PROXIES"); v != "" {
 		c.TrustedProxies = strings.Split(v, ",")
@@ -113,6 +136,12 @@ func (c *Config) Validate() error {
 	}
 	if c.Alerts.Language != "en" && c.Alerts.Language != "pl" {
 		return fmt.Errorf("alerts.language %q must be en or pl", c.Alerts.Language)
+	}
+	if c.BlockFor, err = time.ParseDuration(c.Blocking.Duration); err != nil || c.BlockFor < time.Minute || c.BlockFor > 24*time.Hour {
+		return fmt.Errorf("blocking.duration %q must be between 1m and 24h, for example 15m", c.Blocking.Duration)
+	}
+	if c.Blocking.MaxActive < 1 {
+		return errors.New("blocking.max_active must be at least 1")
 	}
 	if (c.Alerts.TelegramToken == "") != (c.Alerts.TelegramChat == "") {
 		return errors.New("telegram needs both a token and a chat id")

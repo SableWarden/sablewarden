@@ -45,8 +45,8 @@ func (l *Log) open() error {
 	return nil
 }
 
-// Write appends one event.
-func (l *Log) Write(e detect.Event) error {
+// Write appends one record as a JSON line.
+func (l *Log) Write(e any) error {
 	b, err := json.Marshal(e)
 	if err != nil {
 		return err

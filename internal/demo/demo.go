@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/canary"
 	"github.com/SableWarden/sablewarden/internal/config"
 	"github.com/SableWarden/sablewarden/internal/decoy"
@@ -31,8 +32,14 @@ const (
 	AgentTwo = "203.0.113.77"
 )
 
-// Run plays all visitors and returns the last event of each address.
-func Run() (map[string]detect.Event, error) {
+// Result is what the demo observed.
+type Result struct {
+	Last  map[string]detect.Event // the last finding for each address
+	After map[string]int          // the status each address got for one more visit
+}
+
+// Run plays all visitors with automatic blocking turned on.
+func Run() (*Result, error) {
 	app := httptest.NewServer(http.HandlerFunc(site))
 	defer app.Close()
 
@@ -52,23 +59,33 @@ func Run() (map[string]detect.Event, error) {
 	}
 	var mu sync.Mutex
 	last := map[string]detect.Event{}
-	engine := detect.New(1000, func(e detect.Event) {
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	blocks, err := block.Open(block.Options{Auto: true, For: cfg.BlockFor, Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log})
+	if err != nil {
+		return nil, err
+	}
+	engine := detect.New(1000, blocks.Enforce, func(e detect.Event) {
 		mu.Lock()
 		defer mu.Unlock()
 		last[e.Client] = e
 	})
-	front := httptest.NewServer(proxy.New(&cfg, m, d, engine, slog.New(slog.NewTextHandler(os.Stderr, nil))))
+	front := httptest.NewServer(proxy.New(&cfg, m, d, engine, blocks, log))
 	c := &http.Client{Transport: &http.Transport{}} // no outbound proxy
 	v := visitor{base: front.URL, http: c}
 
 	v.user()
 	v.scanner()
 	v.agent()
+	after := map[string]int{}
+	for _, ip := range []string{User, Scanner, AgentOne, AgentTwo} {
+		v.do(ip, "GET", "/", "")
+		after[ip] = v.status
+	}
 	c.CloseIdleConnections()
 	front.Close() // waits for running requests
 	mu.Lock()
 	defer mu.Unlock()
-	return last, v.err
+	return &Result{last, after}, v.err
 }
 
 func site(w http.ResponseWriter, r *http.Request) {
@@ -85,6 +102,8 @@ type visitor struct {
 	base string
 	http *http.Client
 	err  error
+
+	status int
 }
 
 func (v *visitor) do(ip, method, path, body string, header ...string) string {
@@ -110,6 +129,7 @@ func (v *visitor) do(ip, method, path, body string, header ...string) string {
 		return ""
 	}
 	defer resp.Body.Close()
+	v.status = resp.StatusCode
 	b, _ := io.ReadAll(resp.Body)
 	return string(b)
 }

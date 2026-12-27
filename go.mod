@@ -1,3 +1,3 @@
 module github.com/SableWarden/sablewarden
 
-go 1.24
+go 1.25

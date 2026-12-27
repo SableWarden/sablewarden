@@ -1,14 +1,14 @@
 # SableWarden
 
-[English version](README.md)
+[English version](README.md) | [Plan](ROADMAP.md#plan)
 
 SableWarden to mały reverse proxy, który wykrywa agentów ataku AI, takich jak ARTEX, oraz zwykłe skanery na stronie, którą sam hostujesz. Podkłada fałszywe sekrety, zauważa ich użycie i informuje Cię prostym językiem.
 
-**Wersja 0.1 tylko obserwuje. Nikogo nie blokuje.** Nie zastępuje aktualizacji, MFA, WAF ani rotacji sekretów.
+**Domyślnie tylko obserwuje.** Czasowe automatyczne blokady możesz włączyć, gdy zaufasz temu, co raportuje. Nie zastępuje aktualizacji, MFA, WAF ani rotacji sekretów.
 
 ## Wypróbuj
 
-Potrzebujesz Go 1.24 lub nowszego. Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
+Potrzebujesz Go 1.25 lub nowszego. Demo uruchamia własną stronę testową i nie wymaga konfiguracji.
 
 ```bash
 go run ./cmd/sablewarden demo
@@ -48,6 +48,37 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 
 Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Gdy wróci z innego adresu, SableWarden połączy oba.
 
+Podłożone dane, które mógł wysłać spreparowany link lub wroga strona, są zgłaszane jako `planted_credential_unconfirmed`. To wysokie ryzyko, ale nigdy nie powoduje blokady.
+
+## Blokowanie
+
+Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block` tam, gdzie doszłoby do blokady. Gdy wygląda to dobrze, dodaj `-block` albo ustaw `SABLEWARDEN_BLOCKING=true`.
+
+* Blokuje tylko mocny dowód: podłożone dane użyte przez program lub w fałszywym panelu albo user agent narzędzia ataku AI razem z przynętą. Zwykłe skanery nie są blokowane automatycznie.
+* Jeśli dane trafiły wcześniej na inny adres, blokowane są oba.
+* Blokada trwa 15 minut (`SABLEWARDEN_BLOCK_DURATION`, od 1m do 24h), a naraz działa najwyżej 100 automatycznych blokad (`blocking.max_active`).
+* Adresy prywatne, zaufane proxy i Cloudflare nigdy nie są blokowane, bo błędne `trusted_proxies` mogłoby odciąć wszystkich. Atakujący przez Cloudflare WARP też nie zostaną więc zablokowani.
+* Otwarte już połączenia, na przykład WebSocket, nie są zrywane.
+* Udostępniaj stronę przez HTTPS. Tylko wtedy przeglądarki wysyłają nagłówki, które ujawniają spreparowane żądania.
+
+## Panel
+
+Panel pokazuje blokady, podejrzanych gości i wyjątki. Możesz cofnąć blokadę, zablokować adres ręcznie lub oznaczyć taki, którego nigdy nie wolno blokować. Cofnięta blokada nie wraca przez 24 godziny. Ręczne blokady działają też w trybie obserwacji. Każda akcja trafia do `audit.jsonl`.
+
+Panel działa pod http://127.0.0.1:9090, tylko na samym serwerze. Hasło pokaże:
+
+```bash
+./bin/sablewarden password
+```
+
+Ze swojego komputera otwórz tunel SSH, a potem wejdź na http://localhost:9090:
+
+```bash
+ssh -L 9090:127.0.0.1:9090 ty@twoj-serwer
+```
+
+Panel używa zwykłego HTTP, więc nie wystawiaj go do internetu. Adres zmienisz przez `SABLEWARDEN_PANEL`, a wartość `off` go wyłącza. Język panelu i alertów ustawia `SABLEWARDEN_ALERT_LANGUAGE`.
+
 ## Przynęty
 
 `/.env`, `/.env.production`, `/.env.backup` i `/.git/config` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
@@ -68,7 +99,7 @@ Jeden alert na odwiedzającego i poziom na godzinę, łącznie najwyżej 20 na g
 
 ## Prywatność
 
-Wszystko zostaje na Twoim serwerze, poza alertami, które sam włączysz. Log zawiera tylko podejrzane żądania: adres, ścieżkę, metodę i user agenta, nigdy treść ani parametry zapytania. Ogranicza go rozmiar (około 50 MB), a nie wiek wpisów. Adresy IP to dane osobowe według RODO, więc uwzględnij to w polityce prywatności.
+Wszystko zostaje na Twoim serwerze, poza alertami, które sam włączysz. Log zawiera tylko podejrzane żądania: adres, ścieżkę, metodę i user agenta, nigdy treść ani parametry zapytania. Logi ogranicza rozmiar (około 50 MB każdy), a nie wiek wpisów. Adresy IP to dane osobowe według RODO, więc uwzględnij to w polityce prywatności.
 
 ## Znane ograniczenia
 
