@@ -176,12 +176,12 @@
 {{end}}
 {{define "consult"}}
 <section>
-<h2>{{t "AI explanation"}}</h2>
+<h2>{{t .Label}}</h2>
 {{if .Running}}<p role="status">{{t "The model is working. This page refreshes by itself."}}</p>
 {{else}}
 {{with .Problem}}<p class="error" role="alert">{{t .}}</p>{{end}}
 {{with .Reply}}{{range .Paragraphs}}<p class="answer">{{.}}</p>{{end}}<p class="note">{{t "The AI can be wrong. The results above come from fixed rules, not from the AI."}}</p>{{end}}
-<details><summary>{{t "This text will be sent to"}} {{.Host}}, {{t "model"}} {{.Model}}</summary><pre tabindex="0">{{.Text}}</pre></details>
+<details open><summary>{{t "This text will be sent to"}} {{.Host}}, {{t "model"}} {{.Model}}</summary><pre tabindex="0">{{.Text}}</pre></details>
 <details><summary>{{t "Fixed instructions for the model"}}</summary><pre tabindex="0">{{.Instructions}}</pre></details>
 <form method="post" action="{{.Action}}"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{t .Label}}</button></form>
 {{end}}
