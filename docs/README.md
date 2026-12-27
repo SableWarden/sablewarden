@@ -13,6 +13,10 @@ You built something and put it online. This is the short way to protect it, writ
 | Protect code, keys, accounts and AI tools | [Your project](project.md) | 10 minutes |
 | Know what to do when something happens | [When you are attacked](incident.md) | 5 minutes |
 | Understand AI attack agents | [ARTEX: what it does and how we defend](artex.md) | 15 minutes |
+| Know the other AI attack agents | [Ten more agents and our defence](agents.md) | 10 minutes |
+| Send a report or connect other tools | [Reports and integrations](integrations.md) | 5 minutes |
+| Decide whether to trust SableWarden | [Threat model](threat-model.md) and [what we measured](benchmark.md) | 10 minutes |
+| See where the project is going | [Direction](direction.md) | 5 minutes |
 | Check where our facts come from | [Sources](sources.md) | |
 
 ## Why now

@@ -48,6 +48,7 @@ var defaults = []file{
 	{"/.env.production", true, "text/plain; charset=utf-8", (*Set).env},
 	{"/.env.backup", true, "text/plain; charset=utf-8", (*Set).env},
 	{"/.git/config", true, "text/plain; charset=utf-8", (*Set).gitConfig},
+	{"/.git/HEAD", true, "text/plain; charset=utf-8", func(*Set, netip.Addr, string) string { return "ref: refs/heads/main\n" }},
 	{"/backup.sql", false, "application/sql", (*Set).sql},
 	{"/wp-config.php.bak", false, "text/plain; charset=utf-8", (*Set).wpConfig},
 }

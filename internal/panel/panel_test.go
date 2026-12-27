@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -112,5 +114,33 @@ func TestRecentIsBounded(t *testing.T) {
 	}
 	if len(p.recent) != maxRecent {
 		t.Fatal(len(p.recent))
+	}
+}
+
+func TestReportNeedsSignIn(t *testing.T) {
+	p, _, s, c := setup(t)
+	p.dir = t.TempDir()
+	line := `{"time":"2026-12-01T09:00:00Z","client":"198.51.100.77","level":"high","score":100,"signal":"planted_credential_used"}` + "\n"
+	if err := os.WriteFile(filepath.Join(p.dir, "events.jsonl"), []byte(line), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	get := func(client string) (int, string, string) {
+		resp, err := c.Get(s.URL + "/report?client=" + client)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b), resp.Header.Get("Content-Disposition")
+	}
+	if _, body, _ := get("198.51.100.77"); strings.Contains(body, "198.51.100.77") {
+		t.Error("the report is open to everyone")
+	}
+	post(t, c, s.URL+"/login", "password", pass)
+	if code, body, name := get("198.51.100.77"); code != 200 || !strings.Contains(body, "# Raport o incydencie") || !strings.HasPrefix(name, "attachment") {
+		t.Error(code, name, body)
+	}
+	if code, _, _ := get("192.0.2.5"); code != 404 {
+		t.Error(code)
 	}
 }

@@ -66,6 +66,7 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 				if !detect.Static(q.Path) {
 					h.look.learn(r)
 				}
+				return h.trail(r)
 			}
 			return nil
 		},
@@ -131,7 +132,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, visitor) {
 		return
 	}
-	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent()}
+	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: h.falseBrowser(r)}
 	h.safely(func() {
 		h.engine.Seen(q)
 		url, secrets := requestText(r)
@@ -164,7 +165,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.safely(func() {
 				text := spy.text(r.Header.Get("Content-Encoding"))
 				h.scan(q, text, fromTool(r))
-				h.engine.Content(q, "", detect.Attacks(bodyText(r, text), true))
+				h.engine.Content(q, "", "", detect.Attacks(bodyText(r, text), true))
 			})
 		}
 	}()
@@ -215,17 +216,12 @@ func (h *Handler) slowed(w http.ResponseWriter, visitor netip.Addr) bool {
 // inspect looks for the marks of attack tools and for common attacks outside the body.
 func (h *Handler) inspect(q detect.Request, r *http.Request) {
 	where := detect.Decode(r.URL.EscapedPath() + "?" + r.URL.RawQuery)
-	probe := detect.Probe(where)
-	for _, k := range detect.ProbeHeaders {
-		if r.Header.Get(k) != "" {
-			probe = k
-		}
-	}
+	probe, tool := detect.Probe(where, r.Header.Get)
 	kinds := detect.Attacks(where, false)
 	for _, v := range append(r.Header.Values("Authorization"), r.Header.Values("Cookie")...) {
 		kinds = append(kinds, detect.Attacks(v, true)...)
 	}
-	h.engine.Content(q, probe, kinds)
+	h.engine.Content(q, probe, tool, kinds)
 }
 
 // bodyText undoes the encoding of ordinary forms.
@@ -291,6 +287,19 @@ func crossSite(r *http.Request) bool {
 // forged link must never count as proof. Browsers always send Sec-Fetch-Site over HTTPS.
 func fromTool(r *http.Request) bool {
 	return r.Header.Get("Sec-Fetch-Site") == "" && !crossSite(r)
+}
+
+// referred reports whether the visitor followed a link on this site.
+func referred(r *http.Request) bool {
+	u, err := url.Parse(r.Referer())
+	return err == nil && u.Host != "" && strings.EqualFold(u.Host, r.Host)
+}
+
+// falseBrowser reports whether a program only claims to be a browser. Browsers add
+// Sec-Fetch-Site to every request, but only over HTTPS, and the proxy in front knows that.
+func (h *Handler) falseBrowser(r *http.Request) bool {
+	return r.Header.Get("Sec-Fetch-Site") == "" && r.Header.Get("X-Forwarded-Proto") == "https" &&
+		contains(h.cfg.Trusted, peer(r)) && detect.SaysModernBrowser(r.UserAgent())
 }
 
 // spyBody keeps a copy of the first bytes while the body streams to the application.

@@ -6,17 +6,6 @@ import (
 	"strings"
 )
 
-// Programs that say who they are. The sources are listed in docs/artex.md. Names can be
-// changed, so they only add to the behaviour. A letter in front means another word:
-// "Cartex" is not ARTEX.
-var agentNames = regexp.MustCompile(`(?:^|[^a-z])(?:artex|antifox|scopeweaver|spa-api-recon|reconprobe|hexstrike-|cyberstrikeai)`)
-
-// AgentUA knows the published markers of ARTEX, its forks and similar tools.
-func AgentUA(ua string) bool {
-	ua = strings.ToLower(ua)
-	return strings.HasPrefix(ua, "norma/") || agentNames.MatchString(ua)
-}
-
 var scanners = []struct{ marker, name string }{
 	{"nuclei", "nuclei"}, {"sqlmap", "sqlmap"}, {"nikto", "nikto"}, {"wpscan", "wpscan"}, {"gobuster", "gobuster"},
 	{"feroxbuster", "feroxbuster"}, {"fuzz faster u fool", "ffuf"}, {"ffuf", "ffuf"}, {"dirbuster", "dirbuster"},
@@ -28,24 +17,6 @@ func scannerUA(ua string) string {
 	for _, s := range scanners {
 		if strings.Contains(ua, s.marker) {
 			return s.name
-		}
-	}
-	return ""
-}
-
-// ProbeHeaders are request headers that were seen only in reports about ARTEX.
-var ProbeHeaders = []string{"X-Artx-Key", "X-Artex-Replay-Nonce"}
-
-// Paths and values that agents ask for to learn how the site says "not found", and marks
-// that they leave in what they send.
-var probeMarks = []string{"zzz-nonexistent", "zzz_nonexistent", "notexist-xyz", "artex-probe-", "artex_write_probe", "artx_persist_ok", "artex_control_marker", "state=notvalidb64!!"}
-
-// Probe returns the mark of an attack tool in a decoded address, or an empty string.
-func Probe(text string) string {
-	text = strings.ToLower(text)
-	for _, m := range probeMarks {
-		if strings.Contains(text, m) {
-			return m
 		}
 	}
 	return ""
@@ -63,7 +34,7 @@ type pattern struct {
 // people paste HTML into forms every day.
 var patterns = []pattern{
 	{"reading server files", []string{"..", "/etc/", "/proc/", "php:", "file:", "web-inf"},
-		regexp.MustCompile(`(?:\.\.[/\\]){2}|/etc/(?:passwd|shadow)\b|/proc/self/|php://(?:filter|input)|\bfile:///|web-inf/web\.xml`), true},
+		regexp.MustCompile(`(?:\.\.[/\\]){2}|^/[a-z0-9_-]+\.\.[/\\]|/etc/(?:passwd|shadow)\b|/proc/self/|php://(?:filter|input)|\bfile:///|web-inf/web\.xml`), true},
 	{"SQL injection", []string{"union", "sleep", "benchmark", "waitfor", "information_schema", "extractvalue", "updatexml", " or ", " and ", "'or"},
 		regexp.MustCompile(`\bunion(?:\s|/\*.*?\*/)+(?:all\s+)?select\b|\b(?:pg_)?sleep\s*\(\s*\d|\bbenchmark\s*\(\s*\d|\bwaitfor\s+delay\b|\binformation_schema\.|\b(?:extractvalue|updatexml)\s*\(|['")]\s*(?:or|and)\s+['"(]*\d+['")]*\s*=\s*['"(]*\d`), true},
 	{"reaching internal addresses", []string{"169.254.", "metadata.google", "100.100.100.200", "meta-data", "gopher:", "://127.", "://localhost", "://[::1"},

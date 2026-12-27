@@ -2,7 +2,7 @@
 
 # SableWarden
 
-[Polska wersja](README.pl.md) | [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Roadmap](ROADMAP.md)
+[Polska wersja](README.pl.md) | [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Other AI agents](docs/agents.md) | [Direction](docs/direction.md) | [Roadmap](ROADMAP.md)
 
 SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 
@@ -56,16 +56,21 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | Several kinds of attack in requests, such as SQL injection | 20, then 15 for each further kind, at most 50 |
 | Mark of an attack tool in an address or header | 40 |
 | Scanner user agent | 20 |
-| 20 refused logins in an hour (status 401) | 20 |
+| 20 refused logins in an hour (status 401) | 20, or 50 from 50 of them on a login page |
 | 5 user agents among missing pages and decoys in an hour | 20 |
+| 5 pages in an hour from a program that calls itself a modern browser (needs HTTPS and a trusted proxy) | 15 |
+| 3 files that describe the site or its API in 5 minutes | 15 |
 | 60 missing or forbidden pages in an hour | 15 |
 | 20 missing or forbidden pages in a minute | 15 |
 | 40 different pages in a minute | 10 |
 | 300 requests in a minute | 10 |
+| Steps with pauses, like a model that thinks, only beside another finding | 10 |
 
 50 points is medium, 80 is high. Without a planted credential or an attack tool user agent the score stops at 79, so an ordinary scanner is never high. Signals expire after an hour.
 
 Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
+
+[What this notices and what it misses](docs/benchmark.md), measured with simulated visitors. Repeat it with `sablewarden bench`.
 
 A credential that a forged link or a hostile page could have sent is reported as `planted_credential_unconfirmed`. It is high risk, but it never causes a block.
 
@@ -177,9 +182,13 @@ sablewarden test-ai
 
 ## Decoys
 
-`/.env`, `/.env.production`, `/.env.backup` and `/.git/config` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
+`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` and `/.git/HEAD` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
 
 ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
+
+### A trail to the decoy panel
+
+`-trail` or `SABLEWARDEN_TRAIL=true` adds the decoy panel to your `robots.txt` as a place that nobody should visit. Honest search engines stay away, people never see it, and attack agents read this file to find hidden places. If you have no `robots.txt`, SableWarden serves one with only this rule. It is off by default, because it changes a file of your site.
 
 ### Decoys that fit your site
 
@@ -188,6 +197,10 @@ Open **Decoys** in the panel and press **Look at my site**. SableWarden reads th
 * You turn on each decoy with one click and can remove it at any time. The choice is kept in `decoys.json`.
 * A path that your site answers is not offered, and it is checked once more when you click. If you later publish a real file at a path with a decoy, remove the decoy first. The Scout also reports such files if they are on its list.
 * This works without AI. A connected model can choose from the same list, but it cannot add a path or turn anything on.
+
+## Reports and other tools
+
+**Download report** on the page of an incident gives you a document for your national CERT, hosting provider or auditor. Findings carry MITRE ATT&CK numbers and can be exported as STIX 2.1, ECS or CSV. [How to use them](docs/integrations.md)
 
 ## Alerts
 
@@ -210,13 +223,14 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 ## Known limits
 
 * Tested with simulated visitors only, not against a real ARTEX run.
-* An agent that opens no decoy and causes fewer than 60 missing pages in an hour is not noticed.
+* An agent with a real browser that opens no decoy and sends no attack pattern is not noticed. More in the [threat model](docs/threat-model.md).
 * Attack patterns cover common forms only. They are reported, not stopped, and a harmless text can look like one.
 * An attacker who changes the address and the program, and uses no planted credential, appears as separate visitors.
 * Many people behind one address (an office, a mobile network) share one score.
 * Planted credentials are searched only in the first 64 KB of a body, also after unpacking gzip and deflate. Other compression is not read.
 * SableWarden is one more part that can fail between visitors and your site. Try it on a test site first.
 * The Scout and the decoy proposals were tested on local test sites only.
+* The exports were not tested with a real SIEM, MISP or OpenCTI.
 * The AI connection was tested with simulated services only.
 * No external security audit yet.
 
@@ -228,4 +242,4 @@ Questions and ideas: [issues](https://github.com/SableWarden/sablewarden/issues)
 
 Use it only in front of systems you own or may protect. SableWarden never attacks back and never touches the visitor's machine.
 
-Apache License 2.0. The panel includes the fonts Hubot Sans and JetBrains Mono under the SIL Open Font License, see `internal/panel/fonts`.
+Apache License 2.0. The panel includes the fonts Hubot Sans and JetBrains Mono under the SIL Open Font License, see `internal/panel/fonts`. Other sources are named in [NOTICE](NOTICE).

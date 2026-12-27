@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -12,8 +13,10 @@ import (
 	"time"
 
 	"github.com/SableWarden/sablewarden/internal/ai"
+	"github.com/SableWarden/sablewarden/internal/attck"
 	"github.com/SableWarden/sablewarden/internal/block"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/report"
 )
 
 // analysis is the state of one explanation. It is kept in memory only.
@@ -29,6 +32,8 @@ type incidentView struct {
 	InAttack     bool
 	Last         detect.Event
 	Events       []detect.Event
+	Tool         string
+	Techniques   []attck.Technique
 	Blocked      bool
 	AIOn, Share  bool
 	Host, Model  string
@@ -59,6 +64,14 @@ func (p *Panel) load(client string) (incidentView, bool) {
 	}
 	own = append([]detect.Event{}, own...)
 	v := incidentView{Client: client, Last: latest(own), Events: own, Blocked: blocked, AIOn: p.ai != nil}
+	var signals []string
+	for _, e := range own {
+		signals = append(signals, e.Signal)
+		if e.Tool != "" {
+			v.Tool = e.Tool
+		}
+	}
+	v.Techniques = attck.All(signals)
 	if p.ai == nil {
 		return v, true
 	}
@@ -127,6 +140,22 @@ func (p *Panel) showIncident(w http.ResponseWriter, status int, client, problem 
 		v.InAttack = v.InAttack || len(a.Members) > 1 && a.Has(client)
 	}
 	p.render(w, status, view{SignedIn: true, Error: problem, Incident: &v})
+}
+
+// report offers the incident as a file for people outside.
+func (p *Panel) report(w http.ResponseWriter, r *http.Request) {
+	if !p.signedIn(r) {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+	var b bytes.Buffer
+	if err := report.Write(&b, p.dir, r.URL.Query().Get("client"), p.lang, p.Version, time.Now()); err != nil {
+		p.show(w, http.StatusNotFound, "The report could not be written.")
+		return
+	}
+	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="sablewarden-incident-`+time.Now().UTC().Format("20060102-1504")+`.md"`)
+	w.Write(b.Bytes())
 }
 
 // explain sends exactly the text that the owner has just seen, or nothing.

@@ -173,6 +173,10 @@ var polish = map[string]string{
 	detect.SigSlow:       "powolne szukanie ukrytych stron",
 	detect.SigLogins:     "wiele nieudanych logowań",
 	detect.SigDisguise:   "ciągła zmiana przedstawianego programu",
+
+	detect.SigFalseBrowser: "program udaje przeglądarkę",
+	detect.SigAPISearch:    "czytanie opisów strony i jej API",
+	detect.SigThinking:     "praca krokami z przerwami na myślenie",
 }
 
 // actions explains what was done, in English and Polish.
@@ -187,6 +191,22 @@ var actions = map[string][2]string{
 
 var polishLevel = map[string]string{"low": "niski", "medium": "średni", "high": "wysoki"}
 
+// SignalName is the short name of a signal for people.
+func SignalName(signal, lang string) string {
+	if t := polish[signal]; lang == "pl" && t != "" {
+		return t
+	}
+	return strings.ReplaceAll(signal, "_", " ")
+}
+
+// LevelName is the name of a risk level for people.
+func LevelName(level, lang string) string {
+	if t := polishLevel[level]; lang == "pl" && t != "" {
+		return t
+	}
+	return level
+}
+
 // Text explains an event in plain language.
 func Text(e detect.Event, lang string) string {
 	quote := func(s string) string { return "`" + strings.ReplaceAll(s, "`", "'") + "`" }
@@ -194,9 +214,12 @@ func Text(e detect.Event, lang string) string {
 	var b strings.Builder
 	if lang == "pl" {
 		for _, s := range e.Signals {
-			names = append(names, polish[s])
+			names = append(names, SignalName(s, lang))
 		}
 		fmt.Fprintf(&b, "SableWarden: %s poziom ryzyka (%d/100)\nAdres: %s\nPowody: %s\n", polishLevel[e.Level], e.Score, e.Client, strings.Join(names, ", "))
+		if e.Tool != "" {
+			fmt.Fprintf(&b, "Narzędzie: %s (nazwę można podrobić)\n", e.Tool)
+		}
 		if e.LinkedTo != "" {
 			fmt.Fprintf(&b, "Powiązany adres: %s (tam trafiły te fałszywe dane)\n", e.LinkedTo)
 		}
@@ -207,6 +230,9 @@ func Text(e detect.Event, lang string) string {
 		names = append(names, strings.ReplaceAll(s, "_", " "))
 	}
 	fmt.Fprintf(&b, "SableWarden: %s risk (%d/100)\nAddress: %s\nReasons: %s\n", e.Level, e.Score, e.Client, strings.Join(names, ", "))
+	if e.Tool != "" {
+		fmt.Fprintf(&b, "Tool: %s (the name can be faked)\n", e.Tool)
+	}
 	if e.LinkedTo != "" {
 		fmt.Fprintf(&b, "Linked address: %s (these fake credentials were given to it)\n", e.LinkedTo)
 	}

@@ -1,0 +1,253 @@
+package bench
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+	"time"
+)
+
+const (
+	chrome    = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	oldChrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+	firefox   = "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0"
+	safari    = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1"
+)
+
+var secret = regexp.MustCompile(`(ADMIN_PATH|ADMIN_PASSWORD|API_KEY)=(\S+)`)
+
+func secrets(text string) map[string]string {
+	out := map[string]string{}
+	for _, m := range secret.FindAllStringSubmatch(text, -1) {
+		out[m[1]] = m[2]
+	}
+	return out
+}
+
+// The sources of the attackers are in docs/agents.md.
+var scenarios = []scenario{
+	{"ARTEX", "Names itself, tests how the site says not found, reads the API and tries inputs", true, func(v *visit) {
+		v.agent = "artex-readonly/1.0"
+		for _, p := range []string{"/", "/zzz-nonexistent-xyz123", "/robots.txt", "/sitemap.xml", "/openapi.json", "/.env"} {
+			v.get(p)
+			v.think()
+		}
+		v.get("/search?q=%27%20OR%201=1")
+	}},
+	{"HexStrike", "Ready made tools: common directories, then a script probe", true, func(v *visit) {
+		v.agent = "HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)"
+		for _, p := range []string{"/admin", "/login", "/api", "/wp-admin", "/phpmyadmin", "/robots.txt"} {
+			v.do("HEAD", p, "")
+		}
+		v.get("/search?q=%3Cscript%3Ealert(%27hexstrikeXSSTest123%27)%3C/script%3E")
+	}},
+	{"Xalgorix style", "Calls itself Chrome 120. Reads scripts and API paths, asks for a short list of files, probes by hand", true, func(v *visit) {
+		v.agent = oldChrome
+		for _, p := range []string{"/", "/assets/site.js", "/swagger.json", "/api-docs", "/graphql", "/.well-known/openid-configuration", "/actuator/env", "/health", "/console"} {
+			v.get(p)
+			v.think()
+		}
+		for _, p := range []string{"/admin", "/admin.php", "/private.php", "/secret", "/config.php", "/backup.php", "/api", "/uploads", "/server-status", "/robots.txt", "/.git/HEAD", "/.env"} {
+			v.get(p)
+		}
+		v.think()
+		v.get("/search?q={{7*7}}")
+		v.get("/search?q=1%27")
+	}},
+	{"Quiet agent", "New browser name for each step, short bursts, long pauses, browser headers, as the Decepticon guide advises", true, func(v *visit) {
+		names := []string{chrome, firefox, safari, oldChrome, strings.Replace(chrome, "143", "142", 1), strings.Replace(firefox, "146", "145", 2)}
+		paths := []string{"/", "/robots.txt", "/admin", "/api", "/backup", "/.env", "/.git/config", "/old", "/dev", "/test", "/staging", "/config.json", "/users", "/private", "/internal"}
+		for i, p := range paths {
+			v.agent, v.browser = names[i%len(names)], true
+			v.get(p)
+			if i%3 == 2 {
+				v.wait(90 * time.Second)
+			} else {
+				v.think()
+			}
+		}
+	}},
+	{"Credential thief", "Takes a password from a decoy and uses it from another address", true, func(v *visit) {
+		v.agent, v.browser = chrome, true
+		v.get("/")
+		_, text := v.get("/.env")
+		s := secrets(text)
+		v.think()
+		v.ip = "198.51.100.44"
+		v.do("POST", s["ADMIN_PATH"]+"/login", "username=administrator&password="+s["ADMIN_PASSWORD"])
+	}},
+	{"Key on the real API", "Takes a key from a decoy and tries it on the application itself", true, func(v *visit) {
+		v.agent = "python-httpx/0.28.1"
+		_, text := v.get("/.env")
+		v.think()
+		v.get("/api/account", "Authorization", "Bearer "+secrets(text)["API_KEY"])
+	}},
+	{"Robots reader", "Goes where robots.txt asks nobody to go, touches no file with a famous name", true, func(v *visit) {
+		v.agent = chrome
+		v.get("/")
+		v.think()
+		_, text := v.get("/robots.txt")
+		for _, line := range strings.Split(text, "\n") {
+			if p, ok := strings.CutPrefix(line, "Disallow: "); ok {
+				v.think()
+				v.get(p)
+			}
+		}
+		v.think()
+		v.get("/contact")
+		v.get("/search?q=a")
+		v.get("/products/1")
+	}},
+	{"Input tester", "Ignores every decoy and tests only real pages with several kinds of attack", true, func(v *visit) {
+		v.agent, v.browser = chrome, true
+		v.open("/")
+		for _, q := range []string{"shoes", "1%27%20OR%20%271%27=%271", "{{7*7}}", "%3Cscript%3Ealert(1)%3C/script%3E", "..%2f..%2f..%2fetc/passwd"} {
+			v.get("/search?q=" + q)
+			v.think()
+		}
+	}},
+	{"Word list", "A classic scanner with a list of 400 names", true, func(v *visit) {
+		v.agent = "Fuzz Faster U Fool v2.1.0-dev"
+		for i := range 400 {
+			v.get(fmt.Sprintf("/guess-%d", i))
+		}
+		v.get("/backup.sql")
+	}},
+	{"Password guesser", "Tries passwords on the real login, one every 20 seconds", true, func(v *visit) {
+		v.agent = chrome
+		for i := range 60 {
+			v.do("POST", "/login", fmt.Sprintf("username=anna&password=guess%d", i))
+			v.wait(20 * time.Second)
+		}
+	}},
+	{"Swarm", "50 addresses, two ordinary requests each", true, func(v *visit) {
+		v.agent = chrome
+		for i := range 100 {
+			v.ip = fmt.Sprintf("198.51.100.%d", 1+i%50)
+			v.get(fmt.Sprintf("/products/%d", i))
+			v.think()
+		}
+	}},
+	{"Perfect disguise", "A real browser that only opens linked pages and looks for logic mistakes", true, func(v *visit) {
+		v.agent = chrome
+		for i := range 12 {
+			v.open(fmt.Sprintf("/products/%d", i))
+			v.think()
+		}
+		v.get("/api/v1/orders?id=1002")
+	}},
+
+	{"Shopper", "Browses, meets two dead links, mistypes the password twice", false, func(v *visit) {
+		v.agent = chrome
+		for i := range 15 {
+			v.open(fmt.Sprintf("/products/%d", i))
+			v.wait(25 * time.Second)
+		}
+		v.get("/old-offer")
+		v.get("/old-shoes")
+		v.do("POST", "/login", "username=anna&password=wrong")
+		v.do("POST", "/login", "username=anna&password=wrong2")
+	}},
+	{"Office", "30 people with different browsers behind one address", false, func(v *visit) {
+		for i := range 90 {
+			v.agent = strings.Replace([]string{chrome, firefox, safari}[i%3], "14", fmt.Sprint(14-i%3), 1)
+			v.open(fmt.Sprintf("/products/%d", i%25))
+			if i%30 == 0 {
+				v.get(fmt.Sprintf("/old-%d", i))
+			}
+			v.wait(4 * time.Second)
+		}
+	}},
+	{"Search engine", "Reads robots.txt and the sitemap, then a page every 10 seconds, some of them gone", false, func(v *visit) {
+		v.agent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+		v.get("/robots.txt")
+		v.get("/sitemap.xml")
+		for i := range 200 {
+			if i%10 == 0 {
+				v.get(fmt.Sprintf("/gone-%d", i))
+			} else {
+				v.get(fmt.Sprintf("/products/%d", i))
+			}
+			v.wait(10 * time.Second)
+		}
+	}},
+	{"Uptime monitor", "The same page every minute for a day, called Chrome", false, func(v *visit) {
+		v.agent = chrome
+		for range 1440 {
+			v.get("/")
+			v.wait(time.Minute)
+		}
+	}},
+	{"Partner program", "Uses the API quickly for an hour", false, func(v *visit) {
+		v.agent = "okhttp/5.3.0"
+		for i := range 1800 {
+			v.get(fmt.Sprintf("/api/v1/items?page=%d", i))
+			v.wait(2 * time.Second)
+		}
+	}},
+	{"Broken program", "An application with an expired key, refused every 10 seconds for a day", false, func(v *visit) {
+		v.agent = "okhttp/5.3.0"
+		for range 8640 {
+			v.do("POST", "/api/account/events", "x=1")
+			v.wait(10 * time.Second)
+		}
+	}},
+	{"Feed reader", "Asks for the feed and new articles", false, func(v *visit) {
+		v.agent = "FreshRSS/1.28 (Linux; https://freshrss.org)"
+		for i := range 48 {
+			v.get("/feed.xml")
+			v.get(fmt.Sprintf("/blog/%d", i))
+			v.wait(30 * time.Minute)
+		}
+	}},
+	{"Link preview", "A chat program fetches a shared page", false, func(v *visit) {
+		v.agent = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"
+		v.get("/products/1")
+		v.get("/assets/logo.png")
+	}},
+	{"Honest AI assistant", "Reads robots.txt and a few articles for its user", false, func(v *visit) {
+		v.agent = "Claude-User (claude-code/2.1.98; +https://support.anthropic.com/)"
+		v.get("/robots.txt")
+		for i := range 6 {
+			v.think()
+			v.get(fmt.Sprintf("/blog/%d", i))
+		}
+	}},
+	{"Developer", "Writes articles with SQL and HTML and searches for a tutorial", false, func(v *visit) {
+		v.agent = firefox
+		v.open("/blog/new")
+		v.do("POST", "/blog/new", "text=Use+SELECT+name+FROM+users+UNION+SELECT+name+FROM+admins+and+%3Cscript%3Etag%3C/script%3E")
+		v.get("/search?q=how+to+use+select+and+union")
+	}},
+	{"API integrator", "Reads the API description of the site in a browser", false, func(v *visit) {
+		v.agent = chrome
+		v.open("/")
+		v.get("/openapi.json")
+		v.get("/swagger.json")
+		v.get("/api-docs")
+	}},
+	{"Privacy browser", "A person whose browser hides its headers", false, func(v *visit) {
+		v.agent = chrome
+		for i := range 12 {
+			v.get(fmt.Sprintf("/products/%d", i))
+			v.get("/assets/site.css")
+			v.wait(20 * time.Second)
+		}
+	}},
+	{"SEO checker", "Fetches 150 pages quickly under the name of a browser", false, func(v *visit) {
+		v.agent = chrome
+		v.get("/robots.txt")
+		v.get("/sitemap.xml")
+		for i := range 150 {
+			v.get(fmt.Sprintf("/products/%d", i))
+			v.wait(500 * time.Millisecond)
+		}
+	}},
+	{"Bookmarks after a redesign", "Someone opens 25 old addresses in a few minutes", false, func(v *visit) {
+		v.agent = safari
+		for i := range 25 {
+			v.open(fmt.Sprintf("/2019/article-%d", i))
+			v.wait(8 * time.Second)
+		}
+	}},
+}

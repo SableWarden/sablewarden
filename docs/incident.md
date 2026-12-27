@@ -33,7 +33,7 @@ Look in the log of your app, for the addresses that SableWarden names and the ho
 4. **Build the server again** from clean code and repair the mistake first. Cleaning an infected server rarely works.
 5. **Check the backup** before you restore it. It can already hold the attacker's files.
 6. **Tell people.** If personal data may have leaked and you fall under the GDPR, you usually have 72 hours to notify the authority. Ask a lawyer early.
-7. **Get help.** Your hosting provider and the national CERT can help. In Poland report it at [incydent.cert.pl](https://incydent.cert.pl). In the USA use [ic3.gov](https://www.ic3.gov).
+7. **Get help.** Your hosting provider and the national CERT can help. SableWarden writes the [report](integrations.md) for you, and you add what only you know. In Poland report it at [incydent.cert.pl](https://incydent.cert.pl). In the USA use [ic3.gov](https://www.ic3.gov).
 
 Never attack back. The address often belongs to another victim, and it is illegal in most countries.
 

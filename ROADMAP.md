@@ -31,7 +31,22 @@ Status: built, tested with simulated traffic only.
 * The Scout finds secret keys in JavaScript.
 * [Security guides for founders](docs/README.md).
 
-Next: a test against a real ARTEX run in a closed network.
+## v0.6: behaviour, not names
+
+Status: built, tested with simulated traffic only.
+
+* [Ten more attack agents](docs/agents.md) analysed, 28 tools known by name or mark.
+* New signals for agents that hide: false browsers, a search for the API description, pauses to think.
+* An optional trail from `robots.txt` to the decoy panel.
+* [Incident reports](docs/integrations.md) for a CERT, MITRE ATT&CK numbers, export as STIX, ECS and CSV.
+* [A repeatable measurement](docs/benchmark.md) with the attackers that we miss, and a [threat model](docs/threat-model.md).
+
+## Next
+
+[Why this direction](docs/direction.md)
+
+* Runs of real agents in a closed network.
+* Sharing proven attackers between installations that choose it.
 
 ## Rules for every AI feature
 
@@ -82,7 +97,22 @@ Stan: gotowe, sprawdzone tylko na symulowanym ruchu.
 * Zwiadowca znajduje tajne klucze w JavaScripcie.
 * [Poradniki dla founderów](docs/pl/README.md).
 
-Dalej: test z prawdziwym ARTEX w zamkniętej sieci.
+## v0.6: zachowanie, a nie nazwy
+
+Stan: gotowe, sprawdzone tylko na symulowanym ruchu.
+
+* Analiza [dziesięciu kolejnych agentów ataku](docs/pl/agents.md), 28 narzędzi znanych z nazwy lub śladu.
+* Nowe sygnały dla agentów, którzy się ukrywają: fałszywa przeglądarka, szukanie opisu API, przerwy na myślenie.
+* Opcjonalny trop z `robots.txt` do fałszywego panelu.
+* [Raporty o incydentach](docs/pl/integrations.md) dla CERT, numery MITRE ATT&CK, eksport do STIX, ECS i CSV.
+* [Powtarzalny pomiar](docs/pl/benchmark.md) razem z atakującymi, których nie widzimy, i [model zagrożeń](docs/pl/threat-model.md).
+
+## Dalej
+
+[Dlaczego ten kierunek](docs/pl/direction.md)
+
+* Uruchomienie prawdziwych agentów w zamkniętej sieci.
+* Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą.
 
 ## Zasady dla każdej funkcji AI
 
