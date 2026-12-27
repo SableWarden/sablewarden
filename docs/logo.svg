@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SableWarden">
+  <rect width="512" height="512" fill="#0A0A0A"/>
+  <g fill="#EDEDED" transform="translate(256 256) scale(1.08) translate(-256 -256)">
+    <path d="M256 112 360 170H152Z"/>
+    <path fill-rule="evenodd" d="M168 188H344V256H168ZM196 210V234H316V210Z"/>
+    <path d="M193 274H222L194 400H165Z"/>
+    <path d="M319 274H290L318 400H347Z"/>
+    <path d="M193 274H222L347 400H318Z"/>
+    <path d="M319 274H290L165 400H194Z"/>
+  </g>
+</svg>
