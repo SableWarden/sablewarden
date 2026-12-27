@@ -1,0 +1,42 @@
+# Security for founders
+
+[Polska wersja](pl/README.md) | [About SableWarden](../README.md)
+
+You built something and put it online. This is the short way to protect it, written for people who are not security experts. Everything here is free and works without SableWarden too.
+
+## Where to start
+
+| You want to | Read | Time |
+|---|---|---|
+| Do the most important things today | [Ten steps for today](start.md) | about an hour of work |
+| Protect a site or an app | [Your site](website.md) | 10 minutes |
+| Protect code, keys, accounts and AI tools | [Your project](project.md) | 10 minutes |
+| Know what to do when something happens | [When you are attacked](incident.md) | 5 minutes |
+| Understand AI attack agents | [ARTEX: what it does and how we defend](artex.md) | 15 minutes |
+| Check where our facts come from | [Sources](sources.md) | |
+
+## Why now
+
+AI agents do not know new tricks. They try the old ones without getting tired. Microsoft writes about ARTEX, the best known of them:
+
+> ARTEX does not introduce new attack techniques; it uses common, pre-existing penetration testing tools and techniques.
+
+[Microsoft, 25 November 2026](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/)
+
+That is good news. The basics still work, and most of them cost nothing. What changed is that "nobody will find my small project" is no longer a plan.
+
+## Pass it on
+
+Send a friend who has just launched something this text:
+
+> Before you get your first users, spend an hour on this: ten steps that stop the most common attacks, in plain language and free. https://github.com/SableWarden/sablewarden/blob/main/docs/start.md
+
+For the README of a project that uses SableWarden:
+
+```markdown
+Watched by [SableWarden](https://github.com/SableWarden/sablewarden), open source protection against AI attack agents.
+```
+
+**Do not put this on the protected site itself.** Decoys work best when a visitor does not expect them.
+
+Found a mistake, or is something hard to understand? Open an issue. A question from a beginner is as useful as a correction from an expert.

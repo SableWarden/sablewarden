@@ -5,6 +5,7 @@ package detect
 
 import (
 	"fmt"
+	"hash/maphash"
 	"net/netip"
 	"path"
 	"sort"
@@ -24,6 +25,11 @@ const (
 	SigErrors     = "many_missing_paths"
 	SigBreadth    = "many_distinct_paths"
 	SigRate       = "machine_speed"
+	SigProbe      = "attack_tool_probe"
+	SigPattern    = "attack_pattern"
+	SigSlow       = "slow_search"
+	SigLogins     = "many_failed_logins"
+	SigDisguise   = "changing_user_agent"
 )
 
 const (
@@ -32,6 +38,11 @@ const (
 	maxErrors    = 20
 	maxPaths     = 40
 	maxRequests  = 300
+	maxPatterns  = 3
+	slowErrors   = 60 // in an hour, so patient tools are noticed too
+	slowLogins   = 20 // in an hour
+	slowAgents   = 5  // different user agents among missing pages in an hour
+	slowPages    = 60 // pages in a minute that a suspicious visitor still gets
 	maxDecoys    = 4
 	maxOrigins   = 8
 	weakCeiling  = 79 // without strong evidence a visitor never reaches "high"
@@ -72,10 +83,32 @@ type Request struct {
 type client struct {
 	windowStart time.Time
 	requests    int
-	paths       map[string]struct{}
-	errors      map[string]struct{}
+	pages       int // requests without pictures, scripts and other assets
+	paths       set
+	errors      set
+	hour        hour
 	seen        time.Time
 	signals     map[string]*signal
+}
+
+// hour counts over a longer time than the window of a minute.
+type hour struct {
+	start          time.Time
+	errors, agents set
+	logins         int
+}
+
+// set holds hashes, so a visitor cannot fill the memory with long addresses.
+type set map[uint64]struct{}
+
+var seed = maphash.MakeSeed()
+
+// add counts s until there are limit different entries. It reports whether they are.
+func (h set) add(s string, limit int) bool {
+	if len(h) < limit {
+		h[maphash.String(seed, s)] = struct{}{}
+	}
+	return len(h) >= limit
 }
 
 type signal struct {
@@ -115,8 +148,9 @@ func Key(a netip.Addr) netip.Addr {
 func (e *Engine) Seen(r Request) {
 	e.update(r, func(c *client, now time.Time) []Event {
 		c.requests++
-		if !static(r.Path) && len(c.paths) < maxPaths {
-			c.paths[r.Path] = struct{}{}
+		if !Static(r.Path) {
+			c.pages++
+			c.paths.add(r.Path, maxPaths)
 		}
 		var out []Event
 		ua := strings.ToLower(r.UserAgent)
@@ -137,24 +171,81 @@ func (e *Engine) Seen(r Request) {
 
 // Status records the answer of the protected application.
 func (e *Engine) Status(r Request, status int) {
-	if status != 403 && status != 404 && status != 405 || static(r.Path) {
+	missing := (status == 403 || status == 404 || status == 405) && !Static(r.Path)
+	refused := status == 401 && r.Method == "POST"
+	if !missing && !refused {
 		return
 	}
-	e.update(r, func(c *client, now time.Time) []Event {
-		if len(c.errors) < maxErrors {
-			c.errors[r.Path] = struct{}{}
+	e.update(r, func(c *client, now time.Time) (out []Event) {
+		if refused {
+			if c.hour.logins++; c.hour.logins >= slowLogins {
+				out = c.add(out, now, SigLogins, 20, 0, "", fmt.Sprintf("%d or more refused logins in an hour", slowLogins))
+			}
+			return out
 		}
-		if len(c.errors) < maxErrors {
-			return nil
+		if c.errors.add(r.Path, maxErrors) {
+			out = c.add(out, now, SigErrors, 15, 0, "", fmt.Sprintf("%d or more missing or forbidden pages in a minute", maxErrors))
 		}
-		return c.add(nil, now, SigErrors, 15, 0, "", fmt.Sprintf("%d or more missing or forbidden pages in a minute", maxErrors))
+		if c.hour.errors.add(r.Path, slowErrors) {
+			out = c.add(out, now, SigSlow, 15, 0, "", fmt.Sprintf("%d or more missing or forbidden pages in an hour", slowErrors))
+		}
+		return c.disguise(out, now, r)
 	})
+}
+
+// disguise notices a visitor that searches for hidden pages under many names. People
+// behind one address also use many browsers, but they rarely all ask for missing pages.
+func (c *client) disguise(out []Event, now time.Time, r Request) []Event {
+	if c.hour.agents.add(r.UserAgent, slowAgents) {
+		out = c.add(out, now, SigDisguise, 20, 0, "", fmt.Sprintf("%d or more user agents asked for missing pages or decoys in an hour", slowAgents))
+	}
+	return out
+}
+
+// Content records marks of an attack tool and kinds of attack in a request. Anyone can
+// put them into a link, so they never count as proof.
+func (e *Engine) Content(r Request, probe string, kinds []string) {
+	if probe == "" && len(kinds) == 0 {
+		return
+	}
+	e.update(r, func(c *client, now time.Time) (out []Event) {
+		if probe != "" {
+			out = c.add(out, now, SigProbe, 40, 0, "", "sent the mark of an attack tool: "+probe)
+		}
+		for _, k := range kinds {
+			out = c.add(out, now, SigPattern, 20, 15, k, "tried an attack: "+k)
+		}
+		return out
+	})
+}
+
+// Slow returns how long a suspicious visitor who asks too fast should wait, or zero.
+// first is true once in a minute. A hostile page could make an innocent person's browser
+// open decoys, so the limit leaves enough room for a person. A credential that such a
+// page could have sent does not count at all.
+func (e *Engine) Slow(a netip.Addr) (wait time.Duration, first bool) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	c := e.clients[Key(a)]
+	if c == nil || c.pages <= slowPages {
+		return 0, false
+	}
+	total, now := 0, e.now()
+	for k, s := range c.signals {
+		if now.Sub(s.at) < signalTTL && k != SigCanaryWeak {
+			total += s.points
+		}
+	}
+	if total < mediumPoints {
+		return 0, false
+	}
+	return c.windowStart.Add(window).Sub(now), c.pages == slowPages+1
 }
 
 // Decoy records a visit to a fake resource.
 func (e *Engine) Decoy(r Request, name string) {
 	e.update(r, func(c *client, now time.Time) []Event {
-		return c.add(nil, now, SigDecoy, 40, 5, name, "opened the decoy "+name)
+		return c.disguise(c.add(nil, now, SigDecoy, 40, 5, name, "opened the decoy "+name), now, r)
 	})
 }
 
@@ -199,8 +290,11 @@ func (e *Engine) updateFrom(r Request, origin netip.Addr, fn func(*client, time.
 	}
 	c.seen = now
 	if now.Sub(c.windowStart) >= window {
-		c.windowStart, c.requests = now, 0
-		c.paths, c.errors = map[string]struct{}{}, map[string]struct{}{}
+		c.windowStart, c.requests, c.pages = now, 0, 0
+		c.paths, c.errors = set{}, set{}
+	}
+	if now.Sub(c.hour.start) >= time.Hour {
+		c.hour = hour{start: now, errors: set{}, agents: set{}}
 	}
 	for k, s := range c.signals {
 		if now.Sub(s.at) >= signalTTL {
@@ -255,8 +349,11 @@ func (c *client) add(out []Event, now time.Time, name string, points, extra int,
 			return out
 		}
 		limit := maxOrigins
-		if name == SigDecoy {
+		switch name {
+		case SigDecoy:
 			limit = maxDecoys
+		case SigPattern:
+			limit = maxPatterns
 		}
 		if len(s.items) >= limit {
 			return out
@@ -314,23 +411,8 @@ func Rank(level string) int {
 	return map[string]int{"low": 1, "medium": 2, "high": 3}[level]
 }
 
-// AgentUA knows the published markers of ARTEX. Forks change them, so they only add to
-// the behaviour.
-func AgentUA(ua string) bool {
-	ua = strings.ToLower(ua)
-	return strings.Contains(ua, "artex") || strings.HasPrefix(ua, "norma/") || strings.Contains(ua, "spa-api-recon")
-}
-
-func scannerUA(ua string) string {
-	for _, s := range []string{"nuclei", "sqlmap", "nikto", "wpscan", "gobuster", "feroxbuster", "ffuf", "dirbuster", "nmap scripting engine", "masscan", "zgrab"} {
-		if strings.Contains(ua, s) {
-			return s
-		}
-	}
-	return ""
-}
-
-func static(p string) bool {
+// Static reports whether the path looks like a picture, script or another asset.
+func Static(p string) bool {
 	switch strings.ToLower(path.Ext(p)) {
 	case ".css", ".js", ".mjs", ".map", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".mp4", ".webm":
 		return true

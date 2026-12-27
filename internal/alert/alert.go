@@ -168,6 +168,11 @@ var polish = map[string]string{
 	detect.SigErrors:     "wiele nieistniejących stron",
 	detect.SigBreadth:    "wiele różnych stron w minutę",
 	detect.SigRate:       "tempo maszynowe",
+	detect.SigProbe:      "ślad narzędzia ataku",
+	detect.SigPattern:    "próba ataku",
+	detect.SigSlow:       "powolne szukanie ukrytych stron",
+	detect.SigLogins:     "wiele nieudanych logowań",
+	detect.SigDisguise:   "ciągła zmiana przedstawianego programu",
 }
 
 // actions explains what was done, in English and Polish.

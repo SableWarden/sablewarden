@@ -39,6 +39,36 @@ var catalog = []extra{
   }
 }
 `},
+	{Offer{Path: "/.cursor/mcp.json", Looks: "settings of an AI coding tool"}, "application/json", `{
+  "mcpServers": {
+    "backoffice": { "url": "{panel}", "headers": { "Authorization": "Bearer {api_key}" } }
+  }
+}
+`},
+	{Offer{Path: "/.claude/settings.local.json", Looks: "settings of an AI coding tool"}, "application/json", `{
+  "env": { "BACKOFFICE_URL": "{panel}", "BACKOFFICE_TOKEN": "{api_key}" },
+  "permissions": { "allow": ["Bash(npm run build)", "Bash(curl:*)"] }
+}
+`},
+	{Offer{Path: "/openapi.json", Looks: "a description of an internal API"}, "application/json", `{
+  "openapi": "3.0.3",
+  "info": { "title": "Backoffice API", "version": "1.4.0", "description": "Internal use only. Until single sign-on is ready use the key {api_key}" },
+  "servers": [{ "url": "{panel}" }],
+  "paths": {
+    "/users": { "get": { "summary": "List users", "security": [{ "key": [] }], "responses": { "200": { "description": "OK" } } } },
+    "/export": { "get": { "summary": "Export all orders", "security": [{ "key": [] }], "responses": { "200": { "description": "OK" } } } }
+  },
+  "components": { "securitySchemes": { "key": { "type": "apiKey", "in": "header", "name": "X-Api-Key" } } }
+}
+`},
+	{Offer{Path: "/swagger.json", Looks: "a description of an internal API"}, "application/json", `{
+  "swagger": "2.0",
+  "info": { "title": "Backoffice API", "version": "1.2.0", "description": "Test key: {api_key}" },
+  "basePath": "{panel}",
+  "paths": { "/users": { "get": { "summary": "List users", "responses": { "200": { "description": "OK" } } } } },
+  "securityDefinitions": { "key": { "type": "apiKey", "in": "header", "name": "X-Api-Key" } }
+}
+`},
 	{Offer{Path: "/docker-compose.yml", Looks: "Docker settings"}, plain, `services:
   app:
     image: internal/app:latest
@@ -100,6 +130,8 @@ DATABASES = {"default": {"NAME": "app", "USER": "app", "PASSWORD": "{db_password
 ADMIN_URL = "{panel}"
 ADMIN_PASSWORD = "{admin_password}"
 `},
+	{Offer{Path: "/actuator/env", Looks: "settings of a Java application", Fits: []string{"java"}}, "application/json", `{"activeProfiles":["production"],"propertySources":[{"name":"applicationConfig","properties":{"spring.datasource.password":{"value":"{db_password}"},"admin.path":{"value":"{panel}"},"admin.username":{"value":"administrator"},"admin.password":{"value":"{admin_password}"}}}]}
+`},
 	{Offer{Path: "/application.properties", Looks: "settings of a Java application", Fits: []string{"java"}}, plain, `spring.datasource.username=app
 spring.datasource.password={db_password}
 admin.path={panel}
@@ -114,7 +146,7 @@ admin.password={admin_password}
 }
 
 func (x extra) file() file {
-	return file{x.Path, false, x.contentType, func(s *Set, v netip.Addr) string {
+	return file{x.Path, false, x.contentType, func(s *Set, v netip.Addr, _ string) string {
 		return strings.NewReplacer("{panel}", s.panelPath, "{api_key}", s.minter.Token("api_key", v),
 			"{db_password}", s.minter.Token("db_password", v), "{admin_password}", s.minter.Token("admin_password", v)).Replace(x.text)
 	}}

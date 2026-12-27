@@ -343,6 +343,13 @@ func (l *List) excepted(c netip.Addr) bool {
 	return false
 }
 
+// Exempt reports whether the owner or the rules say that this visitor must be let through.
+func (l *List) Exempt(c netip.Addr) bool {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.protected(c) || l.excepted(c)
+}
+
 // protected lists addresses that usually stand for many people at once. Blocking one of
 // them because of a missing trusted_proxies entry would lock out every visitor.
 func (l *List) protected(c netip.Addr) bool {

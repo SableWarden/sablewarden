@@ -63,7 +63,7 @@ func TestCanaryLinksAddresses(t *testing.T) {
 
 func TestSlowBrowsingAndAssetsAreQuiet(t *testing.T) {
 	e, got, now := setup(10)
-	for i := range 200 {
+	for i := range slowErrors - 1 {
 		r := req("192.0.2.1", fmt.Sprintf("/page-%d", i), "Mozilla/5.0")
 		e.Seen(r)
 		e.Status(r, 404)

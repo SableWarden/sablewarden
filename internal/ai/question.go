@@ -29,7 +29,10 @@ What the signals mean:
 - planted_credential_used: used a fake credential. This is proof of an attack.
 - planted_credential_unconfirmed: a fake credential appeared, but the visitor may be an innocent victim of a forged link.
 - ai_attack_tool_user_agent, scanner_user_agent: the name the client gave itself. It can be faked.
-- many_missing_paths, many_distinct_paths, machine_speed: behaviour of automated tools.
+- many_missing_paths, many_distinct_paths, machine_speed, slow_search: behaviour of automated tools.
+- changing_user_agent: searched for hidden pages under many names. Several people behind one address can cause it too.
+- attack_tool_probe, attack_pattern: the request held the mark of an attack tool or a common attack. It says nothing about success, and a forged link can cause it.
+- many_failed_logins: many refused logins, for example password guessing.
 
 The totals cover the whole period and are exact. Use them for every number and do not count the lists yourself, because the lists hold only a part of the findings. The action would_block means that blocking was switched off and nobody was blocked.
 
