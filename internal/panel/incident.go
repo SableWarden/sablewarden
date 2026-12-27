@@ -26,6 +26,7 @@ type analysis struct {
 
 type incidentView struct {
 	Client       string
+	InAttack     bool
 	Last         detect.Event
 	Events       []detect.Event
 	Blocked      bool
@@ -121,6 +122,9 @@ func (p *Panel) showIncident(w http.ResponseWriter, status int, client, problem 
 	if !ok {
 		p.show(w, http.StatusNotFound, "This visitor is no longer in the list.")
 		return
+	}
+	for _, a := range p.attacks() {
+		v.InAttack = v.InAttack || len(a.Members) > 1 && a.Has(client)
 	}
 	p.render(w, status, view{SignedIn: true, Error: problem, Incident: &v})
 }

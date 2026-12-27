@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Scout}}{{if .Running}}<meta http-equiv="refresh" content="3">{{else}}{{with .Consult}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{end}}{{end}}{{with .Decoys}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
+{{with .Attack}}{{with .Consult}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{end}}{{with .Incident}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Scout}}{{if .Running}}<meta http-equiv="refresh" content="3">{{else}}{{with .Consult}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{end}}{{end}}{{with .Decoys}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}{{with .Ask}}{{if .Running}}<meta http-equiv="refresh" content="3">{{end}}{{end}}
 <title>SableWarden</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
@@ -33,7 +33,8 @@
 </form>
 {{else}}
 {{with .Error}}<p class="error" role="alert">{{t .}}</p>{{end}}
-{{if .Incident}}{{template "incident" .Incident}}
+{{if .Attack}}{{template "attack" .Attack}}
+{{else if .Incident}}{{template "incident" .Incident}}
 {{else if .Ask}}{{template "ask" .Ask}}
 {{else if .Scout}}{{template "scout" .Scout}}
 {{else if .Decoys}}{{template "decoys" .Decoys}}
@@ -45,6 +46,22 @@
 <svg viewBox="0 0 958 60" preserveAspectRatio="none" role="img" aria-label="{{t "Findings in the last 24 hours"}}: {{.Findings}}">{{range .Bars}}<rect x="{{.X}}" y="{{.Y}}" width="8" height="{{.Height}}"{{with .Level}} class="{{.}}"{{end}}/>{{end}}</svg>
 <figcaption><span>{{.From.UTC.Format "15:04"}} UTC</span><span>{{t "Findings in the last 24 hours"}}: {{.Findings}}</span><span>{{t "now"}}</span></figcaption>
 </figure>{{end}}
+
+<section>
+<div class="head"><h2>{{t "Attacks"}}<span class="count">{{len .Attacks}}</span></h2></div>
+{{if .Attacks}}
+<table>
+<thead><tr><th>{{t "Risk"}}</th><th>{{t "Attack"}}</th><th>{{t "How far it got"}}</th><th>{{t "Addresses"}}</th><th>{{t "Last finding (UTC)"}}</th><th>{{t "State"}}</th></tr></thead>
+<tbody>{{range .Attacks}}<tr>
+<td><span class="level {{.Level}}">{{t .Level}}</span></td>
+<td><a href="/attack?client={{.ID}}">{{if gt (len .Members) 1}}{{t "Attack from several addresses"}}{{else}}{{t "Attack from one address"}}{{end}}</a><small class="ip">{{.ID}}</small></td>
+<td>{{template "stage" .Stage}}</td>
+<td data-label="{{t "Addresses"}}">{{len .Members}}</td>
+<td class="time">{{when .Last}}</td>
+<td>{{if .Going}}{{t "going on"}}{{else}}<span class="note">{{t "quiet for over an hour"}}</span>{{end}}</td>
+</tr>{{end}}</tbody></table>
+{{else}}<p class="empty">{{t "No attack at the moment. Findings that belong together appear here."}}</p>{{end}}
+</section>
 
 <section>
 <div class="head"><h2>{{t "Active blocks"}}<span class="count">{{len .Blocks}}</span></h2>
@@ -90,9 +107,52 @@
 </main>
 </body>
 </html>
+{{define "stage"}}{{if eq . 1}}{{t "Looks around"}}{{else if eq . 2}}{{t "Takes fake secrets"}}{{else}}{{t "Uses fake secrets"}}{{end}}{{end}}
+{{define "attack"}}
+<p><a href="/">{{t "Back"}}</a></p>
+<div class="head top"><div><h1>{{if gt (len .Members) 1}}{{t "Attack from several addresses"}}{{else}}{{t "Attack from one address"}}{{end}}</h1>
+<p class="lead">{{t "from"}} {{when .First}} {{t "to"}} {{when .Last}} UTC, {{if .Going}}{{t "going on"}}{{else}}{{t "quiet for over an hour"}}{{end}}</p></div>
+<span class="level {{.Level}}">{{t .Level}}</span></div>
+<ol class="stages" aria-label="{{t "How far it got"}}">{{range .Stages}}<li{{if .Reached}} class="reached"{{end}}{{if .Last}} aria-current="step"{{end}}>{{t .Name}}</li>{{end}}</ol>
+<section>
+<h2>{{t "What may come next"}}</h2>
+<p class="answer">{{t .Next}}</p>
+<p>{{t .Prepare}}</p>
+<p class="note">{{t "This forecast follows fixed rules about how automated attacks work. It is not certain."}}</p>
+</section>
+<section>
+<div class="head"><h2>{{t "Addresses"}}<span class="count">{{len .Members}}</span></h2>
+{{if .Targets}}<form method="post" action="/attack/block"><input type="hidden" name="client" value="{{.ID}}">{{range .Targets}}<input type="hidden" name="target" value="{{.}}">{{end}}<button class="main">{{t "Block all for 1 hour"}}</button></form>{{end}}</div>
+<table>
+<thead><tr><th>{{t "Risk"}}</th><th>{{t "Address"}}</th><th>{{t "Why it belongs here"}}</th><th>{{t "First and last finding (UTC)"}}</th><th></th></tr></thead>
+<tbody>{{range .Shown}}<tr>
+<td><span class="level {{.Level}}">{{t .Level}} {{.Score}}</span></td>
+<td class="ip"><a href="/incident?client={{.Client}}">{{.Client}}</a></td>
+<td>{{t .Why}}</td>
+<td class="time">{{when .First}}<br>{{when .Last}}</td>
+<td class="act">{{if .Blocked}}{{t "blocked"}}{{end}}</td>
+</tr>{{end}}</tbody></table>
+{{if .Hidden}}<p class="note">{{t "More addresses:"}} {{.Hidden}}</p>{{end}}
+{{if .Targets}}<p class="note">{{t "This blocks the addresses in this table that are not blocked yet. Other people may share an address."}}</p>{{end}}
+</section>
+<section>
+<h2>{{t "Course of the attack"}}</h2>
+{{if .Earlier}}<p class="note">{{t "Earlier findings not shown:"}} {{.Earlier}}</p>{{end}}
+<table>
+<thead><tr><th>{{t "Time (UTC)"}}</th><th>{{t "Address"}}</th><th>{{t "Finding"}}</th><th>{{t "Request"}}</th></tr></thead>
+<tbody>{{range .Timeline}}<tr>
+<td class="time">{{.Time.UTC.Format "2006-01-02 15:04:05"}}</td>
+<td class="ip">{{.Client}}</td>
+<td>{{t .Signal}}{{with .LinkedTo}}<small>{{t "linked to"}} {{.}}</small>{{end}}</td>
+<td class="request">{{.Method}} {{.Path}}</td>
+</tr>{{end}}</tbody></table>
+</section>
+{{with .Consult}}{{template "consult" .}}{{end}}
+{{end}}
 {{define "incident"}}
 <p><a href="/">{{t "Back"}}</a></p>
 <div class="head top"><h1>{{.Client}}</h1><span class="level {{.Last.Level}}">{{t .Last.Level}} {{.Last.Score}}{{if .Blocked}}, {{t "blocked"}}{{end}}</span></div>
+{{if .InAttack}}<p class="suggest">{{t "Part of an attack"}}: <a href="/attack?client={{.Client}}">{{t "show the whole attack"}}</a></p>{{end}}
 <section>
 <h2>{{t "What happened"}}</h2>
 <table>
@@ -197,9 +257,15 @@
 {{else}}
 {{with .Problem}}<p class="error" role="alert">{{t .}}</p>{{end}}
 {{with .Reply}}{{range .Paragraphs}}<p class="answer">{{.}}</p>{{end}}<p class="note">{{t "The AI can be wrong. The results above come from fixed rules, not from the AI."}}</p>{{end}}
+{{with .Forecast}}<p class="answer">{{.Summary}}</p>
+<p>{{t "Probable next step"}}: <strong>{{t .Next}}</strong>. {{.Why}}</p>
+{{if .Prepare}}<h3>{{t "How to prepare"}}</h3><ol>{{range .Prepare}}<li>{{.}}</li>{{end}}</ol>{{end}}
+{{if $.Stale}}<p class="note">{{t "There are newer findings than this explanation covers."}}</p>{{end}}
+<p class="note">{{t "The AI can be wrong, and an attacker can try to mislead it. The score comes from fixed rules, not from the AI."}}</p>{{end}}
+{{with .Note}}<p class="note">{{t .}}</p>{{end}}
 <details open><summary>{{t "This text will be sent to"}} {{.Host}}, {{t "model"}} {{.Model}}</summary><pre tabindex="0">{{.Text}}</pre></details>
 <details><summary>{{t "Fixed instructions for the model"}}</summary><pre tabindex="0">{{.Instructions}}</pre></details>
-<form method="post" action="{{.Action}}"><input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{t .Label}}</button></form>
+<form method="post" action="{{.Action}}">{{with .Subject}}<input type="hidden" name="subject" value="{{.}}">{{end}}<input type="hidden" name="digest" value="{{.Digest}}"><button class="main">{{t .Label}}</button></form>
 {{end}}
 </section>
 {{end}}

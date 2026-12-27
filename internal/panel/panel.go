@@ -15,6 +15,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -97,6 +98,9 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("GET /{$}", p.home)
 	mux.HandleFunc("GET /incident", p.incident)
 	mux.HandleFunc("POST /explain", p.explain)
+	mux.HandleFunc("GET /attack", p.attackPage)
+	mux.HandleFunc("POST /attack/block", p.blockAttack)
+	mux.HandleFunc("POST /attack/ai", p.foresee)
 	mux.HandleFunc("GET /ask", p.askPage)
 	mux.HandleFunc("POST /ask/preview", p.preview)
 	mux.HandleFunc("POST /ask", p.ask)
@@ -205,7 +209,9 @@ func (p *Panel) Record(e detect.Event) {
 	}
 	h := append(p.recent[e.Client], e)
 	if len(h) > maxHistory {
-		h = append([]detect.Event{}, h[len(h)-maxHistory:]...)
+		// The link between two addresses must not be pushed out by later noise.
+		drop := slices.IndexFunc(h[:maxHistory], func(e detect.Event) bool { return e.LinkedTo == "" })
+		h = slices.Delete(slices.Clone(h), max(drop, 0), max(drop, 0)+1)
 	}
 	p.recent[e.Client] = h
 }
@@ -276,6 +282,8 @@ type view struct {
 	Blocks      []block.Block
 	Exceptions  []block.Exception
 	Recent      []row
+	Attacks     []attackRow
+	Attack      *attackView
 	Incident    *incidentView
 	Ask         *askView
 	Scout       *scoutView
@@ -304,6 +312,7 @@ func (p *Panel) show(w http.ResponseWriter, status int, problem string) {
 	for _, b := range v.Blocks {
 		blocked[b.Client.String()] = true
 	}
+	v.Attacks = p.attackRows()
 	p.mu.Lock()
 	trace := p.trace(time.Now())
 	v.Trace = &trace
@@ -323,7 +332,7 @@ func (p *Panel) render(w http.ResponseWriter, status int, v view) {
 		v.Page = "decoys"
 	case v.Ask != nil:
 		v.Page = "ask"
-	case v.Incident == nil:
+	case v.Incident == nil && v.Attack == nil:
 		v.Page = "home"
 	}
 	v.Lang, v.AIOn, v.PlanOn = p.lang, p.ai != nil, p.planning != nil
@@ -347,6 +356,96 @@ var polish = map[string]string{
 	"Decoys": "Przynęty",
 
 	"Overview": "Przegląd",
+
+	"Attacks": "Ataki",
+
+	"Attack": "Atak",
+
+	"Attack from one address": "Atak z jednego adresu",
+
+	"Attack from several addresses": "Atak z wielu adresów",
+
+	"No attack at the moment. Findings that belong together appear here.": "Brak ataków. Tutaj pojawią się zdarzenia, które do siebie należą.",
+
+	"This attack is no longer in the list.": "Tego ataku nie ma już na liście.",
+
+	"Part of an attack": "Część ataku",
+
+	"show the whole attack": "pokaż cały atak",
+
+	"Addresses": "Adresy",
+
+	"How far it got": "Jak daleko zaszedł",
+
+	"State": "Stan",
+
+	"going on": "trwa",
+
+	"quiet for over an hour": "cisza od ponad godziny",
+
+	"from": "od",
+
+	"to": "do",
+
+	"Looks around": "Rozgląda się",
+
+	"Takes fake secrets": "Zabiera fałszywe hasła",
+
+	"Uses fake secrets": "Używa fałszywych haseł",
+
+	"What may come next": "Co może być dalej",
+
+	"It will probably look for files with secrets.": "Prawdopodobnie poszuka plików z hasłami.",
+
+	"It will probably try the passwords it found, maybe from another address.": "Prawdopodobnie wypróbuje znalezione hasła, może z innego adresu.",
+
+	"It will probably look for another way in, maybe from a new address.": "Prawdopodobnie poszuka innej drogi, może z nowego adresu.",
+
+	"Use Check my site to make sure that no real file is exposed.": "Użyj opcji Sprawdź stronę, żeby upewnić się, że żaden prawdziwy plik nie jest widoczny.",
+
+	"Those passwords are fake. Make sure that your real ones are not in a public file and that logins use a second factor.": "Te hasła są fałszywe. Upewnij się, że prawdziwych nie ma w publicznym pliku, a logowanie wymaga drugiego składnika.",
+
+	"Block all its addresses and check the logs of your application for logins you do not recognise.": "Zablokuj wszystkie jego adresy i poszukaj w logach aplikacji logowań, których nie rozpoznajesz.",
+
+	"This forecast follows fixed rules about how automated attacks work. It is not certain.": "Ta prognoza wynika ze stałych reguł o tym, jak działają automatyczne ataki. Nie jest pewna.",
+
+	"Why it belongs here": "Dlaczego tu należy",
+
+	"same_planted_credential": "to samo podłożone hasło (dowód)",
+
+	"same_attack_tool": "to samo narzędzie ataku (prawdopodobne)",
+
+	"same_network_and_program": "ta sama sieć i program (prawdopodobne)",
+
+	"only_address": "jedyny adres",
+
+	"First and last finding (UTC)": "Pierwsze i ostatnie zdarzenie (UTC)",
+
+	"Block all for 1 hour": "Zablokuj wszystkie na 1 godzinę",
+
+	"This blocks the addresses in this table that are not blocked yet. Other people may share an address.": "Blokuje adresy z tej tabeli, które nie są jeszcze zablokowane. Z jednego adresu mogą korzystać też inne osoby.",
+
+	"More addresses:": "Więcej adresów:",
+
+	"Course of the attack": "Przebieg ataku",
+
+	"Earlier findings not shown:": "Wcześniejsze zdarzenia, których tu nie ma:",
+
+	"Forecast by the AI": "Prognoza AI",
+
+	"Probable next step": "Prawdopodobny następny krok",
+
+	"How to prepare": "Jak się przygotować",
+
+	"more_scanning": "dalsze skanowanie",
+
+	"search_for_secrets": "szukanie plików z hasłami",
+
+	"try_stolen_passwords": "próba użycia zabranych haseł",
+
+	"return_from_new_address": "powrót z nowego adresu",
+
+	"stop": "koniec ataku",
 
 	"Menu": "Menu",
 

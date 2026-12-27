@@ -33,7 +33,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
-const version = "0.4.2"
+const version = "0.4.3"
 
 const usage = `SableWarden watches a site for AI attack agents and scanners. It only watches,
 unless you turn on automatic blocking.

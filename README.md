@@ -81,6 +81,22 @@ ssh -L 9090:127.0.0.1:9090 you@your-server
 
 The panel speaks plain HTTP, so do not publish it on the internet. Change the address with `SABLEWARDEN_PANEL`, or set it to `off`.
 
+### Attacks from many addresses
+
+Attack tools often change their address. The Watcher joins findings that belong together, so you see one attack instead of many visitors: how far it got, its course step by step and what usually comes next. One click blocks all its addresses for an hour.
+
+| Reason to join two addresses | Certainty |
+|---|---|
+| One used a planted credential that was given to the other | proof |
+| Both name the same AI attack tool, less than an hour apart | probable |
+| Same network and same program, less than an hour apart | probable |
+
+* The reason is shown beside each address. Read it before you block, because other people may share an address.
+* A credential that a forged link could have sent never joins a visitor to an attack.
+* The Watcher blocks nobody by itself. The automatic blocks above still need strong evidence.
+* The forecast comes from fixed rules and needs no AI. A connected model can describe the attack and give its own forecast, chosen from a fixed list. You see the exact text before it is sent.
+* It uses the last 12 findings of up to 200 recent visitors.
+
 ## Check your own site
 
 The Scout looks at your site from the outside and lists common mistakes: files with secrets, a public Git folder or backup, open debugging pages, missing security headers, unsafe login cookies, weak HTTPS and PHP versions without security updates. Each result says what to do. The next run shows what is new and what was repaired.
@@ -172,6 +188,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 
 * Tested with simulated visitors only, not against a real ARTEX run.
 * An agent that opens no decoy and moves slowly is not noticed.
+* An attacker who changes the address and the program, and uses no planted credential, appears as separate visitors.
 * Many people behind one address (an office, a mobile network) share one score.
 * Planted credentials are searched only in the first 64 KB of a body, and not in compressed bodies.
 * SableWarden is one more part that can fail between visitors and your site. Try it on a test site first.
