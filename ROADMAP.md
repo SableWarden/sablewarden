@@ -74,7 +74,8 @@ Status: first version built, tested in the engine of Cloudflare and on one real 
 
 * [A Worker in front of the app](docs/cloudflare-workers.md) with decoys, planted passwords, detection, blocks and alerts.
 * Tests that compare its decisions with the main program.
-* Later: a panel, password guessing and the search for hidden pages.
+* A page with the last findings and blocks, only for the owner.
+* Later: reports, password guessing and the search for hidden pages.
 
 ## Skills for coding assistants
 

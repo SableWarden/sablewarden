@@ -8,6 +8,7 @@ import { Decoys, words } from "./decoy.js";
 import * as detect from "./detect.js";
 import { format, parse, touches, visitor } from "./ip.js";
 import { Look } from "./look.js";
+import { opens, page } from "./page.js";
 import { atLeast } from "./record.js";
 import { stop } from "./stop.js";
 
@@ -72,6 +73,7 @@ class Guard {
 
 		const { events, until } = await env.VISITORS.get(env.VISITORS.idFromName(q.client)).report(q, steps);
 		for (const e of events) console.log(JSON.stringify(e));
+		if (events.length > 0 && this.config.key) ctx.waitUntil(site(env).remember(events).catch((e) => console.error("the findings were not kept:", e.message)));
 		const loud = events.filter((e) => atLeast(e.level, this.config.level));
 		if (loud.length > 0 && hasChannel(env)) ctx.waitUntil(site(env).alert(loud));
 		if (until && this.blocks.get(q.client) !== until) {
@@ -128,6 +130,8 @@ const text = async (request) => {
 // returns nothing, and the request goes on to the application.
 async function inspect(request, env, ctx, app) {
 	const url = new URL(request.url);
+	const config = url.pathname.startsWith("/.sablewarden/") ? read(env) : {};
+	if (await opens(request, url, config.key)) return page(() => site(env).overview(), config);
 	const reads = request.method === "GET" || request.method === "HEAD";
 	if (reads && detect.isStatic(url.pathname) && url.search === "" && !unusual.test(url.pathname)) return null;
 	const address = parse(request.headers.get("CF-Connecting-IP") ?? "");

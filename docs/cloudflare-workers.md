@@ -14,7 +14,7 @@ Does your app run on Cloudflare Workers, or do you have no Linux server for Sabl
 | Attack tools, SQL injection and other attacks | yes | yes |
 | Blocking of proven attackers | yes | yes |
 | Alerts to Discord, Telegram or a webhook | yes | yes |
-| Panel and reports | yes | not yet, findings are in the logs |
+| Panel and reports | yes | [a page with the last findings](#see-the-findings), no reports yet |
 | Password guessing, search for hidden pages | yes | not yet |
 | Floods | yes | use [the rule at Cloudflare](cloudflare.md) |
 
@@ -75,6 +75,30 @@ npx wrangler secret put ALERT_WEBHOOK
 
 For Telegram set two: `TELEGRAM_TOKEN` and `TELEGRAM_CHAT`.
 
+## See the findings
+
+One page shows the last findings and the active blocks. It only reads and is off until you give it a key.
+
+1. Make a key:
+
+```bash
+node -e "console.log(crypto.randomUUID())"
+```
+
+2. Save it. The command asks for the value:
+
+```bash
+npx wrangler secret put FINDINGS_KEY
+```
+
+3. Open `https://example.com/.sablewarden/YOUR-KEY` with your own domain and key.
+
+With a wrong key your own app answers, so a stranger does not learn that the page exists.
+
+* **The address is the password.** Anybody who has it sees the page, with the addresses of your visitors. Do not send it to anybody. It stays in the history of your browser and in your logs at Cloudflare.
+* **Did somebody else see it?** Save a new key with the same command. The old address stops working.
+* The page keeps the last 50 serious findings and the last 50 others, for up to 7 days.
+
 ## Settings
 
 They are in `wrangler.jsonc`, under `vars`. Deploy again after a change.
@@ -109,7 +133,7 @@ Only suspicious requests use the memory (Durable Objects), and with `BLOCKING` o
 * A block works at once where the attack came in. Other data centres of Cloudflare learn about it within about two minutes, or at the next attack.
 * Pictures and styles are not checked, to save the limit.
 * The same rules protect innocent people as on a server: a link or a hostile page cannot get a visitor blocked, and search engines, private addresses and Cloudflare are never blocked. To confirm a search engine, the Worker asks Cloudflare's DNS about the address before a block.
-* Memory about a visitor ends about an hour after their last suspicious step, or with the block. The list of the last blocks and alerts stays until new ones replace it.
+* Memory about a visitor ends about an hour after their last suspicious step, or with the block. The list of the last blocks and alerts stays until new ones replace it. With `FINDINGS_KEY` set, findings are kept too. The page does not show them after 7 days, and they are deleted with the next finding.
 * Cloudflare's own firewall stands before every Worker. It refused some of our attacks by itself, for example a request from sqlmap and one for `/wp-config.php.bak`. SableWarden does not see those.
 
 ## What we measured
@@ -126,5 +150,6 @@ On 28 December 2026 we put it in front of one real site, a Worker with a custom 
 | Two different SQL injections from one program | Blocked |
 | A visitor with the headers of a browser, at the same time | Never refused |
 | After the block ended | Everybody was let in again |
+| Alerts to Discord | Three attacks gave three messages, and a repeated one gave no second message |
 
-Not measured: a long run, much traffic, alerts, the cost and an app on an ordinary server.
+Not measured: a long run, much traffic, the cost and an app on an ordinary server.

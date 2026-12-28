@@ -13,6 +13,7 @@ const hour = 3600e3;
 const day = 24 * hour;
 const maxBlocks = 100;
 const maxNear = 20; // blocks in one network
+const maxFindings = 50; // of each kind
 const certain = "planted_credential_used";
 
 const never = data.block.never.map(range);
@@ -57,6 +58,25 @@ export class Site extends DurableObject {
 		blocks.push({ client, until, reason, since: Date.now() });
 		await this.ctx.storage.put("blocks", blocks);
 		return true;
+	}
+
+	// remember keeps the last findings for the page of the owner. Serious ones have a list
+	// of their own, so that nobody can push them out with many small ones.
+	async remember(events) {
+		const kept = await this.kept();
+		for (const e of events) (e.level === "high" ? kept.high : kept.other).push(e);
+		await this.ctx.storage.put("findings", { high: kept.high.slice(-maxFindings), other: kept.other.slice(-maxFindings) });
+	}
+
+	async kept() {
+		const { high, other } = (await this.ctx.storage.get("findings")) ?? { high: [], other: [] };
+		const fresh = (e) => Date.now() - Date.parse(e.time) < 7 * day;
+		return { high: high.filter(fresh), other: other.filter(fresh) };
+	}
+
+	async overview() {
+		const { high, other } = await this.kept();
+		return { blocks: await this.active(), findings: [...high, ...other].sort((a, b) => (a.time < b.time ? 1 : -1)) };
 	}
 
 	async alert(events) {
