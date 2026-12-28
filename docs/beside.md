@@ -83,7 +83,7 @@ The idea comes from research. In [A Gingerbread House for LLM Agents](https://ar
 * A `location` with its own `auth_request`, `mirror` or `error_page` does not inherit the settings above. With its own `error_page` a blocked visitor gets a plain 403 and never the copy.
 * A `server` block with its own `access_log` needs the line from the http part too. SableWarden warns when it gets no statuses.
 * nginx reads a whole body before it passes the request on, so streaming uploads are not streamed any more.
-* If SableWarden hangs instead of stopping, each request waits up to 0.3 seconds for it.
+* If SableWarden hangs instead of stopping, each request waits up to 0.3 seconds for it, and up to 0.6 seconds around forms.
 
 ## What we measured
 
