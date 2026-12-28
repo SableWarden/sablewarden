@@ -4,7 +4,7 @@
 
 Does your app run on Cloudflare Workers, or do you have no Linux server for SableWarden? This is a small version that runs at Cloudflare itself. It stands in front of your app, shows decoys to attackers, recognises them and can block them. The free plan is enough to start.
 
-> This version is new. We tested it on our computers in the same engine that Cloudflare uses, and compared its decisions with the main program. It has not run on a real account yet. Start with blocking off and look at the logs.
+> This version is new and needs more tests. We compared its decisions with the main program and ran it on one real site, [with these results](#what-we-measured). Start with blocking off and look at the logs. [Help us test it](https://github.com/SableWarden/sablewarden/issues/30)
 
 ## What it does
 
@@ -44,9 +44,11 @@ npm ci
 npx wrangler deploy
 ```
 
-If the domain already leads to your Worker, Cloudflare may refuse the same route. Remove the route or custom domain from your app first. When your app used a custom domain, give one to SableWarden instead: `"routes": [{ "pattern": "example.com", "custom_domain": true }]`.
+**Does your app have a custom domain?** Leave it as it is. A route goes before a custom domain, so SableWarden gets the requests first and nothing changes in your DNS or in your app. **Does your app have the same route?** Cloudflare may refuse it. Remove it from your app first.
 
-5. **Check it.** Open your site. It must work as before. Then open `/.env` on your domain. You should see a settings file with fake passwords. The finding is in the dashboard, in the logs of the Worker `sablewarden`.
+5. **Check it.** Open your site. It must work as before. Then open `/.env` on your domain. You should see a settings file with fake passwords. The finding is in the dashboard, in the logs of the Worker `sablewarden`. Do you see your own page for missing files? Wait a minute and try again, because a new route needs a moment to reach all of Cloudflare.
+
+**To undo everything,** run `npx wrangler delete`. Your site then answers as before.
 
 ## Close the side door
 
@@ -108,3 +110,21 @@ Only suspicious requests use the memory (Durable Objects), and with `BLOCKING` o
 * Pictures and styles are not checked, to save the limit.
 * The same rules protect innocent people as on a server: a link or a hostile page cannot get a visitor blocked, and search engines, private addresses and Cloudflare are never blocked. To confirm a search engine, the Worker asks Cloudflare's DNS about the address before a block.
 * Memory about a visitor ends about an hour after their last suspicious step, or with the block. The list of the last blocks and alerts stays until new ones replace it.
+* Cloudflare's own firewall stands before every Worker. It refused some of our attacks by itself, for example a request from sqlmap and one for `/wp-config.php.bak`. SableWarden does not see those.
+
+## What we measured
+
+On 28 December 2026 we put it in front of one real site, a Worker with a custom domain on the free plan. One site and a few minutes are an example, not a proof.
+
+| Test | Result |
+|---|---|
+| The site before and after | The home page had the same size and headers. Scripts, the logo and `robots.txt` loaded |
+| Five decoy files | Four answered, one was refused by Cloudflare first |
+| A planted password used from another address | Noticed, with the address that took it |
+| Blocking on: the address that used it | Refused within about a second |
+| Blocking on: the address that took it, in another data centre | Refused after 33 seconds |
+| Two different SQL injections from one program | Blocked |
+| A visitor with the headers of a browser, at the same time | Never refused |
+| After the block ended | Everybody was let in again |
+
+Not measured: a long run, much traffic, alerts, the cost and an app on an ordinary server.
