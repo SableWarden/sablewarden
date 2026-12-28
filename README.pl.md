@@ -56,7 +56,7 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 | Kilka rodzajów ataku w żądaniach, na przykład SQL injection | 20, potem 15 za każdy kolejny rodzaj, najwyżej 50 |
 | Ślad narzędzia ataku w adresie lub nagłówku | 40 |
 | User agent skanera | 20 |
-| 20 odrzuconych logowań w godzinę (status 401) | 20, a od 50 na stronie logowania 50 |
+| 20 odrzuconych logowań w godzinę ([także bez statusu 401](docs/pl/logins.md)) | 20, a od 50 na stronie logowania 50 |
 | 5 user agentów przy nieistniejących stronach i przynętach w godzinę | 20 |
 | 5 stron w godzinę dla programu, który podaje się za nowoczesną przeglądarkę (wymaga HTTPS i zaufanego proxy) | 15 |
 | 3 pliki opisujące stronę lub jej API w 5 minut | 15 |

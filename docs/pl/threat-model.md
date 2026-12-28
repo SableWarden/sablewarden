@@ -14,7 +14,7 @@ Stoi przed aplikacją webową, wcześnie zauważa atakujących i zachowuje dowod
 | Narzędzie do SQL injection | Tak | Po dwóch różnych próbach, jeśli blokowanie jest włączone |
 | Agent, który ukrywa nazwę | Zwykle, przez przynęty lub zachowanie | Po dwóch atakach na serwer, jeśli zdradzi, że jest programem, albo gdy użyje podłożonych danych |
 | Złodziej podłożonych danych | Tak, także z innego adresu | Tak, jeśli blokowanie jest włączone |
-| Powolne zgadywanie haseł na prawdziwym logowaniu | Tak, od 20 odrzuconych logowań w godzinę | Nie, ustaw limit w aplikacji |
+| Powolne zgadywanie haseł na prawdziwym logowaniu | Tak, od 20 odrzuconych logowań w godzinę, jeśli [rozpoznamy odpowiedź aplikacji](logins.md) | Nie, ustaw limit w aplikacji |
 | Jeden atak rozłożony na bardzo wiele adresów | Tylko przy wspólnych danych lub nazwie narzędzia | Nie |
 | Człowiek lub agent z prawdziwą przeglądarką, który nie dotyka niczego podejrzanego | Nie | Nie |
 | Zalew z jednego adresu | Tak | Tak, jeśli blokowanie jest włączone |

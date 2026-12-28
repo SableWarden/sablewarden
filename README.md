@@ -56,7 +56,7 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | Several kinds of attack in requests, such as SQL injection | 20, then 15 for each further kind, at most 50 |
 | Mark of an attack tool in an address or header | 40 |
 | Scanner user agent | 20 |
-| 20 refused logins in an hour (status 401) | 20, or 50 from 50 of them on a login page |
+| 20 refused logins in an hour ([also without status 401](docs/logins.md)) | 20, or 50 from 50 of them on a login page |
 | 5 user agents among missing pages and decoys in an hour | 20 |
 | 5 pages in an hour from a program that calls itself a modern browser (needs HTTPS and a trusted proxy) | 15 |
 | 3 files that describe the site or its API in 5 minutes | 15 |

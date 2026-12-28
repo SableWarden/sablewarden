@@ -150,7 +150,7 @@ Source: [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/11/25/wha
 
 **Your task.** Limit attempts for each account in your app, and use two step login.
 
-**What we do not stop.** The two quotes show both sides: the tool can be careful, and its users can be reckless. We count only answers with status 401, and one guess from each of many addresses is not noticed.
+**What we do not stop.** The two quotes show both sides: the tool can be careful, and its users can be reckless. We count only [answers that we recognise as a refused login](logins.md), and one guess from each of many addresses is not noticed.
 
 ## 9. It reads your frontend
 

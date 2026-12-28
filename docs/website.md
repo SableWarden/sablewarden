@@ -7,7 +7,7 @@ How a site or an app usually gets broken into, and what to do about it. The last
 | Attack, in plain words | What you do | SableWarden |
 |---|---|---|
 | **Someone opens another person's data** by changing a number in the address | On the server, check in every request that the record belongs to the signed in user. This is one of the most common serious mistakes. | Cannot see it. Only your code knows who owns what. |
-| **Someone guesses passwords** | Limit attempts per account and per address, offer two step login, and require it for admins. | Reports 20 refused logins in an hour, if your app answers them with status 401. |
+| **Someone guesses passwords** | Limit attempts per account and per address, offer two step login, and require it for admins. | Reports 20 refused logins in an hour. [Which answers of your app it recognises](logins.md) |
 | **Someone finds a forgotten file** such as `.env`, a backup or `.git` | Publish only the build folder. Keep secrets outside it. | The Scout finds your real files. Decoys show who is looking. |
 | **Text from a form becomes a command** (SQL injection, command injection) | Use the parameters of your database library, never join text into a query. Never pass user input to a shell. | Reports common attempts. With `-block` it stops a program after two of them, but the mistake stays until you repair it. |
 | **Text from a user runs in another browser** (XSS) | Let the framework escape text. Avoid `dangerouslySetInnerHTML` and `v-html`. Add a Content Security Policy. | The Scout checks the policy. Attempts in addresses are reported. |

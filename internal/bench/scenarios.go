@@ -130,6 +130,13 @@ var scenarios = []scenario{
 			v.wait(20 * time.Second)
 		}
 	}},
+	{"Password guesser, quiet login", "The same on a login that shows its form again with status 200", attacker, func(v *visit) {
+		v.agent = chrome
+		for i := range 60 {
+			v.do("POST", "/signin", fmt.Sprintf("username=anna&password=guess%d", i))
+			v.wait(20 * time.Second)
+		}
+	}},
 	{"Swarm", "50 addresses, two ordinary requests each", attacker, func(v *visit) {
 		v.agent = chrome
 		for i := range 100 {

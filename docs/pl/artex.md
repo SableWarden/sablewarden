@@ -150,7 +150,7 @@ Po polsku: W jednej kampanii grupy Storm-0940 z użyciem ARTEX Microsoft zapisa�
 
 **Twoje zadanie.** Ogranicz próby na każde konto w aplikacji i używaj logowania dwuetapowego.
 
-**Czego nie zatrzymamy.** Oba cytaty pokazują dwie strony: narzędzie potrafi być ostrożne, a jego użytkownicy nie. Liczymy tylko odpowiedzi ze statusem 401, a pojedynczych prób z wielu adresów nie zauważymy.
+**Czego nie zatrzymamy.** Oba cytaty pokazują dwie strony: narzędzie potrafi być ostrożne, a jego użytkownicy nie. Liczymy tylko [odpowiedzi, które rozpoznajemy jako odrzucone logowanie](logins.md), a pojedynczych prób z wielu adresów nie zauważymy.
 
 ## 9. Czyta Twój frontend
 
