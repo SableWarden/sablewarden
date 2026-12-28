@@ -23,7 +23,13 @@ export function read(env) {
 		complain("PANEL_PATH", panel, "a path that starts with /");
 		panel = "";
 	}
+	let key = String(env.FINDINGS_KEY ?? "").trim();
+	if (key !== "" && !/^[\w-]{24,200}$/.test(key)) {
+		console.error("FINDINGS_KEY must have at least 24 letters and digits, so the page with findings is off"); // never write the key itself
+		key = "";
+	}
 	return {
+		key,
 		blocking: oneOf("BLOCKING", ["on", "off"], "off") === "on",
 		blockFor: minutes * 60e3,
 		panel,

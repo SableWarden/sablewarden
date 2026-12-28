@@ -10,6 +10,8 @@ const config = new URL("../wrangler.jsonc", import.meta.url).pathname;
 const at = (file) => new URL(file, import.meta.url).pathname;
 const chrome = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", "Accept-Language": "pl", Accept: "text/html", "Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document" };
 
+const key = "test-key-with-enough-letters-123";
+
 let server;
 let outside;
 
@@ -35,7 +37,7 @@ async function settings() {
 before(async () => {
 	const base = createTestHarness({ workers: [{ config: { name: "outside", main: at("outside.js"), compatibility_date: "2026-10-01" } }] });
 	outside = { base, url: (await base.listen()).url };
-	server = await start({ BLOCKING: "on", LANGUAGE: "en", IGNORE: "192.0.2.0/24", DECOYS: "/dump.sql", PANEL_PATH: "/staff/old-panel", DNS_URL: new URL("/dns", outside.url).href, ALERT_WEBHOOK: new URL("/hook", outside.url).href });
+	server = await start({ BLOCKING: "on", LANGUAGE: "en", IGNORE: "192.0.2.0/24", DECOYS: "/dump.sql", PANEL_PATH: "/staff/old-panel", FINDINGS_KEY: key, DNS_URL: new URL("/dns", outside.url).href, ALERT_WEBHOOK: new URL("/hook", outside.url).href });
 }, { timeout: 60e3 });
 
 after(async () => {
@@ -163,6 +165,39 @@ test("findings are logged and the owner gets one message about a visitor", async
 	assert.match(logged, /"client":"203.0.113.30","level":"high"/);
 });
 
+test("only the owner sees the page with findings", async () => {
+	const agent = `<script>alert("x")</script>'`;
+	await ask(sql(1), "203.0.113.50", { headers: { "User-Agent": agent } });
+	await ask(sql(2), "203.0.113.50", { headers: { "User-Agent": agent } });
+	const page = await eventually(async () => {
+		const r = await ask("/.sablewarden/" + key, "203.0.113.50"); // the owner can be blocked too
+		const text = await r.text();
+		assert.match(text, /203\.0\.113\.50<\/b> high 100\/100, blocked/);
+		assert.match(text, /203\.0\.113\.50<\/b> until /);
+		return { r, text };
+	});
+	assert.equal(page.r.status, 200);
+	assert.equal(page.r.headers.get("Cache-Control"), "no-store, no-transform");
+	assert.match(page.text, /&#60;script&#62;/);
+	assert.doesNotMatch(page.text, /<script/);
+	for (const path of ["/.sablewarden", "/.sablewarden/", "/.sablewarden/" + key.slice(1), "/.sablewarden/" + key + "x"]) {
+		assert.equal((await (await ask(path, "203.0.113.51", { headers: chrome })).json()).path, path); // the application answers
+	}
+	assert.equal((await (await ask("/.sablewarden/" + key, "203.0.113.51", { method: "POST", body: "a" })).json()).size, 1);
+});
+
+test("many small findings do not push out a serious one", async () => {
+	await ask(sql(1), "203.0.113.52");
+	await ask(sql(2), "203.0.113.52");
+	for (let i = 1; i <= 60; i++) await ask("/.env", "198.18.0." + i);
+	await eventually(async () => {
+		const text = await (await ask("/.sablewarden/" + key, "203.0.113.51")).text();
+		assert.match(text, /203\.0\.113\.52<\/b> high/);
+		assert.match(text, /198\.18\.0\.60</);
+		assert.doesNotMatch(text, /198\.18\.0\.5</);
+	});
+});
+
 test("the list of blocks stays after a restart of the memory", async () => {
 	await ask(sql(1), "203.0.113.31");
 	await ask(sql(2), "203.0.113.31");
@@ -173,23 +208,29 @@ test("the list of blocks stays after a restart of the memory", async () => {
 });
 
 test("when the memory is gone, visitors still reach the application", async () => {
-	const broken = await start({ BLOCKING: "on", BLOCK_MINUTES: "soon", IGNORE: "nonsense" }, { durable_objects: { bindings: [] }, migrations: [] });
+	const broken = await start({ BLOCKING: "on", BLOCK_MINUTES: "soon", IGNORE: "nonsense", FINDINGS_KEY: key }, { durable_objects: { bindings: [] }, migrations: [] });
 	try {
 		assert.equal((await ask("/", "203.0.113.40", { headers: chrome }, broken)).status, 200);
 		const r = await ask("/form", "203.0.113.40", { method: "POST", body: "abc" }, broken);
 		assert.equal((await r.json()).size, 3);
+		const page = await ask("/.sablewarden/" + key, "203.0.113.40", {}, broken);
+		assert.equal(page.status, 503); // the application must not see the key
+		assert.match(await page.text(), /not available/);
 	} finally {
 		await broken.close();
 	}
 });
 
 test("without BLOCKING nobody is stopped, and wrong settings do no harm", async () => {
-	const calm = await start({ BLOCKING: "yes", BLOCK_MINUTES: "soon", IGNORE: "nonsense", PANEL_PATH: "panel", DNS_URL: new URL("/dns", outside.url).href });
+	const calm = await start({ BLOCKING: "yes", BLOCK_MINUTES: "soon", IGNORE: "nonsense", PANEL_PATH: "panel", FINDINGS_KEY: "too-short", DNS_URL: new URL("/dns", outside.url).href });
 	try {
 		for (let i = 0; i < 4; i++) assert.equal((await ask(sql(i), "203.0.113.41", {}, calm)).status, 200);
 		const logged = calm.getLogs().map((l) => l.message).join("\n");
 		assert.match(logged, /"action":"would_block"/);
 		assert.match(logged, /BLOCKING is "yes"/);
+		assert.match(logged, /FINDINGS_KEY must have/);
+		assert.doesNotMatch(logged, /too-short/);
+		assert.equal((await (await ask("/.sablewarden/too-short", "203.0.113.41", {}, calm)).json()).path, "/.sablewarden/too-short");
 	} finally {
 		await calm.close();
 	}
