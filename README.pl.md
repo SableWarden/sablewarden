@@ -211,7 +211,7 @@ sablewarden test-ai
 
 ## Przynęty
 
-`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` i `/.git/HEAD` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel pod `/internal/legacy-admin`. Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a `panel_path` zmień na własną: atakujący też mogą czytać to repozytorium.
+`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` i `/.git/HEAD` w każdym katalogu, `/backup.sql`, `/wp-config.php.bak` oraz fałszywy panel administratora. Jego ścieżka jest losowana dla każdej nowej instalacji i widać ją w logu przy starcie (`fake_panel`). Na te ścieżki odpowiada SableWarden i nie trafiają one do aplikacji. Te, których naprawdę używasz, wyłącz w `disabled_decoys`, a inną ścieżkę panelu ustawisz w `panel_path`. Instalacje z wersji 0.8 lub starszej zachowują `/internal/legacy-admin`: zmień ją, bo atakujący też mogą czytać to repozytorium.
 
 ARTEX sprawdza, czy zgadnięty plik nie wygląda obco. Dlatego przynęty mają typowe nagłówki Twojej aplikacji, na przykład `Server`, i różnią się między katalogami. Ciasteczka nigdy nie są kopiowane. SableWarden uczy się nagłówków z ostatnich stron, więc po restarcie potrzebuje kilku wizyt.
 

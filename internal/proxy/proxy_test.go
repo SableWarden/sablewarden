@@ -44,6 +44,7 @@ func newRig(t testing.TB, app http.HandlerFunc, edit func(*config.Config)) *rig 
 	up := httptest.NewServer(app)
 	t.Cleanup(up.Close)
 	cfg := config.Default()
+	cfg.PanelPath = decoy.OldPanelPath
 	cfg.Upstream = up.URL
 	if edit != nil {
 		edit(&cfg)

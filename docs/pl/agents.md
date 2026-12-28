@@ -94,7 +94,7 @@ Poradnik Decepticona też wymienia zbyt łatwe cele i bardzo wolne odpowiedzi ja
 
 **Nasza obrona.** Przynęty wyglądają jak Twoja aplikacja i różnią się między katalogami. Wzorce ataków, fałszywe przeglądarki i powolne szukanie zauważamy bez żadnej przynęty.
 
-**Twoje zadanie.** Zmień `panel_path`, bo atakujący też mogą czytać to repozytorium. Najpierw napraw prawdziwe błędy. Przynęta informuje o ataku, ale nie zamyka dziury.
+**Twoje zadanie.** Jeśli masz instalację z wersji 0.8 lub starszej, zmień `panel_path`, bo atakujący też mogą czytać to repozytorium. Najpierw napraw prawdziwe błędy. Przynęta informuje o ataku, ale nie zamyka dziury.
 
 ## Atakowanie zwrotne
 

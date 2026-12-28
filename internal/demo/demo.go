@@ -44,6 +44,7 @@ func Run() (*Result, error) {
 	defer app.Close()
 
 	cfg := config.Default()
+	cfg.PanelPath = decoy.OldPanelPath
 	cfg.Upstream = app.URL
 	cfg.TrustedProxies = []string{"127.0.0.0/8", "::1"}
 	if err := cfg.Validate(); err != nil {

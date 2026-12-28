@@ -42,7 +42,7 @@ Stoi przed aplikacją webową, wcześnie zauważa atakujących i zachowuje dowod
 
 ## Czego atakujący dowie się z repozytorium
 
-Wszystkiego poza Twoim sekretem: reguł, limitów i ścieżek przynęt. Sekret powstaje na Twoim serwerze i decyduje, jak wyglądają podłożone hasła (długość, znaki, przedrostek) i jakie nazwy stoją obok nich, więc jeden wzorzec nie znajdzie ich na każdej stronie. Ścieżki są wszędzie takie same, dopóki ich nie zmienisz: ustaw własne `panel_path` i dodaj przynęty. Atakujący, który porówna pliki pobrane z kilku adresów, nadal może zauważyć, że hasła się różnią. Najwięcej zyskuje na tym powolny i ostrożny atakujący.
+Wszystkiego poza Twoim sekretem: reguł, limitów i ścieżek plików przynęt. Sekret powstaje na Twoim serwerze i decyduje, jak wyglądają podłożone hasła (długość, znaki, przedrostek) i jakie nazwy stoją obok nich, więc jeden wzorzec nie znajdzie ich na każdej stronie. Ścieżka fałszywego panelu jest losowana dla każdej nowej instalacji ze słów, które są w tym repozytorium. Instalacja z wersji 0.8 lub starszej zachowuje `/internal/legacy-admin`, dopóki nie ustawisz `panel_path`. Ścieżki plików, na przykład `/.env`, są wszędzie takie same. Atakujący, który porówna pliki pobrane z kilku adresów, nadal może zauważyć, że hasła się różnią. Najwięcej zyskuje na tym powolny i ostrożny atakujący.
 
 ## Zaufanie
 

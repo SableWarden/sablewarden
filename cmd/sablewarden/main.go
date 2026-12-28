@@ -133,6 +133,12 @@ func run(args []string) error {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return err
 	}
+	if cfg.PanelPath == "" {
+		var err error
+		if cfg.PanelPath, err = decoy.PanelPath(cfg.DataDir); err != nil {
+			return err
+		}
+	}
 	secret, err := canary.LoadSecret(cfg.DataDir)
 	if err != nil {
 		return err
@@ -227,7 +233,7 @@ func run(args []string) error {
 		handler.Refuse(junk)
 	}
 	srv := proxy.Server(handler)
-	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","))
+	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","), "fake_panel", cfg.PanelPath)
 
 	var panelServer *http.Server
 	if cfg.Panel != "off" {

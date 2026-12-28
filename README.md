@@ -211,7 +211,7 @@ sablewarden test-ai
 
 ## Decoys
 
-`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` and `/.git/HEAD` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
+`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` and `/.git/HEAD` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake admin panel. Its path is chosen at random for each new installation and shown in the log at the start (`fake_panel`). These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and set `panel_path` if you want another path. Installations from version 0.8 or earlier keep `/internal/legacy-admin`: change it, because attackers can read this repository too.
 
 ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
 

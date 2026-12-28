@@ -5,7 +5,7 @@
   "data_dir": "data",
   "trusted_proxies": ["127.0.0.1"],
   "ignore": [],
-  "panel_path": "/internal/legacy-admin",
+  "panel_path": "",
   "disabled_decoys": [],
   "alerts": { "min_level": "high", "language": "en" },
   "blocking": { "enabled": false, "duration": "15m", "max_active": 100, "rate": 30 },

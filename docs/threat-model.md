@@ -42,7 +42,7 @@ It stands in front of a web application, notices attackers early and keeps evide
 
 ## What an attacker learns from this repository
 
-Everything except your secret: rules, limits and the paths of the decoys. The secret is made on your server and decides what the planted passwords look like (length, characters, prefix) and which names stand beside them, so one pattern does not find them on every site. The paths are the same everywhere until you change them: set your own `panel_path` and add decoys. An attacker who compares files from several addresses can still notice that the passwords differ. Slow and careful attackers gain most from reading the rules.
+Everything except your secret: rules, limits and the paths of the decoy files. The secret is made on your server and decides what the planted passwords look like (length, characters, prefix) and which names stand beside them, so one pattern does not find them on every site. The path of the fake panel is chosen at random for each new installation, from words that are in this repository. An installation from version 0.8 or earlier keeps `/internal/legacy-admin` until you set `panel_path`. The paths of the files, such as `/.env`, are the same everywhere. An attacker who compares files from several addresses can still notice that the passwords differ. Slow and careful attackers gain most from reading the rules.
 
 ## Trust
 
