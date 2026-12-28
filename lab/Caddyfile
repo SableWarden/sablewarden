@@ -1,0 +1,24 @@
+{
+	admin off
+	skip_install_trust
+	log requests {
+		output file /log/requests.jsonl {
+			roll_disabled
+		}
+		include http.log.access
+	}
+}
+
+(site) {
+	log
+	reverse_proxy {$TARGET}
+}
+
+https://shop.lab {
+	tls internal
+	import site
+}
+
+http://shop.lab {
+	import site
+}
