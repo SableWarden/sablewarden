@@ -110,6 +110,8 @@ If your domain is at Cloudflare, the panel shows three rules and adds them with 
 
 Vercel and Netlify have no place for a program in front of your app. For them there are [ready rules and files](docs/hosting.md) that you add yourself, and a guide for Render, Railway and Fly.io.
 
+For your code, keys, packages and server there are [other free tools that we recommend](docs/tools.md).
+
 ## Panel
 
 The panel shows the findings of the last 24 hours and lists blocks, suspicious visitors and exceptions. You can undo a block, block an address by hand or mark one that must never be blocked. An undone block stays off for 24 hours. Blocks by hand also work in watch mode. Every action goes to `audit.jsonl`.

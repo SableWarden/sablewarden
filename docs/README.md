@@ -14,6 +14,7 @@ You built something and put it online. This is the short way to protect it, writ
 | Let your AI assistant check and repair your app | [Skills for coding assistants](https://github.com/SableWarden/skills) | 5 minutes |
 | Stop part of an attack at Cloudflare | [Cloudflare](cloudflare.md) | 5 minutes |
 | Protect an app on Vercel, Netlify or another hosting | [Other hosting](hosting.md) | 5 minutes |
+| Check your code, keys, packages and server | [Recommended tools](tools.md) | 5 minutes |
 | Stop accounts made with throwaway email | [Junk accounts](junk-accounts.md) | 5 minutes |
 | Know what to do when something happens | [When you are attacked](incident.md) | 5 minutes |
 | Understand AI attack agents | [ARTEX: what it does and how we defend](artex.md) | 15 minutes |
