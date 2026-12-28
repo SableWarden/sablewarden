@@ -1,0 +1,13 @@
+{
+	"name": "sablewarden-cloudflare-worker",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"test": "node --test \"test/*.test.js\""
+	},
+	"devDependencies": {
+		"wrangler": "4.177.0"
+	}
+}

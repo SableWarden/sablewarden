@@ -1,0 +1,38 @@
+// Settings of SableWarden for Cloudflare Workers. The guide explains each of them:
+// https://github.com/SableWarden/sablewarden/blob/main/docs/cloudflare-workers.md
+{
+	"name": "sablewarden",
+	"main": "src/index.js",
+	"compatibility_date": "2026-10-01",
+
+	// Another address without your domain would help nobody but attackers.
+	"workers_dev": false,
+	"preview_urls": false,
+
+	// Where your site is. Requests to these addresses go through SableWarden first.
+	// "routes": [{ "pattern": "example.com/*", "zone_name": "example.com" }],
+
+	// If your application is a Worker too, name it here. Without this, SableWarden passes
+	// requests to the server that your DNS points to.
+	// "services": [{ "binding": "APP", "service": "name-of-your-worker" }],
+
+	"vars": {
+		"BLOCKING": "off", // "on" blocks proven attackers for a short time
+		"BLOCK_MINUTES": "15",
+		"IGNORE": "", // addresses that are never checked, such as "203.0.113.7 198.51.100.0/24"
+		"DECOYS": "", // more decoys from the catalog, such as "/dump.sql"
+		"DISABLED_DECOYS": "", // decoys whose path your application really uses
+		"PANEL_PATH": "", // path of the fake panel, empty for a random one
+		"ALERT_LEVEL": "high",
+		"LANGUAGE": "en" // or "pl"
+	},
+
+	"durable_objects": {
+		"bindings": [
+			{ "name": "SITE", "class_name": "Site" },
+			{ "name": "VISITORS", "class_name": "Visitor" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site", "Visitor"] }],
+	"observability": { "enabled": true }
+}

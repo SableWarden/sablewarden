@@ -1,0 +1,230 @@
+// SableWarden for Cloudflare Workers. It stands in front of an application, shows decoys
+// to attackers and recognises them. Ordinary requests pass unchanged, and when anything
+// goes wrong here, the visitor is let through.
+import { hasChannel } from "./alert.js";
+import { Minter, toHex } from "./canary.js";
+import { read } from "./config.js";
+import { Decoys, words } from "./decoy.js";
+import * as detect from "./detect.js";
+import { format, parse, touches, visitor } from "./ip.js";
+import { Look } from "./look.js";
+import { atLeast } from "./record.js";
+import { stop } from "./stop.js";
+
+export { Site, Visitor } from "./state.js";
+
+const minute = 60e3;
+const maxBody = 64 << 10;
+const maxReports = 20; // per visitor and minute, so nobody can use up the limits of the plan
+const unusual = /[^\w./~-]/;
+
+const offline = (e) => console.error("the list of blocks is not available:", e.message);
+const site = (env) => env.SITE.get(env.SITE.idFromName("site"));
+
+// Every copy of the Worker keeps this in memory.
+class Guard {
+	blocks = new Map(); // client to the end of its block
+	fetched = 0;
+	seen = new Map(); // client and user agent, to report a name only now and then
+	reports = new Map();
+	look = new Look();
+	looked = false;
+
+	static async open(env) {
+		const g = new Guard();
+		g.config = read(env);
+		const { panel, kinds } = await site(env).setup();
+		g.minter = await Minter.open(kinds);
+		const path = g.config.panel || panel;
+		g.decoys = new Decoys(g.minter, path, await words(g.minter, path), g.config.decoys, g.config.disabled);
+		// Nobody can guess this address, so nobody can place a false list there.
+		g.listName = toHex(await g.minter.filler("list of blocks", null, 16));
+		return g;
+	}
+
+	// refresh learns about blocks that other copies of the Worker made. A data centre asks
+	// the storage at most once a minute.
+	async refresh(env, host, now = false) {
+		const cache = caches.default;
+		const key = `https://${host}/.sablewarden/${this.listName}`;
+		let answer = now ? undefined : await cache.match(key);
+		if (!answer) {
+			answer = Response.json(await site(env).active(), { headers: { "Cache-Control": "max-age=60" } });
+			await cache.put(key, answer.clone());
+		}
+		for (const [k, until] of this.blocks) if (until <= Date.now()) this.blocks.delete(k);
+		for (const b of await answer.json()) this.blocks.set(b.client, b.until);
+	}
+
+	// report sends the steps of a visitor to their memory and returns the end of a block.
+	async report(env, ctx, host, q, steps) {
+		const now = Date.now();
+		if (this.seen.size > 5000) this.seen.clear();
+		if (this.reports.size > 5000) this.reports.clear();
+		if (steps.length === 1 && steps[0].do === "seen") {
+			const key = `${q.client} ${detect.agentTool(q.ua)}`;
+			if (now - (this.seen.get(key) ?? 0) < 10 * minute) return 0;
+			this.seen.set(key, now);
+		}
+		let r = this.reports.get(q.client);
+		if (!r || now - r.at >= minute) this.reports.set(q.client, (r = { at: now, n: 0 }));
+		if (++r.n > maxReports && !steps.some((s) => s.do === "canary")) return 0;
+
+		const { events, until } = await env.VISITORS.get(env.VISITORS.idFromName(q.client)).report(q, steps);
+		for (const e of events) console.log(JSON.stringify(e));
+		const loud = events.filter((e) => atLeast(e.level, this.config.level));
+		if (loud.length > 0 && hasChannel(env)) ctx.waitUntil(site(env).alert(loud));
+		if (until && this.blocks.get(q.client) !== until) {
+			this.blocks.set(q.client, until);
+			await this.refresh(env, host, true).catch(offline); // a linked address may be blocked too
+		}
+		return until;
+	}
+}
+
+let opening;
+let failed = 0;
+
+async function open(env) {
+	if (Date.now() - failed < 30e3) return null; // do not make every visitor wait
+	try {
+		return await (opening ??= Guard.open(env));
+	} catch (e) {
+		opening = undefined;
+		failed = Date.now();
+		throw e;
+	}
+}
+
+const pathOf = (url) => {
+	try {
+		return decodeURIComponent(url.pathname);
+	} catch {
+		return url.pathname;
+	}
+};
+
+const text = async (request) => {
+	let body = request.body;
+	const encoding = (request.headers.get("Content-Encoding") ?? "").trim().toLowerCase();
+	if (encoding === "gzip" || encoding === "deflate") body = body.pipeThrough(new DecompressionStream(encoding));
+	const reader = body.getReader();
+	const decoder = new TextDecoder();
+	let out = "";
+	let size = 0;
+	try {
+		while (size < maxBody) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			out += decoder.decode(value.subarray(0, maxBody - size), { stream: true });
+			size += value.length;
+		}
+	} catch {} // damaged or interrupted, what came before still counts
+	reader.cancel().catch(() => {});
+	return out;
+};
+
+// inspect answers visitors that are blocked or that open a decoy. For everybody else it
+// returns nothing, and the request goes on to the application.
+async function inspect(request, env, ctx, app) {
+	const url = new URL(request.url);
+	const reads = request.method === "GET" || request.method === "HEAD";
+	if (reads && detect.isStatic(url.pathname) && url.search === "" && !unusual.test(url.pathname)) return null;
+	const address = parse(request.headers.get("CF-Connecting-IP") ?? "");
+	if (!address) return null;
+	const g = await open(env);
+	if (!g || g.config.ignore.some((r) => touches(visitor(address), r))) return null;
+
+	const client = format(visitor(address));
+	if (g.config.blocking) {
+		if (Date.now() - g.fetched > 30e3) {
+			const first = g.fetched === 0;
+			g.fetched = Date.now();
+			const work = g.refresh(env, url.host).catch(offline);
+			if (first) await work;
+			else ctx.waitUntil(work);
+		}
+		const until = g.blocks.get(client) ?? 0;
+		if (until > Date.now()) return stop(request, until);
+	}
+
+	const path = pathOf(url);
+	const { program, own, linked, tool } = detect.judge(request, url);
+	const q = { client, address: format(address), method: request.method, path: path.slice(0, 2000), ua: (request.headers.get("User-Agent") ?? "").slice(0, 2000), program, own };
+	const steps = [];
+	const planted = async (s, proof) => {
+		const hit = await g.minter.find(s);
+		if (hit) steps.push({ do: "canary", kind: hit.kind, origin: hit.origin, proof });
+	};
+	if (detect.agentTool(q.ua) || detect.scanner(q.ua)) steps.push({ do: "seen" });
+	const { forgeable, secrets } = detect.places(request, url, program);
+	await planted(forgeable, false);
+	await planted(secrets, tool);
+	const where = detect.decode(`${url.pathname}?${url.search.slice(1)}`);
+	const mark = detect.probe(where, request.headers);
+	const kinds = detect.attacks(where, false);
+	for (const h of ["Authorization", "Cookie"]) kinds.push(...detect.attacks(request.headers.get(h) ?? "", true));
+	if (mark || kinds.length > 0) steps.push({ do: "content", ...mark, kinds, request: where });
+	const decoy = g.decoys.match(path);
+	if (decoy) steps.push({ do: "decoy", kind: decoy });
+	if (steps.length > 0) {
+		const until = await g.report(env, ctx, url.host, q, steps);
+		if (until) return stop(request, until); // this very request was the proof
+	}
+
+	if (decoy) {
+		if (g.look.pages.length === 0 && !g.looked) {
+			g.looked = true;
+			// This copy of the Worker has not seen a page yet, so it looks at one.
+			const page = await app(new Request(url.origin + "/", { headers: { Accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(3000) })).catch(() => null);
+			if (page) g.look.learn(page);
+			await page?.body?.cancel();
+		}
+		const answer = await g.decoys.serve(decoy, request.method, path, visitor(address));
+		g.look.wear(answer.headers);
+		if (request.body) {
+			const hit = await g.minter.find(await text(request));
+			if (hit) await g.report(env, ctx, url.host, q, [{ do: "canary", kind: hit.kind, origin: hit.origin, proof: !linked }]);
+		}
+		return answer;
+	}
+
+	if (request.body) {
+		const copy = request.clone();
+		ctx.waitUntil(inspectBody(g, env, ctx, url, q, copy, tool).catch((e) => console.error("the body was not checked:", e.message)));
+	}
+	return null;
+}
+
+// inspectBody works on a copy, while the application already has the request.
+async function inspectBody(g, env, ctx, url, q, copy, tool) {
+	let body = await text(copy);
+	const steps = [];
+	const hit = await g.minter.find(body);
+	if (hit) steps.push({ do: "canary", kind: hit.kind, origin: hit.origin, proof: tool });
+	if ((copy.headers.get("Content-Type") ?? "").startsWith("application/x-www-form-urlencoded")) body = detect.decode(body);
+	// Nobody writes prose where people sign in, so all rules apply there. Elsewhere a text
+	// about databases must not count, and other services pass on what strangers write.
+	const signIn = detect.signIn(q.path);
+	const kinds = detect.attacks(body, !signIn);
+	if (kinds.length > 0) steps.push({ do: "content", kinds, request: signIn ? "body " + body : "" });
+	if (steps.length > 0) await g.report(env, ctx, url.host, q, steps);
+}
+
+export default {
+	async fetch(request, env, ctx) {
+		const app = (r) => (env.APP ? env.APP.fetch(r) : fetch(r));
+		let answer = null;
+		try {
+			answer = await inspect(request, env, ctx, app);
+		} catch (e) {
+			console.error("detection failed, traffic is not affected:", e.message);
+		}
+		if (answer) return answer;
+		const response = await app(request);
+		try {
+			(await opening)?.look.learn(response);
+		} catch {} // reported above
+		return response;
+	},
+};

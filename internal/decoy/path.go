@@ -15,6 +15,12 @@ import (
 // OldPanelPath was the path of the fake panel in every installation up to version 0.8.
 const OldPanelPath = "/internal/legacy-admin"
 
+var pathWords = [3][]string{
+	{"internal", "private", "staff", "ops", "intranet", "backoffice", "corp", "team", "tools", "system"},
+	{"old", "legacy", "previous", "temp", "backup", "archived", "classic", "spare", "former", "interim"},
+	{"admin", "panel", "console", "dashboard", "manager", "login", "portal", "control", "cms", "office"},
+}
+
 var panelPath = regexp.MustCompile(`^(/[a-z0-9-]+)+$`)
 
 // PanelPath returns the path of the fake panel when the owner has not chosen one. A new
@@ -40,9 +46,7 @@ func PanelPath(dir string) (string, error) {
 		return "", err
 	}
 	// Two words in the second part, so that it hardly ever hides a real page.
-	p := "/" + word("internal", "private", "staff", "ops", "intranet", "backoffice", "corp", "team", "tools", "system") +
-		"/" + word("old", "legacy", "previous", "temp", "backup", "archived", "classic", "spare", "former", "interim") +
-		"-" + word("admin", "panel", "console", "dashboard", "manager", "login", "portal", "control", "cms", "office")
+	p := "/" + word(pathWords[0]...) + "/" + word(pathWords[1]...) + "-" + word(pathWords[2]...)
 	return p, os.WriteFile(file, []byte(p+"\n"), 0o600)
 }
 

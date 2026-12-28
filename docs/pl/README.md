@@ -13,6 +13,7 @@ Masz już coś w internecie. Tu znajdziesz krótką drogę do zabezpieczenia teg
 | Zabezpieczyć kod, klucze, konta i narzędzia AI | [Twój projekt](project.md) | 10 minut |
 | Dać asystentowi AI sprawdzić i naprawić aplikację | [Skille dla asystentów kodowania](https://github.com/SableWarden/skills/blob/main/README.pl.md) | 5 minut |
 | Zatrzymać część ataku już w Cloudflare | [Cloudflare](cloudflare.md) | 5 minut |
+| Ochronić aplikację na Cloudflare Workers | [SableWarden na Workers](cloudflare-workers.md) | 15 minut |
 | Ochronić aplikację na Vercel, Netlify lub innym hostingu | [Inne hostingi](hosting.md) | 5 minut |
 | Sprawdzić kod, klucze, paczki i serwer | [Polecane narzędzia](tools.md) | 5 minut |
 | Zatrzymać konta zakładane na jednorazową pocztę | [Śmieciowe konta](junk-accounts.md) | 5 minut |

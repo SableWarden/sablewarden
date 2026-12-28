@@ -9,6 +9,7 @@ SableWarden to program, który stoi przed Twoją aplikacją. Na Vercel i Netlify
 | Vercel | [Trzy reguły do jego zapory](#vercel) |
 | Netlify | [Dwa małe pliki](#netlify) |
 | Render, Railway, Fly.io lub inne miejsce na kontenery | [SableWarden przed aplikacją](#render-railway-flyio-i-inne-kontenery) |
+| Cloudflare Workers | [SableWarden dla Workers](cloudflare-workers.md) |
 | Masz domenę w Cloudflare | [Cloudflare](cloudflare.md) |
 
 > Reguły dla Vercel sprawdziliśmy jego własnym programem i symulowanym kontem, a pliki dla Netlify jego własnym generatorem tras. Na prawdziwym koncie jeszcze to nie działało. Po dodaniu obejrzyj wynik.

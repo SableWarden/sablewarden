@@ -14,6 +14,9 @@ var scanners = []struct{ marker, name string }{
 	{"commix", "commix"}, {"projectdiscovery", "httpx"}, {"bbot", "bbot"},
 }
 
+// Scanner returns the ordinary scanner that a user agent names, or an empty string.
+func Scanner(ua string) string { return scannerUA(strings.ToLower(ua)) }
+
 func scannerUA(ua string) string {
 	for _, s := range scanners {
 		if strings.Contains(ua, s.marker) {

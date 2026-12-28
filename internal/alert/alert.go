@@ -252,3 +252,8 @@ func Text(e detect.Event, lang string) string {
 	fmt.Fprintf(&b, "Request: %s\nUser agent: %s\n%s", quote(e.Method+" "+e.Path), quote(e.UserAgent), actions[e.Action][0])
 	return b.String()
 }
+
+// Shared returns the texts that the Worker for Cloudflare needs too.
+func Shared() any {
+	return map[string]any{"signals": polish, "levels": polishLevel}
+}

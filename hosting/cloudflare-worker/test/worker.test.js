@@ -1,0 +1,208 @@
+// Runs the Worker in the same engine that Cloudflare uses, between a visitor and an
+// application. Every test uses addresses of its own, because the memory is shared.
+import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
+import { after, before, test } from "node:test";
+import { gzipSync } from "node:zlib";
+import { createTestHarness } from "wrangler";
+
+const config = new URL("../wrangler.jsonc", import.meta.url).pathname;
+const at = (file) => new URL(file, import.meta.url).pathname;
+const chrome = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", "Accept-Language": "pl", Accept: "text/html", "Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document" };
+
+let server;
+let outside;
+
+async function start(vars, extra = {}) {
+	const s = createTestHarness({
+		workers: [
+			{ config: { ...(await settings()), ...extra, vars } },
+			{ config: { name: "app", main: at("app.js"), compatibility_date: "2026-10-01" } },
+			{ config: { name: "outside", main: at("outside.js"), compatibility_date: "2026-10-01" } },
+		],
+	});
+	await s.listen();
+	return s;
+}
+
+// settings reads the real configuration, with the application of the tests behind it.
+async function settings() {
+	const { unstable_readConfig: readConfig } = await import("wrangler");
+	const c = readConfig({ config });
+	return { name: c.name, main: c.main, compatibility_date: c.compatibility_date, durable_objects: c.durable_objects, migrations: c.migrations, services: [{ binding: "APP", service: "app" }] };
+}
+
+before(async () => {
+	const base = createTestHarness({ workers: [{ config: { name: "outside", main: at("outside.js"), compatibility_date: "2026-10-01" } }] });
+	outside = { base, url: (await base.listen()).url };
+	server = await start({ BLOCKING: "on", LANGUAGE: "en", IGNORE: "192.0.2.0/24", DECOYS: "/dump.sql", PANEL_PATH: "/staff/old-panel", DNS_URL: new URL("/dns", outside.url).href, ALERT_WEBHOOK: new URL("/hook", outside.url).href });
+}, { timeout: 60e3 });
+
+after(async () => {
+	await server?.close();
+	await outside?.base.close();
+});
+
+const ask = (path, ip, init = {}, from = server) => from.fetch("https://shop.example" + path, { redirect: "manual", ...init, headers: { ...(ip ? { "CF-Connecting-IP": ip } : {}), ...init.headers } });
+const sql = (n) => `/search?q=${n}%27%20union%20select%20${n}`;
+const eventually = async (check) => {
+	for (let i = 0; ; i++) {
+		try {
+			return await check();
+		} catch (e) {
+			if (i > 40) throw e;
+			await new Promise((r) => setTimeout(r, 50));
+		}
+	}
+};
+const secretIn = (env) => /PASSWORD=(\S+)/.exec(env)[1];
+
+test("ordinary requests reach the application unchanged", async () => {
+	const body = randomBytes(300 << 10);
+	const hash = createHash("sha256").update(body).digest("hex");
+	const r = await ask("/upload?a=1&b=%C5%BC+x", "203.0.113.1", { method: "POST", body, headers: { ...chrome, Origin: "https://shop.example" } });
+	assert.deepEqual(await r.json(), { path: "/upload?a=1&b=%C5%BC+x", method: "POST", size: body.length, hash });
+	const page = await ask("/", "203.0.113.1", { headers: chrome });
+	assert.equal(await page.text(), "<h1>Shop</h1>");
+	assert.equal(page.headers.get("Set-Cookie"), "a=b");
+	assert.equal(await (await ask("/ignores-body", "203.0.113.1", { method: "POST", body })).text(), "ok");
+	assert.equal((await ask("/x.png", "203.0.113.1")).status, 200);
+	assert.equal((await ask("/without-address")).status, 200);
+});
+
+test("WebSockets work", async () => {
+	const app = await server.fetch("https://shop.example/chat", { headers: { Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.2" } });
+	assert.equal(app.status, 101);
+	const answer = new Promise((resolve) => app.webSocket.addEventListener("message", (m) => resolve(m.data)));
+	app.webSocket.accept();
+	app.webSocket.send("hi");
+	assert.equal(await answer, "echo hi");
+	app.webSocket.close();
+});
+
+test("decoys look like the application and differ for each visitor", async () => {
+	const a = await ask("/.env", "203.0.113.3");
+	assert.equal(a.status, 200);
+	assert.equal(a.headers.get("X-Powered-By"), "ShopEngine");
+	assert.equal(a.headers.get("Set-Cookie"), null);
+	const text = await a.text();
+	assert.match(text, /DB_PASSWORD=\w+/);
+	assert.doesNotMatch(text, /\{\w+\}/);
+	assert.equal(await (await ask("/.env", "203.0.113.3")).text(), text);
+	assert.notEqual(await (await ask("/.env", "203.0.113.4")).text(), text);
+	assert.equal((await ask("/dump.sql", "203.0.113.4")).headers.get("Content-Type"), "application/sql");
+	assert.equal((await ask("/staff/old-panel", "203.0.113.4", { method: "POST", body: "a=b" })).status, 401);
+	assert.match(await (await ask("/other.php", "203.0.113.4")).text(), /other\.php/);
+});
+
+test("a program that repeats SQL injection is blocked", async () => {
+	assert.equal((await ask(sql(1), "203.0.113.10")).status, 200);
+	const second = await ask(sql(2), "203.0.113.10");
+	assert.equal(second.status, 403);
+	assert.ok(Number(second.headers.get("Retry-After")) > 800);
+	assert.match(await second.text(), /^Access is paused/);
+	const page = await ask("/", "203.0.113.10", { headers: chrome });
+	assert.equal(page.status, 403);
+	assert.match(await page.text(), /Dostęp jest wstrzymany/);
+	assert.equal((await ask("/", "203.0.113.11", { headers: chrome })).status, 200);
+});
+
+test("attacks in a sign in form are found, also when compressed", async () => {
+	for (const n of [1, 2]) {
+		const body = gzipSync(`user=admin'+or+${n}=${n}--&password=x`);
+		await ask("/login", "203.0.113.12", { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded", "Content-Encoding": "gzip" } });
+	}
+	await eventually(async () => assert.equal((await ask("/", "203.0.113.12")).status, 403));
+});
+
+test("a person whose browser follows forged links is not blocked", async () => {
+	for (let i = 0; i < 8; i++) {
+		assert.equal((await ask(sql(i), "203.0.113.13", { headers: { ...chrome, "Sec-Fetch-Site": "cross-site" } })).status, 200);
+	}
+	const stolen = secretIn(await (await ask("/.env", "203.0.113.14")).text());
+	assert.equal((await ask("/?q=" + stolen, "203.0.113.13", { headers: { ...chrome, "Sec-Fetch-Site": "cross-site" } })).status, 200);
+	assert.equal((await ask("/", "203.0.113.14")).status, 200);
+});
+
+test("a stolen password blocks the thief and the address that took it", async () => {
+	const stolen = secretIn(await (await ask("/shop/.env", "203.0.113.20")).text());
+	assert.equal((await ask("/api", "203.0.113.21", { headers: { Authorization: "Bearer " + stolen } })).status, 403);
+	assert.equal((await ask("/", "203.0.113.20")).status, 403);
+
+	const again = secretIn(await (await ask("/.env", "2001:db8:5::1")).text());
+	await ask("/login", "203.0.113.22", { method: "POST", body: JSON.stringify({ password: again }), headers: { "Content-Type": "application/json" } });
+	await eventually(async () => assert.equal((await ask("/", "203.0.113.22")).status, 403));
+	assert.equal((await ask(sql(1), "2001:db8:5::ffff")).status, 403);
+});
+
+test("a planted password in the fake panel blocks too", async () => {
+	const stolen = secretIn(await (await ask("/.env", "203.0.113.23")).text());
+	await ask("/staff/old-panel", "203.0.113.23", { method: "POST", body: "password=" + stolen });
+	assert.equal((await ask("/", "203.0.113.23")).status, 403);
+});
+
+test("Cloudflare, private and ignored addresses and real search engines are not blocked", async () => {
+	for (const ip of ["2a06:98c0:3600::103", "10.0.0.7", "192.0.2.5", "66.249.66.1"]) {
+		for (let i = 0; i < 4; i++) assert.equal((await ask(sql(i), ip)).status, 200, ip);
+	}
+	// The name of this address says Googlebot, but Google does not confirm it.
+	await ask(sql(1), "203.0.113.66");
+	assert.equal((await ask(sql(2), "203.0.113.66")).status, 403);
+});
+
+test("findings are logged and the owner gets one message about a visitor", async () => {
+	await ask(sql(1), "203.0.113.30", { headers: { "User-Agent": "artex/1.0\u00e9" } });
+	await ask(sql(2), "203.0.113.30", { headers: { "User-Agent": "artex/1.0" } });
+	await eventually(async () => {
+		const got = (await (await fetch(new URL("/got", outside.url))).json()).filter((m) => m.event.client === "203.0.113.30");
+		assert.equal(got.length, 1);
+		assert.match(got[0].text, /SableWarden: high risk[^]*Tool: ARTEX/);
+		assert.equal(got[0].event.action, "blocked");
+	});
+	const logged = server.getLogs().map((l) => l.message).join("\n");
+	assert.match(logged, /"client":"203.0.113.30","level":"high"/);
+});
+
+test("the list of blocks stays after a restart of the memory", async () => {
+	await ask(sql(1), "203.0.113.31");
+	await ask(sql(2), "203.0.113.31");
+	const worker = server.getWorker();
+	await worker.evictDurableObject("Visitor", { name: "203.0.113.31" });
+	await worker.evictDurableObject("Site", { name: "site" });
+	assert.equal((await ask(sql(3), "203.0.113.31")).status, 403);
+});
+
+test("when the memory is gone, visitors still reach the application", async () => {
+	const broken = await start({ BLOCKING: "on", BLOCK_MINUTES: "soon", IGNORE: "nonsense" }, { durable_objects: { bindings: [] }, migrations: [] });
+	try {
+		assert.equal((await ask("/", "203.0.113.40", { headers: chrome }, broken)).status, 200);
+		const r = await ask("/form", "203.0.113.40", { method: "POST", body: "abc" }, broken);
+		assert.equal((await r.json()).size, 3);
+	} finally {
+		await broken.close();
+	}
+});
+
+test("without BLOCKING nobody is stopped, and wrong settings do no harm", async () => {
+	const calm = await start({ BLOCKING: "yes", BLOCK_MINUTES: "soon", IGNORE: "nonsense", PANEL_PATH: "panel", DNS_URL: new URL("/dns", outside.url).href });
+	try {
+		for (let i = 0; i < 4; i++) assert.equal((await ask(sql(i), "203.0.113.41", {}, calm)).status, 200);
+		const logged = calm.getLogs().map((l) => l.message).join("\n");
+		assert.match(logged, /"action":"would_block"/);
+		assert.match(logged, /BLOCKING is "yes"/);
+	} finally {
+		await calm.close();
+	}
+});
+
+test("a server behind the DNS of the site is reached without a binding", async () => {
+	const alone = await start({ BLOCKING: "on", DNS_URL: new URL("/dns", outside.url).href }, { services: [] });
+	try {
+		const url = (path) => new URL(path, outside.url).href;
+		const ip = { headers: { "CF-Connecting-IP": "203.0.113.42" } };
+		assert.ok(Array.isArray(await (await alone.fetch(url("/got"), ip)).json()));
+		assert.match(await (await alone.fetch(url("/.env"), ip)).text(), /DB_PASSWORD=/);
+	} finally {
+		await alone.close();
+	}
+});
