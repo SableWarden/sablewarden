@@ -26,7 +26,7 @@ func TestDecoysLookLikeTheApplication(t *testing.T) {
 		h.Set("Server", "nginx")
 		h.Set("X-Powered-By", "Express")
 		h.Set("X-Request-Id", fmt.Sprintf("0a1b2c3d-%04d", n))
-		h.Set("Content-Security-Policy", fmt.Sprintf("script-src 'nonce-abc%d'", n))
+		h.Set("Content-Security-Policy", fmt.Sprintf("script-src 'nonce-a1b2c3d4e5f6%04d'", n))
 		h.Set("Set-Cookie", "session=private")
 		if n == 1 {
 			h.Set("Via", "rare")
