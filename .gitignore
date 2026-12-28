@@ -4,3 +4,5 @@
 /config.json
 *.tar.gz
 /dist/
+/lab/results/
+/lab/strix_runs/

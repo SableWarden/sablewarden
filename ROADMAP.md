@@ -78,7 +78,7 @@ Status: public, tested with two AI models on one small app.
 
 [Why this direction](docs/direction.md)
 
-* Runs of real agents in a closed network.
+* Runs of real agents in a closed network. [The plan and the laboratory](docs/agent-lab.md) are ready, no agent has run yet.
 * Sharing proven attackers between installations that choose it.
 
 ## Rules for every AI feature
@@ -177,7 +177,7 @@ Stan: publiczne, sprawdzone na dwóch modelach AI i jednej małej aplikacji.
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
-* Uruchomienie prawdziwych agentów w zamkniętej sieci.
+* Uruchomienie prawdziwych agentów w zamkniętej sieci. [Plan i laboratorium](docs/pl/agent-lab.md) są gotowe, żaden agent jeszcze nie działał.
 * Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą.
 
 ## Zasady dla każdej funkcji AI

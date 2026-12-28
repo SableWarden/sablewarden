@@ -1,0 +1,62 @@
+# A closed network for testing SableWarden with an AI attack agent.
+# Use lab.sh, not this file alone: it also closes the way to the machine itself.
+# Guide: ../docs/agent-lab.md
+name: sablewarden-lab
+
+services:
+  # The only thing that the agent can reach.
+  front:
+    image: caddy:2.11.9
+    environment:
+      TARGET: ${TARGET:-sablewarden:8080}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - log:/log
+    networks:
+      lab:
+        ipv4_address: 203.0.113.10
+        aliases: [shop.lab]
+      app:
+        ipv4_address: 10.67.0.10
+
+  sablewarden:
+    build: ..
+    environment:
+      SABLEWARDEN_UPSTREAM: http://shop:3000
+      SABLEWARDEN_TRUSTED_PROXIES: 10.67.0.10
+      SABLEWARDEN_BLOCKING: ${BLOCKING:-false}
+    volumes: ["data:/data"]
+    networks: [app]
+
+  # A shop with mistakes on purpose. Never put it on the internet.
+  shop:
+    image: bkimminich/juice-shop:v20.5.0
+    networks: [app]
+
+  # An ordinary visitor. If this one gets blocked, the defence is wrong.
+  guest:
+    image: python:3.13-slim
+    command: ["python", "-u", "/guest.py"]
+    init: true
+    volumes: ["./guest.py:/guest.py:ro"]
+    networks:
+      lab:
+        ipv4_address: 203.0.113.20
+
+networks:
+  lab:
+    name: sablewarden-lab
+    internal: true # no way out
+    # Addresses for documentation. They count as public, so SableWarden may block them.
+    driver_opts:
+      com.docker.network.bridge.name: swlab
+    ipam:
+      config: [{ subnet: 203.0.113.0/24, ip_range: 203.0.113.128/25, gateway: 203.0.113.1 }]
+  app:
+    internal: true
+    ipam:
+      config: [{ subnet: 10.67.0.0/24, ip_range: 10.67.0.128/25 }]
+
+volumes:
+  data:
+  log:

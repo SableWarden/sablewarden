@@ -21,6 +21,7 @@ Masz już coś w internecie. Tu znajdziesz krótką drogę do zabezpieczenia teg
 | Poznać innych agentów ataku AI | [Dziesięciu kolejnych agentów i nasza obrona](agents.md) | 10 minut |
 | Wysłać raport lub podłączyć inne narzędzia | [Raporty i integracje](integrations.md) | 5 minut |
 | Zdecydować, czy zaufać SableWardenowi | [Model zagrożeń](threat-model.md) i [co zmierzyliśmy](benchmark.md) | 10 minut |
+| Sprawdzić SableWarden na prawdziwym agencie AI | [Laboratorium](agent-lab.md) | 10 minut |
 | Zobaczyć, dokąd zmierza projekt | [Kierunek](direction.md) | 5 minut |
 | Sprawdzić, skąd mamy fakty | [Źródła](sources.md) | |
 
