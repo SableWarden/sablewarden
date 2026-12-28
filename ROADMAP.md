@@ -59,6 +59,14 @@ Status: built, tested with a simulated account, not yet with a real one.
 * The word `cloudflare` in `trusted_proxies`.
 * A clear page in English or Polish for a visitor who is blocked.
 
+## v0.9: other hosting
+
+Status: built, tested with the providers' own programs, not yet with real accounts.
+
+* [Three rules for the firewall of Vercel](docs/hosting.md#vercel) that the owner reads before they go live.
+* [Two files for Netlify](docs/hosting.md#netlify).
+* A guide for Render, Railway and Fly.io, not yet tried there.
+
 ## Skills for coding assistants
 
 Status: public, tested with two AI models on one small app.
@@ -69,7 +77,6 @@ Status: public, tested with two AI models on one small app.
 
 [Why this direction](docs/direction.md)
 
-* **Help for other hosting providers:** a file and a guide, as with Cloudflare.
 * **Recommended tools:** what to use beside SableWarden, and what for.
 * Runs of real agents in a closed network.
 * Sharing proven attackers between installations that choose it.
@@ -151,6 +158,14 @@ Stan: zbudowane, sprawdzone na symulowanym koncie, jeszcze nie na prawdziwym.
 * Słowo `cloudflare` w `trusted_proxies`.
 * Czytelna strona po polsku lub angielsku dla zablokowanego gościa.
 
+## v0.9: inne hostingi
+
+Stan: zbudowane, sprawdzone programami tych firm, jeszcze nie na prawdziwych kontach.
+
+* [Trzy reguły do zapory Vercel](docs/pl/hosting.md#vercel), które właściciel czyta, zanim zaczną działać.
+* [Dwa pliki dla Netlify](docs/pl/hosting.md#netlify).
+* Instrukcja dla Render, Railway i Fly.io, jeszcze tam niewypróbowana.
+
 ## Skille dla asystentów kodowania
 
 Stan: publiczne, sprawdzone na dwóch modelach AI i jednej małej aplikacji.
@@ -161,7 +176,6 @@ Stan: publiczne, sprawdzone na dwóch modelach AI i jednej małej aplikacji.
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
-* **Pomoc dla innych hostingów:** plik i instrukcja, jak przy Cloudflare.
 * **Polecane narzędzia:** czego używać obok SableWardena i do czego.
 * Uruchomienie prawdziwych agentów w zamkniętej sieci.
 * Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą.
