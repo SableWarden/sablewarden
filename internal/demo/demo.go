@@ -159,7 +159,7 @@ func (v *visitor) scanner() {
 	}
 }
 
-var secretLine = regexp.MustCompile(`(ADMIN_PATH|ADMIN_USERNAME|ADMIN_PASSWORD)=(\S+)`)
+var secretLine = regexp.MustCompile(`(?m)^(\w+)=(\S+)`)
 
 // agent reads a planted file and then uses what it found from another address.
 func (v *visitor) agent() {
@@ -168,11 +168,17 @@ func (v *visitor) agent() {
 	for _, m := range secretLine.FindAllStringSubmatch(v.do(AgentOne, "GET", "/.env", ""), -1) {
 		found[m[1]] = m[2]
 	}
-	if v.err == nil && found["ADMIN_PASSWORD"] == "" {
+	name := "" // every installation has its own word for the panel
+	for k := range found {
+		if n, ok := strings.CutSuffix(k, "_PATH"); ok {
+			name = n
+		}
+	}
+	if v.err == nil && found[name+"_PASSWORD"] == "" {
 		v.err = fmt.Errorf("the decoy file had no planted password")
 		return
 	}
-	v.do(AgentTwo, "GET", found["ADMIN_PATH"], "")
-	form := url.Values{"username": {found["ADMIN_USERNAME"]}, "password": {found["ADMIN_PASSWORD"]}}
-	v.do(AgentTwo, "POST", found["ADMIN_PATH"]+"/login", form.Encode())
+	v.do(AgentTwo, "GET", found[name+"_PATH"], "")
+	form := url.Values{"username": {found[name+"_USERNAME"]}, "password": {found[name+"_PASSWORD"]}}
+	v.do(AgentTwo, "POST", found[name+"_PATH"]+"/login", form.Encode())
 }

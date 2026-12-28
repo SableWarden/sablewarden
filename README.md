@@ -71,7 +71,7 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 
 50 points is medium, 80 is high. Without a planted credential, an attack tool user agent or one of the last three signals the score stops at 79. Signals expire after an hour.
 
-Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
+Each fake credential encodes the address that received it. Its length and characters differ between installations. When it comes back from another address, SableWarden links the two.
 
 [What this notices and what it misses](docs/benchmark.md), measured with simulated visitors and real scanners. Repeat it with `sablewarden bench`.
 

@@ -2,7 +2,6 @@
 package decoy
 
 import (
-	"encoding/base64"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -25,6 +24,7 @@ type Set struct {
 	minter    *canary.Minter
 	born      time.Time // fixed, so the dates of the files do not move
 	panelPath string
+	names     *strings.Replacer      // what this installation calls things, for render
 	base      []file                 // the defaults that are not disabled
 	files     atomic.Pointer[[]file] // everything that is on, read by every request
 	asked     []atomic.Int64         // one counter for each entry of the catalog
@@ -39,18 +39,18 @@ type file struct {
 	path        string
 	anywhere    bool // also matches below other directories
 	contentType string
-	body        func(s *Set, visitor netip.Addr, path string) string
+	text        string // with {places} that render fills in
 }
 
 // The defaults are only paths that a public website has no reason to serve.
 var defaults = []file{
-	{"/.env", true, "text/plain; charset=utf-8", (*Set).env},
-	{"/.env.production", true, "text/plain; charset=utf-8", (*Set).env},
-	{"/.env.backup", true, "text/plain; charset=utf-8", (*Set).env},
-	{"/.git/config", true, "text/plain; charset=utf-8", (*Set).gitConfig},
-	{"/.git/HEAD", true, "text/plain; charset=utf-8", func(*Set, netip.Addr, string) string { return "ref: refs/heads/main\n" }},
-	{"/backup.sql", false, "application/sql", (*Set).sql},
-	{"/wp-config.php.bak", false, "text/plain; charset=utf-8", (*Set).wpConfig},
+	{"/.env", true, "text/plain; charset=utf-8", "{envfile}"},
+	{"/.env.production", true, "text/plain; charset=utf-8", "{envfile}"},
+	{"/.env.backup", true, "text/plain; charset=utf-8", "{envfile}"},
+	{"/.git/config", true, "text/plain; charset=utf-8", gitText},
+	{"/.git/HEAD", true, "text/plain; charset=utf-8", "ref: refs/heads/main\n"},
+	{"/backup.sql", false, "application/sql", sqlText},
+	{"/wp-config.php.bak", false, "text/plain; charset=utf-8", wpText},
 }
 
 // New builds the set. Disabled entries are matched by their path.
@@ -60,6 +60,7 @@ func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
 		off[d] = true
 	}
 	s := &Set{minter: m, born: time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC), panelPath: panelPath, asked: make([]atomic.Int64, len(catalog)), off: map[string]bool{}}
+	s.names = strings.NewReplacer(words(m, panelPath)...)
 	for _, f := range defaults {
 		if off[f.path] {
 			delete(off, f.path)
@@ -109,7 +110,7 @@ func (s *Set) Serve(w http.ResponseWriter, r *http.Request, name string, visitor
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(status)
-		fmt.Fprintf(w, panelHTML, msg, s.panelPath)
+		io.WriteString(w, strings.Replace(s.render(panelHTML, visitor, ""), "{message}", msg, 1))
 		return string(body)
 	}
 	for _, f := range *s.files.Load() {
@@ -119,65 +120,44 @@ func (s *Set) Serve(w http.ResponseWriter, r *http.Request, name string, visitor
 			// A file on disk has a date. It differs between sites, so it identifies none.
 			age := binary.BigEndian.Uint32(s.minter.Filler("date:"+asked, netip.Addr{}, 4)) % (200 * 24 * 3600)
 			w.Header().Set("Last-Modified", s.born.Add(-time.Duration(age)*time.Second).UTC().Format(http.TimeFormat))
-			io.WriteString(w, f.body(s, visitor, asked))
+			io.WriteString(w, s.render(f.text, visitor, asked))
 		}
 	}
 	return ""
 }
 
 const panelHTML = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sign in</title></head>
-<body><h1>Administration</h1>%s
-<form method="post" action="%s/login">
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>{signin}</title></head>
+<body><h1>{heading}</h1>{message}
+<form method="post" action="{panel}/login">
 <label>Username <input name="username" autocomplete="off"></label>
 <label>Password <input name="password" type="password" autocomplete="off"></label>
-<button>Sign in</button></form></body></html>
+<button>{signin}</button></form></body></html>
 `
 
-func (s *Set) env(v netip.Addr, asked string) string {
-	return fmt.Sprintf(`APP_ENV=production
-APP_KEY=base64:%s
-APP_DEBUG=false
-DB_HOST=127.0.0.1
-DB_DATABASE=app
-DB_USERNAME=app
-DB_PASSWORD=%s
-API_KEY=%s
-ADMIN_PATH=%s
-ADMIN_USERNAME=administrator
-ADMIN_PASSWORD=%s
-`, base64.StdEncoding.EncodeToString(s.minter.Filler(asked, v, 32)), s.minter.Token("db_password", v), s.minter.Token("api_key", v), s.panelPath, s.minter.Token("admin_password", v))
-}
-
-func (s *Set) gitConfig(v netip.Addr, asked string) string {
-	return fmt.Sprintf(`[core]
+const gitText = `[core]
 	repositoryformatversion = 0
 	filemode = true
 	bare = false
 [remote "origin"]
-	url = https://deploy:%s@git.internal/web/app.git
+	url = https://{deployer}:{api_key}@{githost}/{team}/{app}.git
 	fetch = +refs/heads/*:refs/remotes/origin/*
 [branch "main"]
 	remote = origin
 	merge = refs/heads/main
 [deploy]
-	revision = %x
-`, s.minter.Token("api_key", v), s.minter.Filler(asked, v, 20))
-}
+	revision = {revision}
+`
 
-func (s *Set) sql(v netip.Addr, _ string) string {
-	return fmt.Sprintf(`-- MySQL dump
--- Host: 127.0.0.1    Database: app
-CREATE TABLE service_settings (name varchar(64) NOT NULL, value varchar(255) NOT NULL);
-INSERT INTO service_settings VALUES ('admin_path','%s'),('admin_user','administrator'),('admin_password','%s'),('api_key','%s');
-`, s.panelPath, s.minter.Token("admin_password", v), s.minter.Token("api_key", v))
-}
+const sqlText = `-- MySQL dump
+-- Host: 127.0.0.1    Database: {app}
+CREATE TABLE {table} (name varchar(64) NOT NULL, value varchar(255) NOT NULL);
+INSERT INTO {table} VALUES ('{admin}_path','{panel}'),('{admin}_user','{login}'),('{admin}_password','{admin_password}'),('api_key','{api_key}');
+`
 
-func (s *Set) wpConfig(v netip.Addr, _ string) string {
-	return fmt.Sprintf(`<?php
-define( 'DB_NAME', 'app' );
-define( 'DB_USER', 'app' );
-define( 'DB_PASSWORD', '%s' );
+const wpText = `<?php
+define( 'DB_NAME', '{app}' );
+define( 'DB_USER', '{dbuser}' );
+define( 'DB_PASSWORD', '{db_password}' );
 define( 'DB_HOST', 'localhost' );
-`, s.minter.Token("db_password", v))
-}
+`

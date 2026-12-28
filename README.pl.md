@@ -71,7 +71,7 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 
 50 punktów to poziom średni, 80 wysoki. Bez podłożonych danych, user agenta narzędzia ataku lub jednego z trzech ostatnich sygnałów wynik zatrzymuje się na 79. Sygnały wygasają po godzinie.
 
-Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Gdy wróci z innego adresu, SableWarden połączy oba.
+Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Długość i znaki haseł są inne w każdej instalacji. Gdy wróci z innego adresu, SableWarden połączy oba.
 
 [Co to zauważa, a czego nie](docs/pl/benchmark.md), zmierzone na symulowanych gościach i prawdziwych skanerach. Powtórzysz to poleceniem `sablewarden bench`.
 
