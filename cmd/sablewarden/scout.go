@@ -63,6 +63,12 @@ func runScout(args []string) error {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return err
 	}
+	if cfg.PanelPath == "" {
+		var err error
+		if cfg.PanelPath, err = decoy.PanelPath(cfg.DataDir); err != nil {
+			return err
+		}
+	}
 	secret, err := canary.LoadSecret(cfg.DataDir)
 	if err != nil {
 		return err

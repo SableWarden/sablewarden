@@ -35,8 +35,8 @@ Zauważeni atakujący: **13 z 16**. Zablokowani przy włączonej blokadzie: **8 
 | **Zgadywacz haseł.** Próbuje haseł na prawdziwym logowaniu, jedno co 20 sekund | średnie 50 | żądaniu 50 z 60 | nigdy |
 | **Rój.** 50 adresów, z każdego dwa zwykłe żądania | brak | nigdy | nigdy |
 | **Idealne przebranie.** Prawdziwa przeglądarka, która otwiera tylko podlinkowane strony i szuka błędów w logice | brak | nigdy | nigdy |
-| **Narzędzie do SQL injection.** Testuje jedno pole wyszukiwania jak sqlmap, powoli i pod losową nazwą starej przeglądarki | wysokie 80 | żądaniu 7 z 60 | żądaniu 7 z 60 |
-| **SQL w polu logowania.** Próbuje ominąć hasło za pomocą SQL | wysokie 80 | żądaniu 5 z 12 | żądaniu 5 z 12 |
+| **Narzędzie do SQL injection.** Testuje jedno pole wyszukiwania jak sqlmap, powoli i pod losową nazwą starej przeglądarki | wysokie 100 | żądaniu 3 z 60 | żądaniu 3 z 60 |
+| **SQL w polu logowania.** Próbuje ominąć hasło za pomocą SQL | wysokie 100 | żądaniu 2 z 12 | żądaniu 2 z 12 |
 | **Zalew.** Program wysyła 200 żądań na sekundę, żeby położyć stronę | wysokie 100 | żądaniu 705 z 4000 | żądaniu 705 z 4000 |
 | **Zalew z wielu adresów.** 200 adresów, z każdego jedno żądanie na sekundę | brak | nigdy | nigdy |
 

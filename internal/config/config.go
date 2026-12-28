@@ -94,14 +94,13 @@ type Alerts struct {
 // Default returns the configuration used when nothing is set.
 func Default() Config {
 	return Config{
-		Listen:    ":8080",
-		DataDir:   "data",
-		PanelPath: "/internal/legacy-admin",
-		Alerts:    Alerts{MinLevel: "high", Language: "en"},
-		Blocking:  Blocking{Duration: "15m", MaxActive: 100, Rate: 30},
-		JunkMail:  JunkMail{Mode: "off"},
-		Panel:     "127.0.0.1:9090",
-		AI:        AI{DailyLimit: 50},
+		Listen:   ":8080",
+		DataDir:  "data",
+		Alerts:   Alerts{MinLevel: "high", Language: "en"},
+		Blocking: Blocking{Duration: "15m", MaxActive: 100, Rate: 30},
+		JunkMail: JunkMail{Mode: "off"},
+		Panel:    "127.0.0.1:9090",
+		AI:       AI{DailyLimit: 50},
 	}
 }
 
@@ -207,9 +206,11 @@ func (c *Config) Validate() error {
 	if c.Ignored, err = parsePrefixes(c.Ignore); err != nil {
 		return fmt.Errorf("ignore: %w", err)
 	}
-	c.PanelPath = strings.TrimRight(c.PanelPath, "/")
-	if !strings.HasPrefix(c.PanelPath, "/") {
-		return errors.New("panel_path must start with / and must not be the site root")
+	if c.PanelPath != "" { // empty: every installation gets its own, see decoy.PanelPath
+		c.PanelPath = strings.TrimRight(c.PanelPath, "/")
+		if !strings.HasPrefix(c.PanelPath, "/") {
+			return errors.New("panel_path must start with / and must not be the site root")
+		}
 	}
 	switch c.JunkMail.Mode {
 	case "off", "mark", "refuse":

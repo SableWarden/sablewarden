@@ -116,7 +116,7 @@ Po polsku: Statyczna atrapa w proxy zwykle ich nie ma. (mowa o nagłówkach apli
 
 **Nasza obrona.** Nowe w 0.5: przynęty mają typowe nagłówki Twojej aplikacji, ze świeżymi identyfikatorami żądań i bez ciasteczek. Mają datę pliku, a dwa katalogi nigdy nie zawierają tego samego pliku. Nie wstawiamy poleceń dla AI, bo ARTEX traktuje je jako znak pułapki.
 
-**Twoje zadanie.** Zmień `panel_path` i włącz przynęty pasujące do Twojej strony.
+**Twoje zadanie.** Zmień `panel_path`, jeśli masz instalację z wersji 0.8 lub starszej, i włącz przynęty pasujące do Twojej strony.
 
 **Czego nie zatrzymamy.** Napisane na podstawie opublikowanych reguł i sprawdzone naszymi testami, a nie na działającym ARTEX. SableWarden uczy się nagłówków z Twoich stron, więc przynęty pasują dopiero po kilku wizytach. Agent może nabrać podejrzeń z innych powodów.
 

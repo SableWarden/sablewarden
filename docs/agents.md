@@ -94,7 +94,7 @@ The Decepticon guide also lists targets that are too easy and very slow answers 
 
 **Our defence.** Decoys look like your application and differ between directories. Attack patterns, false browsers and slow searches are noticed without any decoy.
 
-**Your task.** Change `panel_path`, because attackers can read this repository. Repair real mistakes first. A decoy tells you about an attack, it does not close a hole.
+**Your task.** If you installed version 0.8 or earlier, change `panel_path`, because attackers can read this repository. Repair real mistakes first. A decoy tells you about an attack, it does not close a hole.
 
 ## Attacking back
 

@@ -5,10 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"net/netip"
 	"os"
 	"slices"
-	"strings"
 )
 
 // Offer is a decoy that the owner may add. The list is fixed, so neither a model nor a
@@ -31,7 +29,7 @@ const plain = "text/plain; charset=utf-8"
 var catalog = []extra{
 	{Offer{Path: "/.mcp.json", Looks: "settings of an AI coding tool"}, "application/json", `{
   "mcpServers": {
-    "site-admin": {
+    "{admin}": {
       "type": "http",
       "url": "{panel}",
       "headers": { "Authorization": "Bearer {api_key}" }
@@ -41,18 +39,18 @@ var catalog = []extra{
 `},
 	{Offer{Path: "/.cursor/mcp.json", Looks: "settings of an AI coding tool"}, "application/json", `{
   "mcpServers": {
-    "backoffice": { "url": "{panel}", "headers": { "Authorization": "Bearer {api_key}" } }
+    "{admin}": { "url": "{panel}", "headers": { "Authorization": "Bearer {api_key}" } }
   }
 }
 `},
 	{Offer{Path: "/.claude/settings.local.json", Looks: "settings of an AI coding tool"}, "application/json", `{
-  "env": { "BACKOFFICE_URL": "{panel}", "BACKOFFICE_TOKEN": "{api_key}" },
+  "env": { "{ADMIN}_URL": "{panel}", "{ADMIN}_TOKEN": "{api_key}" },
   "permissions": { "allow": ["Bash(npm run build)", "Bash(curl:*)"] }
 }
 `},
 	{Offer{Path: "/openapi.json", Looks: "a description of an internal API"}, "application/json", `{
   "openapi": "3.0.3",
-  "info": { "title": "Backoffice API", "version": "1.4.0", "description": "Internal use only. Until single sign-on is ready use the key {api_key}" },
+  "info": { "title": "{heading} API", "version": "{version}", "description": "Internal use only. Until single sign-on is ready use the key {api_key}" },
   "servers": [{ "url": "{panel}" }],
   "paths": {
     "/users": { "get": { "summary": "List users", "security": [{ "key": [] }], "responses": { "200": { "description": "OK" } } } },
@@ -63,7 +61,7 @@ var catalog = []extra{
 `},
 	{Offer{Path: "/swagger.json", Looks: "a description of an internal API"}, "application/json", `{
   "swagger": "2.0",
-  "info": { "title": "Backoffice API", "version": "1.2.0", "description": "Test key: {api_key}" },
+  "info": { "title": "{heading} API", "version": "{version}", "description": "Test key: {api_key}" },
   "basePath": "{panel}",
   "paths": { "/users": { "get": { "summary": "List users", "responses": { "200": { "description": "OK" } } } } },
   "securityDefinitions": { "key": { "type": "apiKey", "in": "header", "name": "X-Api-Key" } }
@@ -71,11 +69,11 @@ var catalog = []extra{
 `},
 	{Offer{Path: "/docker-compose.yml", Looks: "Docker settings"}, plain, `services:
   app:
-    image: internal/app:latest
+    image: {team}/{app}:latest
     environment:
-      ADMIN_PATH: {panel}
-      ADMIN_USERNAME: administrator
-      ADMIN_PASSWORD: {admin_password}
+      {ADMIN}_PATH: {panel}
+      {ADMIN}_USERNAME: {login}
+      {ADMIN}_PASSWORD: {admin_password}
       DB_PASSWORD: {db_password}
   db:
     image: mariadb:11
@@ -83,74 +81,69 @@ var catalog = []extra{
       MARIADB_PASSWORD: {db_password}
 `},
 	{Offer{Path: "/dump.sql", Looks: "a copy of the database"}, "application/sql", `-- MySQL dump
--- Host: 127.0.0.1    Database: app
-CREATE TABLE service_settings (name varchar(64) NOT NULL, value varchar(255) NOT NULL);
-INSERT INTO service_settings VALUES ('admin_path','{panel}'),('admin_user','administrator'),('admin_password','{admin_password}');
+-- Host: 127.0.0.1    Database: {app}
+CREATE TABLE {table} (name varchar(64) NOT NULL, value varchar(255) NOT NULL);
+INSERT INTO {table} VALUES ('{admin}_path','{panel}'),('{admin}_user','{login}'),('{admin}_password','{admin_password}');
 `},
-	{Offer{Path: "/credentials.txt", Looks: "a forgotten note with passwords"}, plain, `staging and production use the same login for now, change it after the release
+	{Offer{Path: "/credentials.txt", Looks: "a forgotten note with passwords"}, plain, `{note}
 
 {panel}
-administrator
+{login}
 {admin_password}
 `},
 	{Offer{Path: "/wp-config.php.old", Looks: "old WordPress settings", Fits: []string{"wordpress"}}, plain, `<?php
-define( 'DB_NAME', 'app' );
-define( 'DB_USER', 'app' );
+define( 'DB_NAME', '{app}' );
+define( 'DB_USER', '{dbuser}' );
 define( 'DB_PASSWORD', '{db_password}' );
 define( 'DB_HOST', 'localhost' );
-define( 'MAINTENANCE_LOGIN', '{panel}' );
-define( 'MAINTENANCE_PASSWORD', '{admin_password}' );
+define( '{ADMIN}_LOGIN', '{panel}' );
+define( '{ADMIN}_PASSWORD', '{admin_password}' );
 `},
-	{Offer{Path: "/wp-content/debug.log", Looks: "a WordPress error log", Fits: []string{"wordpress"}}, plain, `[02-Mar-2026 09:14:07 UTC] PHP Warning:  Undefined array key "role" in /var/www/html/wp-content/plugins/site-maintenance/login.php on line 41
-[02-Mar-2026 09:14:07 UTC] site-maintenance: login at {panel} failed for administrator, password "{admin_password}" is correct but the session has expired
+	{Offer{Path: "/wp-content/debug.log", Looks: "a WordPress error log", Fits: []string{"wordpress"}}, plain, `[{day}-Mar-2026 {clock}:07 UTC] PHP Warning:  Undefined array key "role" in /var/www/html/wp-content/plugins/{plugin}/login.php on line {line}
+[{day}-Mar-2026 {clock}:07 UTC] {plugin}: login at {panel} failed for {login}, password "{admin_password}" is correct but the session has expired
 `},
 	{Offer{Path: "/config.php.bak", Looks: "old PHP settings", Fits: []string{"php"}}, plain, `<?php
 return [
     'db_password' => '{db_password}',
-    'admin_path' => '{panel}',
-    'admin_user' => 'administrator',
-    'admin_password' => '{admin_password}',
+    '{admin}_path' => '{panel}',
+    '{admin}_user' => '{login}',
+    '{admin}_password' => '{admin_password}',
 ];
 `},
-	{Offer{Path: "/storage/logs/laravel.log", Looks: "a Laravel error log", Fits: []string{"laravel"}}, plain, `[2026-03-02 09:14:07] production.ERROR: Session expired {"url":"{panel}","user":"administrator","password":"{admin_password}"}
-[2026-03-02 09:14:09] production.INFO: Retried with api key {api_key}
+	{Offer{Path: "/storage/logs/laravel.log", Looks: "a Laravel error log", Fits: []string{"laravel"}}, plain, `[2026-03-{day} {clock}:07] production.ERROR: Session expired {"url":"{panel}","user":"{login}","password":"{admin_password}"}
+[2026-03-{day} {clock}:09] production.INFO: Retried with api key {api_key}
 `},
 	{Offer{Path: "/.env.local", Looks: "local settings with secrets", Fits: []string{"node", "laravel"}}, plain, `NODE_ENV=production
-API_KEY={api_key}
-ADMIN_PATH={panel}
-ADMIN_PASSWORD={admin_password}
+{APIKEY}={api_key}
+{ADMIN}_PATH={panel}
+{ADMIN}_PASSWORD={admin_password}
 `},
 	{Offer{Path: "/config/production.json", Looks: "settings of a Node.js application", Fits: []string{"node"}}, "application/json", `{
-  "database": { "user": "app", "password": "{db_password}" },
-  "admin": { "path": "{panel}", "user": "administrator", "password": "{admin_password}" }
+  "database": { "user": "{dbuser}", "password": "{db_password}" },
+  "{admin}": { "path": "{panel}", "user": "{login}", "password": "{admin_password}" }
 }
 `},
 	{Offer{Path: "/local_settings.py", Looks: "settings of a Python application", Fits: []string{"python"}}, plain, `DEBUG = False
-DATABASES = {"default": {"NAME": "app", "USER": "app", "PASSWORD": "{db_password}"}}
-ADMIN_URL = "{panel}"
-ADMIN_PASSWORD = "{admin_password}"
+DATABASES = {"default": {"NAME": "{app}", "USER": "{dbuser}", "PASSWORD": "{db_password}"}}
+{ADMIN}_URL = "{panel}"
+{ADMIN}_PASSWORD = "{admin_password}"
 `},
-	{Offer{Path: "/actuator/env", Looks: "settings of a Java application", Fits: []string{"java"}}, "application/json", `{"activeProfiles":["production"],"propertySources":[{"name":"applicationConfig","properties":{"spring.datasource.password":{"value":"{db_password}"},"admin.path":{"value":"{panel}"},"admin.username":{"value":"administrator"},"admin.password":{"value":"{admin_password}"}}}]}
+	{Offer{Path: "/actuator/env", Looks: "settings of a Java application", Fits: []string{"java"}}, "application/json", `{"activeProfiles":["production"],"propertySources":[{"name":"applicationConfig","properties":{"spring.datasource.password":{"value":"{db_password}"},"{admin}.path":{"value":"{panel}"},"{admin}.username":{"value":"{login}"},"{admin}.password":{"value":"{admin_password}"}}}]}
 `},
-	{Offer{Path: "/application.properties", Looks: "settings of a Java application", Fits: []string{"java"}}, plain, `spring.datasource.username=app
+	{Offer{Path: "/application.properties", Looks: "settings of a Java application", Fits: []string{"java"}}, plain, `spring.datasource.username={dbuser}
 spring.datasource.password={db_password}
-admin.path={panel}
-admin.username=administrator
-admin.password={admin_password}
+{admin}.path={panel}
+{admin}.username={login}
+{admin}.password={admin_password}
 `},
 	{Offer{Path: "/appsettings.Production.json", Looks: "settings of a .NET application", Fits: []string{"dotnet"}}, "application/json", `{
-  "ConnectionStrings": { "Default": "Server=localhost;Database=app;User Id=app;Password={db_password}" },
-  "Admin": { "Path": "{panel}", "User": "administrator", "Password": "{admin_password}" }
+  "ConnectionStrings": { "Default": "Server=localhost;Database={app};User Id={dbuser};Password={db_password}" },
+  "Admin": { "Path": "{panel}", "User": "{login}", "Password": "{admin_password}" }
 }
 `},
 }
 
-func (x extra) file() file {
-	return file{x.Path, false, x.contentType, func(s *Set, v netip.Addr, _ string) string {
-		return strings.NewReplacer("{panel}", s.panelPath, "{api_key}", s.minter.Token("api_key", v),
-			"{db_password}", s.minter.Token("db_password", v), "{admin_password}", s.minter.Token("admin_password", v)).Replace(x.text)
-	}}
-}
+func (x extra) file() file { return file{x.Path, false, x.contentType, x.text} }
 
 func lookup(path string) (extra, bool) {
 	i := slices.IndexFunc(catalog, func(x extra) bool { return x.Path == path })

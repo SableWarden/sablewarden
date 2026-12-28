@@ -10,9 +10,9 @@ Stoi przed aplikacją webową, wcześnie zauważa atakujących i zachowuje dowod
 
 | Atakujący | Zauważony | Zatrzymany |
 |---|---|---|
-| Agent lub skaner o znanej nazwie | Tak | Zwykle po około pięciu atakach, jeśli blokowanie jest włączone |
-| Narzędzie do SQL injection | Tak | Po pięciu różnych próbach, jeśli blokowanie jest włączone |
-| Agent, który ukrywa nazwę | Zwykle, przez przynęty lub zachowanie | Po pięciu atakach, jeśli zdradzi, że jest programem, albo gdy użyje podłożonych danych |
+| Agent lub skaner o znanej nazwie | Tak | Zwykle po dwóch atakach na serwer lub pięciu innych, jeśli blokowanie jest włączone |
+| Narzędzie do SQL injection | Tak | Po dwóch różnych próbach, jeśli blokowanie jest włączone |
+| Agent, który ukrywa nazwę | Zwykle, przez przynęty lub zachowanie | Po dwóch atakach na serwer, jeśli zdradzi, że jest programem, albo gdy użyje podłożonych danych |
 | Złodziej podłożonych danych | Tak, także z innego adresu | Tak, jeśli blokowanie jest włączone |
 | Powolne zgadywanie haseł na prawdziwym logowaniu | Tak, od 20 odrzuconych logowań w godzinę | Nie, ustaw limit w aplikacji |
 | Jeden atak rozłożony na bardzo wiele adresów | Tylko przy wspólnych danych lub nazwie narzędzia | Nie |
@@ -26,7 +26,7 @@ Stoi przed aplikacją webową, wcześnie zauważa atakujących i zachowuje dowod
 | Zagrożenie | Co je ogranicza | Co zostaje |
 |---|---|---|
 | Linki, obrazki lub wroga strona każą niewinnej przeglądarce wysyłać ataki | Do blokady liczą się tylko żądania, których przeglądarka nie wyśle za kogoś obcego. Wroga strona ma osobny limit żądań, więc nie zużyje limitu ofiary. | Gość może wyglądać podejrzanie w panelu. Nieznany nam program pocztowy lub biurowy można pomylić z narzędziem ataku |
-| Ktoś sprawia, że wyszukiwarka, GitHub lub bramka SMS wysyła ataki, żeby ją zablokować | Wyszukiwarki rozpoznajemy przez DNS. Tekst w wiadomościach nigdy nie blokuje. | Mniejsze usługi otwierające linki mogą zostać zablokowane na 15 minut. Dodaj wyjątek dla potrzebnych |
+| Ktoś sprawia, że wyszukiwarka, GitHub lub bramka SMS wysyła ataki, żeby ją zablokować | Wyszukiwarki rozpoznajemy przez DNS. Tekst w wiadomościach nigdy nie blokuje. | Mniejsze usługi otwierające linki mogą zostać zablokowane na 15 minut, już po dwóch linkach z atakiem na serwer. Dodaj wyjątek dla potrzebnych |
 | Atakujący ma wspólny adres z niewinnymi, na przykład w biurze, sieci komórkowej lub VPN | Blokady są krótkie i można dodać wyjątki | **Razem z nim blokowani są wszyscy za tym adresem** |
 | Z przodu stoi nieznane proxy lub CDN, więc wszyscy mają jeden adres | Bez `trusted_proxies` przekazywani goście nigdy nie są blokowani, a log ostrzega | Przy niepełnej liście blokada może zamknąć stronę wielu osobom |
 | Wiele adresów zużywa limit blokad | Jedna sieć dostaje piątą część miejsc, a dowód zastępuje słabsze blokady | Duży botnet nadal może je zająć |
@@ -42,7 +42,7 @@ Stoi przed aplikacją webową, wcześnie zauważa atakujących i zachowuje dowod
 
 ## Czego atakujący dowie się z repozytorium
 
-Wszystkiego poza Twoim sekretem: reguł, limitów i domyślnych przynęt. Dlatego podłożone hasła zależą od sekretu utworzonego na Twoim serwerze, a Ty zmień `panel_path` i dodaj własne przynęty. Najwięcej zyskuje na tym powolny i ostrożny atakujący.
+Wszystkiego poza Twoim sekretem: reguł, limitów i ścieżek plików przynęt. Sekret powstaje na Twoim serwerze i decyduje, jak wyglądają podłożone hasła (długość, znaki, przedrostek) i jakie nazwy stoją obok nich, więc jeden wzorzec nie znajdzie ich na każdej stronie. Ścieżka fałszywego panelu jest losowana dla każdej nowej instalacji ze słów, które są w tym repozytorium. Instalacja z wersji 0.8 lub starszej zachowuje `/internal/legacy-admin`, dopóki nie ustawisz `panel_path`. Ścieżki plików, na przykład `/.env`, są wszędzie takie same. Atakujący, który porówna pliki pobrane z kilku adresów, nadal może zauważyć, że hasła się różnią. Najwięcej zyskuje na tym powolny i ostrożny atakujący.
 
 ## Zaufanie
 

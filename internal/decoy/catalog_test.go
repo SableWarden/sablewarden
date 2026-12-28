@@ -4,6 +4,7 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -24,6 +25,9 @@ func set(t *testing.T, disabled ...string) *Set {
 	return s
 }
 
+// place is a name that render should have filled in.
+var place = regexp.MustCompile(`\{\w+\}`)
+
 func TestCatalogLeadsBack(t *testing.T) {
 	visitor := netip.MustParseAddr("203.0.113.9")
 	s := set(t)
@@ -39,7 +43,7 @@ func TestCatalogLeadsBack(t *testing.T) {
 		s.Serve(w, httptest.NewRequest("GET", x.Path, nil), name, visitor)
 		body := w.Body.String()
 		hit, ok := s.minter.Find(body)
-		if name != x.Path || !ok || hit.Origin != visitor || !strings.Contains(body, "/fake-admin") || strings.Contains(body, "{panel}") || strings.Contains(body, "_password}") || strings.Contains(body, "{api_key}") {
+		if name != x.Path || !ok || hit.Origin != visitor || !strings.Contains(body, "/fake-admin") || place.MatchString(body) {
 			t.Errorf("%s: %s", x.Path, body)
 		}
 	}
@@ -86,3 +90,44 @@ func TestMissed(t *testing.T) {
 		}
 	}
 }
+
+func TestDecoysDifferBetweenInstallations(t *testing.T) {
+	visitor := netip.MustParseAddr("203.0.113.9")
+	seen := map[string]map[string]bool{}
+	for i := range 40 {
+		m, err := canary.New([]byte(strings.Repeat(string(rune('A'+i)), 32)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, _ := New(m, "/fake-admin", nil)
+		for _, p := range []string{"/.env", "/.git/config", "/backup.sql", "/wp-config.php.bak", "/fake-admin"} {
+			w := httptest.NewRecorder()
+			s.Serve(w, httptest.NewRequest("GET", p, nil), s.Match(p), visitor)
+			body := w.Body.String()
+			hit, ok := m.Find(body)
+			if place.MatchString(body) || p != "/fake-admin" && (!ok || hit.Origin != visitor) {
+				t.Fatalf("%s: %s", p, body)
+			}
+			if seen[p] == nil {
+				seen[p] = map[string]bool{}
+			}
+			// Without the credentials, so that only the names are compared.
+			for _, k := range canary.Kinds {
+				body = strings.ReplaceAll(body, m.Token(k, visitor), "")
+			}
+			if p != "/.env" && p != "/.git/config" { // these two hold other random text
+				seen[p][body] = true
+			} else {
+				seen[p][strings.Join(names.FindAllString(body, -1), " ")] = true
+			}
+		}
+	}
+	for p, bodies := range seen {
+		if len(bodies) < 10 {
+			t.Errorf("%s has only %d forms in 40 installations", p, len(bodies))
+		}
+	}
+}
+
+// names are the keys of a settings file, or the address in a git configuration.
+var names = regexp.MustCompile(`(?m)^\w+=|//\S+`)

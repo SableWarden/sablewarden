@@ -85,6 +85,7 @@ What the signals mean:
 - false_browser: the client calls itself a modern browser but did not send the headers that such browsers always send. Usually a program, sometimes a monitoring or preview service.
 - api_description_search, pauses_to_think: read files that describe the site, or worked in steps with pauses, like an AI agent. Search engines can look similar.
 - attack_series: a program sent several different attack requests, and no link or page could have caused them. Strong evidence of a scanner or an agent.
+- injection_attempt: a program sent at least two different attacks on the server, such as SQL injection or a command. It says nothing about success. Strong evidence of a scanner or an agent.
 - request_flood: a program kept sending far more requests than allowed. An attack on availability, a careless scanner or a broken program.
 - many_failed_logins: many refused logins, for example password guessing.
 

@@ -116,7 +116,7 @@ Source: [ARTEX, traffic/deception.go](https://github.com/BaaRai/ARTEX/blob/865dc
 
 **Our defence.** New in 0.5: decoys carry the usual headers of your application, with fresh request ids and without cookies. They have a file date, and two directories never hold the same file. We leave out text that gives orders to an AI, because ARTEX treats it as the mark of a trap.
 
-**Your task.** Change `panel_path` and turn on decoys that fit your site.
+**Your task.** Change `panel_path` if you installed version 0.8 or earlier, and turn on decoys that fit your site.
 
 **What we do not stop.** Written against the published rules and tested with our own tests, not with a running ARTEX. SableWarden learns the headers from your pages, so decoys fit in only after a few visits. An agent can still become suspicious for other reasons.
 

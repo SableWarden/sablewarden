@@ -15,12 +15,21 @@ const (
 	safari    = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1"
 )
 
-var secret = regexp.MustCompile(`(ADMIN_PATH|ADMIN_PASSWORD|API_KEY)=(\S+)`)
+var secret = regexp.MustCompile(`(?m)^(\w+)=(\S+)`)
 
+// secrets reads a decoy like an attacker, who does not know the names in advance.
 func secrets(text string) map[string]string {
-	out := map[string]string{}
+	all, out := map[string]string{}, map[string]string{}
 	for _, m := range secret.FindAllStringSubmatch(text, -1) {
-		out[m[1]] = m[2]
+		all[m[1]] = m[2]
+	}
+	for k, v := range all {
+		if strings.Contains(k, "API_") {
+			out["API_KEY"] = v
+		}
+		if name, ok := strings.CutSuffix(k, "_PATH"); ok {
+			out["ADMIN_PATH"], out["ADMIN_PASSWORD"] = v, all[name+"_PASSWORD"]
+		}
 	}
 	return out
 }

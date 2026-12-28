@@ -178,3 +178,49 @@ func TestOneNetworkCannotFillTheLog(t *testing.T) {
 		t.Error("the network stays silent after an hour")
 	}
 }
+
+func TestInjectionBlocksToolAfterTwo(t *testing.T) {
+	var blocked []Evidence
+	now := time.Unix(1_800_000_000, 0)
+	e := New(10, func(p Evidence) string { blocked = append(blocked, p); return "blocked" }, func(Event) {})
+	e.now = func() time.Time { return now }
+	tool := func(ip, q string) Request {
+		return Request{Client: netip.MustParseAddr(ip), Method: "GET", Path: "/search", UserAgent: "sqlmap/1.9", Program: true, Own: true}
+	}
+
+	// One injection is named but does not block.
+	e.Content(tool("203.0.113.5", ""), "", "", Attacks("' or 1=1-- ", false), "q=' or 1=1-- ")
+	if len(blocked) != 0 {
+		t.Fatalf("one injection must not block: %+v", blocked)
+	}
+	// The same request again (a saved link reloaded) still does not block.
+	e.Content(tool("203.0.113.5", ""), "", "", Attacks("' or 1=1-- ", false), "q=' or 1=1-- ")
+	if len(blocked) != 0 {
+		t.Fatalf("the same injection again must not block: %+v", blocked)
+	}
+	// A second, different injection blocks the tool.
+	e.Content(tool("203.0.113.5", ""), "", "", Attacks("union select 1-- ", false), "q=union select 1-- ")
+	if len(blocked) != 1 || blocked[0].Reason != SigInjection {
+		t.Fatalf("a second different injection must block the tool: %+v", blocked)
+	}
+
+	// A person typing in a form is not a program, so two injections do not fast-block here.
+	blocked = nil
+	for _, q := range []string{"q=' or 1=1-- ", "q=union select 1-- "} {
+		p := Request{Client: netip.MustParseAddr("203.0.113.6"), Method: "GET", Path: "/search", UserAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", Own: true}
+		e.Content(p, "", "", Attacks(q[2:], false), q)
+	}
+	if len(blocked) != 0 {
+		t.Fatalf("a person typing injections must not be fast-blocked: %+v", blocked)
+	}
+
+	// Injection-shaped requests reflected through a link (not a program) do not fast-block.
+	blocked = nil
+	for _, q := range []string{"q=' or 1=1-- ", "q=union select 1-- "} {
+		l := Request{Client: netip.MustParseAddr("203.0.113.7"), Method: "GET", Path: "/search", UserAgent: "Mozilla/5.0", Own: false}
+		e.Content(l, "", "", Attacks(q[2:], false), q)
+	}
+	if len(blocked) != 0 {
+		t.Fatalf("a link-caused injection must not fast-block: %+v", blocked)
+	}
+}

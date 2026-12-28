@@ -187,7 +187,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: h.falseBrowser(r), Linked: crossSite(r), Shared: h.unknownProxy(r), Size: len(r.URL.RawQuery) + len(r.URL.Path)}
-	q.Own = program(r) || q.FalseBrowser && reads(r) || typed(r)
+	q.Program = program(r) || q.FalseBrowser && reads(r)
+	q.Own = q.Program || typed(r)
 	open := !q.Shared && !h.blocks.Exempt(detect.Key(visitor))
 	var wait time.Duration
 	h.safely(func() {

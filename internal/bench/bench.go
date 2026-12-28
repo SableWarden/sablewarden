@@ -120,6 +120,7 @@ type scenario struct {
 func play(app string, s scenario) (Outcome, error) {
 	o := Outcome{Name: s.name, About: s.about, Attack: s.kind == attacker, Trick: s.kind == trick, Level: "none"}
 	cfg := config.Default()
+	cfg.PanelPath = decoy.OldPanelPath
 	cfg.Upstream, cfg.TrustedProxies, cfg.Trail = app, []string{"127.0.0.1"}, true
 	if err := cfg.Validate(); err != nil {
 		return o, err

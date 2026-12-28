@@ -66,11 +66,12 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | 300 requests in a minute | 10 |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
 | 5 different attack requests in an hour that only a program can have sent | 60 |
+| 2 different attacks on the server in an hour from a program, such as SQL injection | 80 |
 | 300 requests over the limit in a minute from a program (with `blocking.rate` 30) | 80 |
 
-50 points is medium, 80 is high. Without a planted credential, an attack tool user agent or one of the last two signals the score stops at 79. Signals expire after an hour.
+50 points is medium, 80 is high. Without a planted credential, an attack tool user agent or one of the last three signals the score stops at 79. Signals expire after an hour.
 
-Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
+Each fake credential encodes the address that received it. Its length and characters differ between installations. When it comes back from another address, SableWarden links the two.
 
 [What this notices and what it misses](docs/benchmark.md), measured with simulated visitors and real scanners. Repeat it with `sablewarden bench`.
 
@@ -80,13 +81,14 @@ A credential that a forged link or a hostile page could have sent is reported as
 
 Run in watch mode first. `sablewarden report` and the panel show `would_block` where a block would have happened. When that looks right, add `-block` or set `SABLEWARDEN_BLOCKING=true`.
 
-* Four things block:
+* Five things block:
   * a planted credential used by a program or in the decoy panel,
   * an AI attack tool user agent together with a decoy,
-  * **five different attack requests in an hour**, for example SQL injection attempts or decoys,
+  * **two different attacks on the server in an hour from a program**, for example SQL injection,
+  * **five different attack requests in an hour**, for example decoys, or attacks typed into a browser,
   * **a flood** that goes on after the answer 429.
 * One visitor may send 30 requests a second for longer than a moment (`SABLEWARDEN_BLOCK_RATE`, 0 for no limit). Pictures and scripts count as a fifth. The rest gets status 429. Raise it for a large office behind one address.
-* The last two block only programs. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](docs/threat-model.md#attacks-on-sablewarden-itself)
+* The last three look only at what the visitor sent on purpose. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](docs/threat-model.md#attacks-on-sablewarden-itself)
 * Google, Bing, Apple, Yandex and Baidu are recognised through DNS, and a block of their crawlers is lifted at once.
 * If the credential was given to another address, both are blocked.
 * A block lasts 15 minutes (`SABLEWARDEN_BLOCK_DURATION`, from 1m to 24h) and at most 100 automatic blocks are active at once (`blocking.max_active`).
@@ -209,7 +211,7 @@ sablewarden test-ai
 
 ## Decoys
 
-`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` and `/.git/HEAD` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake panel under `/internal/legacy-admin`. These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and change `panel_path` to something of your own: attackers can read this repository too.
+`/.env`, `/.env.production`, `/.env.backup`, `/.git/config` and `/.git/HEAD` in any directory, `/backup.sql`, `/wp-config.php.bak` and a fake admin panel. Its path is chosen at random for each new installation and shown in the log at the start (`fake_panel`). These paths are answered by SableWarden and never reach your application. Turn off any that you really use with `disabled_decoys`, and set `panel_path` if you want another path. Installations from version 0.8 or earlier keep `/internal/legacy-admin`: change it, because attackers can read this repository too.
 
 ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
 

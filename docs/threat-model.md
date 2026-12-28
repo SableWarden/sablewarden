@@ -10,9 +10,9 @@ It stands in front of a web application, notices attackers early and keeps evide
 
 | Attacker | Noticed | Stopped |
 |---|---|---|
-| Agent or scanner with a known name | Yes | Usually after about five attack requests, if blocking is on |
-| SQL injection tool | Yes | After five different attempts, if blocking is on |
-| Agent that hides its name | Usually, by decoys or behaviour | After five attacks if it gives itself away as a program, or after it uses a planted credential |
+| Agent or scanner with a known name | Yes | Usually after two attacks on the server or five other attack requests, if blocking is on |
+| SQL injection tool | Yes | After two different attempts, if blocking is on |
+| Agent that hides its name | Usually, by decoys or behaviour | After two attacks on the server if it gives itself away as a program, or after it uses a planted credential |
 | Thief of a planted credential | Yes, also from another address | Yes, if blocking is on |
 | Slow password guessing on the real login | Yes, from 20 refused logins in an hour | No, limit it in the application |
 | One attack spread over very many addresses | Only with a shared credential or tool name | No |
@@ -26,7 +26,7 @@ It stands in front of a web application, notices attackers early and keeps evide
 | Danger | What limits it | What remains |
 |---|---|---|
 | Links, pictures or a hostile page make an innocent browser send attacks | Only requests that a browser cannot send for a stranger count towards a block. A hostile page has its own request limit, so it cannot use up that of its victim. | The visitor can look suspicious in the panel. A mail or office program that we do not know could be mistaken for an attack tool |
-| Someone makes a search engine, GitHub or an SMS gateway send attacks, so that it is blocked | Search engines are recognised through DNS. Text in messages never blocks. | Smaller services that open links can be blocked for 15 minutes. Make an exception for the ones you need |
+| Someone makes a search engine, GitHub or an SMS gateway send attacks, so that it is blocked | Search engines are recognised through DNS. Text in messages never blocks. | Smaller services that open links can be blocked for 15 minutes, after only two links with attacks on the server. Make an exception for the ones you need |
 | An attacker shares an address with innocent people, for example an office, a mobile network or a VPN | Blocks are short, and you can make exceptions | **Everyone behind that address is blocked with them** |
 | An unknown proxy or CDN stands in front, so everyone has one address | Without `trusted_proxies`, forwarded visitors are never blocked and the log warns | If the list is not complete, a block can close the site for many |
 | Many addresses use up the limit of blocks | One network gets a fifth of the places, and proof replaces weaker blocks | A large botnet can still fill them |
@@ -42,7 +42,7 @@ It stands in front of a web application, notices attackers early and keeps evide
 
 ## What an attacker learns from this repository
 
-Everything except your secret: rules, limits and default decoys. That is why the planted passwords depend on a secret made on your server, and why you should change `panel_path` and add your own decoys. Slow and careful attackers gain most from reading the rules.
+Everything except your secret: rules, limits and the paths of the decoy files. The secret is made on your server and decides what the planted passwords look like (length, characters, prefix) and which names stand beside them, so one pattern does not find them on every site. The path of the fake panel is chosen at random for each new installation, from words that are in this repository. An installation from version 0.8 or earlier keeps `/internal/legacy-admin` until you set `panel_path`. The paths of the files, such as `/.env`, are the same everywhere. An attacker who compares files from several addresses can still notice that the passwords differ. Slow and careful attackers gain most from reading the rules.
 
 ## Trust
 
