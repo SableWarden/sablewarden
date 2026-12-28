@@ -1,6 +1,6 @@
 # When you are attacked
 
-[Polska wersja](pl/incident.md) | [All guides](README.md)
+[All guides](README.md)
 
 Stay calm. Someone tries every site on the internet every day. The question is whether they got in.
 

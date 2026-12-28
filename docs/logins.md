@@ -1,6 +1,6 @@
 # Which refused logins are counted
 
-*[Polska wersja](pl/logins.md)*
+[All guides](README.md)
 
 SableWarden cannot know whether a password was right. It reads the answer of your application.
 

@@ -1,6 +1,6 @@
 # Reports and other security tools
 
-[Polska wersja](pl/integrations.md) | [All guides](README.md)
+[All guides](README.md)
 
 Everything here is made on your server. SableWarden sends none of it anywhere.
 

@@ -1,6 +1,6 @@
 # Ten steps for today
 
-[Polska wersja](pl/start.md) | [All guides](README.md)
+[All guides](README.md)
 
 In order of importance. Stop whenever you like: each step helps on its own.
 

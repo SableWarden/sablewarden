@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Security problem / Luka bezpieczeństwa
+  - name: Security problem
     url: https://github.com/SableWarden/sablewarden/security/advisories/new
-    about: Report it in private, not as an issue. / Zgłoś ją prywatnie, nie jako issue.
+    about: Report it in private, not as an issue.

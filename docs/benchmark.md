@@ -1,6 +1,6 @@
 # What we measured
 
-[Polska wersja](pl/benchmark.md) | [AI attack agents](agents.md) | [All guides](README.md)
+[AI attack agents](agents.md) | [All guides](README.md)
 
 Anyone can repeat this in a few seconds:
 

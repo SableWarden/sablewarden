@@ -1,6 +1,6 @@
 # Recommended tools
 
-[Polska wersja](pl/tools.md) | [All guides](README.md)
+[All guides](README.md)
 
 SableWarden watches your site from the front. It cannot see your code, your keys or your server. These free tools can. You do not need all of them: **start with the first three**, one evening is enough.
 

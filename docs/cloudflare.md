@@ -1,6 +1,6 @@
 # Cloudflare
 
-[Polska wersja](pl/cloudflare.md) | [All guides](README.md)
+[All guides](README.md)
 
 If your domain is at Cloudflare, part of an attack can end there, before it costs your server anything. SableWarden adds the rules for you. They fit the free plan.
 

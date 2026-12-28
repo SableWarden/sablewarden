@@ -1,6 +1,6 @@
 # Security for founders
 
-[Polska wersja](pl/README.md) | [About SableWarden](../README.md)
+[About SableWarden](../README.md)
 
 You built something and put it online. This is the short way to protect it, written for people who are not security experts. Everything here is free and works without SableWarden too.
 

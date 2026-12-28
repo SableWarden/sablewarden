@@ -1,6 +1,6 @@
 # SableWarden on Cloudflare Workers
 
-[Polska wersja](pl/cloudflare-workers.md) | [All guides](README.md)
+[All guides](README.md)
 
 Does your app run on Cloudflare Workers, or do you have no Linux server for SableWarden? This is a small version that runs at Cloudflare itself. It stands in front of your app, shows decoys to attackers, recognises them and can block them. The free plan is enough to start.
 

@@ -1,6 +1,6 @@
 # Threat model
 
-[Polska wersja](pl/threat-model.md) | [All guides](README.md)
+[All guides](README.md)
 
 What SableWarden protects, from whom, and how it can fail itself. Written for people who decide whether to trust it.
 

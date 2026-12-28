@@ -1,6 +1,6 @@
 # Sources
 
-[Polska wersja](pl/sources.md) | [All guides](README.md)
+[All guides](README.md)
 
 As of December 2026. We say how we know each thing, so you can check it.
 

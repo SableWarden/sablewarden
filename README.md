@@ -2,7 +2,7 @@
 
 # SableWarden
 
-[Polska wersja](README.pl.md) | [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Other AI agents](docs/agents.md) | [Direction](docs/direction.md) | [Roadmap](ROADMAP.md)
+[Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Other AI agents](docs/agents.md) | [Direction](docs/direction.md) | [Roadmap](ROADMAP.md)
 
 SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 

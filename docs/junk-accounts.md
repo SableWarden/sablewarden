@@ -1,6 +1,6 @@
 # Junk accounts
 
-[Polska wersja](pl/junk-accounts.md) | [All guides](README.md)
+[All guides](README.md)
 
 Anyone can get a mailbox for ten minutes and create hundreds of accounts with it. Here is a ready list of **more than 12,000 domains** of such services and three ways to use it. All are free, and no address leaves your server.
 
