@@ -38,7 +38,9 @@ It stands in front of a web application, notices attackers early and keeps evide
 | Hostile text in logs, panel, alerts, reports or the AI | Cleaned, escaped and passed as data | A person can still believe a lie in a user agent |
 | Someone opens the panel | Local address and password | Anyone with access to the server account |
 | Someone reads the data folder | Files are readable only by their owner | The secret inside can create valid decoy passwords |
-| SableWarden stops | Your service manager starts it again | The site is unreachable in the meantime |
+| SableWarden stops | Your service manager starts it again | In front of the site: it is unreachable in the meantime. [Beside it](beside.md): it works, without protection |
+| An attacker breaks into the false copy | It runs only when you start one, and only proven attackers get there | **It is as safe as its separation.** With a way to your network or real keys it makes things worse |
+| An innocent person shares the address of an attacker in the false copy | Only proof leads there, and it ends with the block | They see invented data, and what they send, with their session cookie, reaches the copy |
 
 ## What an attacker learns from this repository
 

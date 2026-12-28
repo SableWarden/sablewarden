@@ -103,3 +103,11 @@ Status: public, tested with two AI models on one small app.
 ## v1.0
 
 External security audit, stable configuration, signed releases.
+
+## v0.10: beside the site
+
+Status: built, tested with a real nginx and simulated visitors, not yet on a busy site and not with a real agent.
+
+* `sablewarden check` explains an attack from existing access logs.
+* [SableWarden beside nginx](docs/beside.md) instead of in front of the site.
+* A false copy of the application for proven attackers.

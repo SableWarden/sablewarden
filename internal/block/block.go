@@ -61,6 +61,7 @@ type Options struct {
 	Auto    bool   // automatic blocks are on
 	For     time.Duration
 	Max     int            // limit of active automatic blocks
+	Renew   bool           // new evidence makes an automatic block longer
 	Trusted []netip.Prefix // proxies that must never be blocked
 	Audit   func(Action)
 	Log     *slog.Logger
@@ -137,6 +138,16 @@ func (l *List) Check(client netip.Addr) time.Duration {
 	return left
 }
 
+// Reason returns why the visitor is blocked now, or an empty string.
+func (l *List) Reason(client netip.Addr) string {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	if e := l.blocks[client]; e != nil && e.Until.After(l.now()) {
+		return e.Reason
+	}
+	return ""
+}
+
 // Enforce reacts to strong evidence and names what was done. When a planted credential
 // proves that two addresses work together, both are blocked.
 func (l *List) Enforce(p detect.Evidence) string {
@@ -160,6 +171,11 @@ func (l *List) auto(c, address netip.Addr, reason string, now time.Time) string 
 	case !l.opt.Auto:
 		return "would_block"
 	case l.blocks[c] != nil:
+		// An attacker in the false copy goes on, so the way back must not open meanwhile.
+		if e := l.blocks[c]; l.opt.Renew && e.By == "auto" && e.Until.Sub(now) < l.opt.For*3/4 {
+			e.Until = now.Add(l.opt.For).UTC()
+			l.save()
+		}
 		return "blocked"
 	}
 	active, near := 0, 0
