@@ -1,6 +1,6 @@
 # Vercel, Netlify and other hosting
 
-[Polska wersja](pl/hosting.md) | [All guides](README.md)
+[All guides](README.md)
 
 SableWarden is a program that stands in front of your app. Vercel and Netlify have no place for it, so there we give you rules for their own protection. Where your app runs in a container, SableWarden itself can run.
 

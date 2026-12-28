@@ -1,6 +1,6 @@
 # Your project
 
-[Polska wersja](pl/project.md) | [All guides](README.md)
+[All guides](README.md)
 
 Attackers do not need to break into your site if they find the keys to it. SableWarden watches the site, so the things on this page are up to you.
 

@@ -1,12 +1,12 @@
 ---
-name: Problem or question / Problem lub pytanie
-about: English or Polish, beginners welcome / Po polsku lub angielsku, także dla początkujących
+name: Problem or question
+about: Beginners welcome, please write in English
 ---
 
-**What happened? / Co się stało?**
+**What happened?**
 
-**What did you expect? / Czego się spodziewasz?**
+**What did you expect?**
 
-**Version and system / Wersja i system** (`sablewarden version`)
+**Version and system** (`sablewarden version`)
 
-<!-- Remove IP addresses of visitors, passwords and keys. / Usuń adresy IP gości, hasła i klucze. -->
+<!-- Remove IP addresses of visitors, passwords and keys. -->

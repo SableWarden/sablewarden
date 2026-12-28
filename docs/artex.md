@@ -1,6 +1,6 @@
 # ARTEX: what it does and how we defend
 
-[Polska wersja](pl/artex.md) | [All guides](README.md)
+[All guides](README.md)
 
 ARTEX is an open source program for penetration tests in which AI agents do the work. It was made for tests that the owner has allowed. Criminals use it too: [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/) describes this and the [FBI](https://www.ic3.gov/PSA/2026/PSA261205) warns about it.
 

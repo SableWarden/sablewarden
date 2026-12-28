@@ -1,6 +1,6 @@
 # Your site
 
-[Polska wersja](pl/website.md) | [All guides](README.md)
+[All guides](README.md)
 
 How a site or an app usually gets broken into, and what to do about it. The last column says where SableWarden helps.
 

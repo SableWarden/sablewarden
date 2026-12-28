@@ -1,6 +1,6 @@
 # Where SableWarden is going
 
-[Polska wersja](pl/direction.md) | [Roadmap](../ROADMAP.md) | [All guides](README.md)
+[Roadmap](../ROADMAP.md) | [All guides](README.md)
 
 **Goal: the open standard for noticing AI attack agents on a website, good enough for a founder with one server and for a national CERT.**
 

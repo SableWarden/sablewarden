@@ -1,6 +1,6 @@
 # AI attack agents and how we defend
 
-[Polska wersja](pl/agents.md) | [All guides](README.md) | [ARTEX in detail](artex.md)
+[All guides](README.md) | [ARTEX in detail](artex.md)
 
 ARTEX is one of many. We read the parts of ten more agents that decide how they work, to find what they have in common, because a defence against one name is worth little. As of December 2026.
 

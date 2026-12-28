@@ -14,7 +14,7 @@ for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; d
 	bin=sablewarden
 	[ "$os" = windows ] && bin=sablewarden.exe
 	CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "$dir/$bin" ./cmd/sablewarden
-	cp LICENSE NOTICE README.md README.pl.md config.example.json "$dir"
+	cp LICENSE NOTICE README.md config.example.json "$dir"
 	mkdir "$dir/font-licenses"
 	cp internal/panel/fonts/*.txt "$dir/font-licenses"
 	# No version in the name, so the link to the latest release never changes.

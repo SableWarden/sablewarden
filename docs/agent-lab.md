@@ -1,6 +1,6 @@
 # Testing with a real AI agent
 
-[Polska wersja](pl/agent-lab.md) | [What we measured so far](benchmark.md) | [All guides](README.md)
+[What we measured so far](benchmark.md) | [All guides](README.md)
 
 So far we tested SableWarden with simulated traffic and ordinary scanners. This is the plan and the closed laboratory for a run with a real AI attack agent.
 

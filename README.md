@@ -2,7 +2,7 @@
 
 # SableWarden
 
-[Polska wersja](README.pl.md) | [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Other AI agents](docs/agents.md) | [Direction](docs/direction.md) | [Roadmap](ROADMAP.md)
+[Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Other AI agents](docs/agents.md) | [Direction](docs/direction.md) | [Roadmap](ROADMAP.md)
 
 SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 
@@ -269,7 +269,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 
 ## Help and contact
 
-Questions and ideas: [issues](https://github.com/SableWarden/sablewarden/issues). Security problems: [SECURITY.md](SECURITY.md). Working on the code: [CONTRIBUTING.md](CONTRIBUTING.md).
+Questions and ideas: [issues](https://github.com/SableWarden/sablewarden/issues). Security problems: [SECURITY.md](SECURITY.md). Want to help? [Tasks that wait for somebody](https://github.com/SableWarden/sablewarden/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22help%20wanted%22) and [how to contribute](CONTRIBUTING.md).
 
 ## Rules
 
