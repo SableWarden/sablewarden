@@ -49,7 +49,7 @@ const (
 	slowAgents   = 5   // different user agents among missing pages in an hour
 	slowPages    = 60  // pages in a minute that a suspicious visitor still gets
 	seriesLength = 5   // different attack requests in an hour that only a program can send
-	injectBlock  = 2   // different working server-side injections from a tool, before a block
+	injectBlock  = 2   // different requests with an attack on the server, from a tool in an hour
 	linkedPages  = 300 // the same as slowPages when a page elsewhere may be the cause
 	burst        = 10  // seconds of full speed before the limit of requests is felt
 	maxDecoys    = 4
@@ -130,7 +130,7 @@ type hour struct {
 	errors, agents set
 	falsePages     set
 	attacks        set // different attack requests, only those that count as own
-	inject         set // different working server-side injections sent by a tool
+	inject         set // different attacks on the server sent by a tool
 	logins         int
 	guesses        int // refused logins on a page for signing in
 }
@@ -349,14 +349,14 @@ func (e *Engine) Content(r Request, probe, tool string, kinds []string, request 
 			}
 			out = c.add(out, now, SigPattern, 20, extra, k, "tried an attack: "+k)
 		}
-		// A tool that sends a second different working server-side attack is blocked,
+		// A tool that sends a second different attack on the server is strong evidence,
 		// well before a longer series. One attack, or the same one again (a saved link),
 		// is not enough, and a person typing in a form is not a program, so a curious
 		// visitor is never blocked for an odd search.
 		if r.Program && request != "" {
 			for _, k := range kinds {
 				if serverSide[k] && c.hour.inject.add(request, injectBlock) {
-					out = c.add(out, now, SigInjection, highPoints, 0, k, "sent working "+k+" attacks in direct requests")
+					out = c.add(out, now, SigInjection, highPoints, 0, k, fmt.Sprintf("%d or more different attacks on the server in an hour, and only a program sends them like this", injectBlock))
 					break
 				}
 			}

@@ -188,7 +188,7 @@ func TestInjectionBlocksToolAfterTwo(t *testing.T) {
 		return Request{Client: netip.MustParseAddr(ip), Method: "GET", Path: "/search", UserAgent: "sqlmap/1.9", Program: true, Own: true}
 	}
 
-	// One working injection is named but does not block.
+	// One injection is named but does not block.
 	e.Content(tool("203.0.113.5", ""), "", "", Attacks("' or 1=1-- ", false), "q=' or 1=1-- ")
 	if len(blocked) != 0 {
 		t.Fatalf("one injection must not block: %+v", blocked)

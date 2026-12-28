@@ -66,9 +66,10 @@ Send your visitors to port 8080 and make sure the application itself cannot be r
 | 300 requests in a minute | 10 |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
 | 5 different attack requests in an hour that only a program can have sent | 60 |
+| 2 different attacks on the server in an hour from a program, such as SQL injection | 80 |
 | 300 requests over the limit in a minute from a program (with `blocking.rate` 30) | 80 |
 
-50 points is medium, 80 is high. Without a planted credential, an attack tool user agent or one of the last two signals the score stops at 79. Signals expire after an hour.
+50 points is medium, 80 is high. Without a planted credential, an attack tool user agent or one of the last three signals the score stops at 79. Signals expire after an hour.
 
 Each fake credential encodes the address that received it. When it comes back from another address, SableWarden links the two.
 
@@ -80,13 +81,14 @@ A credential that a forged link or a hostile page could have sent is reported as
 
 Run in watch mode first. `sablewarden report` and the panel show `would_block` where a block would have happened. When that looks right, add `-block` or set `SABLEWARDEN_BLOCKING=true`.
 
-* Four things block:
+* Five things block:
   * a planted credential used by a program or in the decoy panel,
   * an AI attack tool user agent together with a decoy,
-  * **five different attack requests in an hour**, for example SQL injection attempts or decoys,
+  * **two different attacks on the server in an hour from a program**, for example SQL injection,
+  * **five different attack requests in an hour**, for example decoys, or attacks typed into a browser,
   * **a flood** that goes on after the answer 429.
 * One visitor may send 30 requests a second for longer than a moment (`SABLEWARDEN_BLOCK_RATE`, 0 for no limit). Pictures and scripts count as a fifth. The rest gets status 429. Raise it for a large office behind one address.
-* The last two block only programs. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](docs/threat-model.md#attacks-on-sablewarden-itself)
+* The last three look only at what the visitor sent on purpose. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](docs/threat-model.md#attacks-on-sablewarden-itself)
 * Google, Bing, Apple, Yandex and Baidu are recognised through DNS, and a block of their crawlers is lifted at once.
 * If the credential was given to another address, both are blocked.
 * A block lasts 15 minutes (`SABLEWARDEN_BLOCK_DURATION`, from 1m to 24h) and at most 100 automatic blocks are active at once (`blocking.max_active`).

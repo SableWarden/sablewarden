@@ -66,9 +66,10 @@ Skieruj odwiedzających na port 8080 i upewnij się, że sama aplikacja nie jest
 | 300 żądań w minutę | 10 |
 | Kroki z przerwami, jak u myślącego modelu, tylko obok innego sygnału | 10 |
 | 5 różnych ataków w godzinę, które mógł wysłać tylko program | 60 |
+| 2 różne ataki na serwer w godzinę od programu, na przykład SQL injection | 80 |
 | 300 żądań ponad limit w minutę od programu (przy `blocking.rate` 30) | 80 |
 
-50 punktów to poziom średni, 80 wysoki. Bez podłożonych danych, user agenta narzędzia ataku lub jednego z dwóch ostatnich sygnałów wynik zatrzymuje się na 79. Sygnały wygasają po godzinie.
+50 punktów to poziom średni, 80 wysoki. Bez podłożonych danych, user agenta narzędzia ataku lub jednego z trzech ostatnich sygnałów wynik zatrzymuje się na 79. Sygnały wygasają po godzinie.
 
 Każde fałszywe hasło zawiera zaszyfrowany adres, który je dostał. Gdy wróci z innego adresu, SableWarden połączy oba.
 
@@ -80,13 +81,14 @@ Podłożone dane, które mógł wysłać spreparowany link lub wroga strona, są
 
 Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block` tam, gdzie doszłoby do blokady. Gdy wygląda to dobrze, dodaj `-block` albo ustaw `SABLEWARDEN_BLOCKING=true`.
 
-* Blokują cztery rzeczy:
+* Blokuje pięć rzeczy:
   * podłożone dane użyte przez program lub w fałszywym panelu,
   * user agent narzędzia ataku AI razem z przynętą,
-  * **pięć różnych ataków w godzinę**, na przykład prób SQL injection lub wejść na przynęty,
+  * **dwa różne ataki na serwer w godzinę od programu**, na przykład SQL injection,
+  * **pięć różnych ataków w godzinę**, na przykład wejść na przynęty albo ataków wpisanych w przeglądarce,
   * **zalewanie strony**, które trwa mimo odpowiedzi 429.
 * Jeden gość może wysyłać 30 żądań na sekundę dłużej niż przez chwilę (`SABLEWARDEN_BLOCK_RATE`, 0 to brak limitu). Obrazki i skrypty liczą się jako jedna piąta. Reszta dostaje status 429. Podnieś limit dla dużego biura za jednym adresem.
-* Dwie ostatnie reguły blokują tylko programy. Żądania, które mógł wywołać link, obrazek lub wroga strona, nigdy się nie liczą, podobnie jak wiadomości przekazywane przez usługi takie jak GitHub. [Jak ktoś mógłby nadużyć blokowania](docs/pl/threat-model.md#ataki-na-samego-sablewardena)
+* Trzy ostatnie reguły patrzą tylko na to, co gość wysłał celowo. Żądania, które mógł wywołać link, obrazek lub wroga strona, nigdy się nie liczą, podobnie jak wiadomości przekazywane przez usługi takie jak GitHub. [Jak ktoś mógłby nadużyć blokowania](docs/pl/threat-model.md#ataki-na-samego-sablewardena)
 * Google, Bing, Apple, Yandex i Baidu rozpoznajemy przez DNS, a blokadę ich robotów zdejmujemy od razu.
 * Jeśli dane trafiły wcześniej na inny adres, blokowane są oba.
 * Blokada trwa 15 minut (`SABLEWARDEN_BLOCK_DURATION`, od 1m do 24h), a naraz działa najwyżej 100 automatycznych blokad (`blocking.max_active`).
