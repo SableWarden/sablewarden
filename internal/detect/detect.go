@@ -227,16 +227,7 @@ func (e *Engine) Status(r Request, status int) {
 	}
 	e.update(r, func(c *client, now time.Time) (out []Event) {
 		if refused {
-			if c.hour.logins++; c.hour.logins >= slowLogins {
-				out = c.add(out, now, SigLogins, 20, 0, "", fmt.Sprintf("%d or more refused logins in an hour", slowLogins))
-			}
-			if SignIn(r.Path) {
-				c.hour.guesses++
-			}
-			if c.hour.guesses >= guessLogins {
-				out = c.add(out, now, SigLogins, 20, 30, "guessing", fmt.Sprintf("%d or more refused logins in an hour", guessLogins))
-			}
-			return out
+			return c.login(out, now, r)
 		}
 		if scannerUA(strings.ToLower(r.UserAgent)) != "" { // it even says that it is one
 			out = c.series(out, now, r, r.Path)
@@ -249,6 +240,24 @@ func (e *Engine) Status(r Request, status int) {
 		}
 		return c.disguise(out, now, r)
 	})
+}
+
+// RefusedLogin records a wrong password that the application answered without status 401.
+func (e *Engine) RefusedLogin(r Request) {
+	e.update(r, func(c *client, now time.Time) []Event { return c.login(nil, now, r) })
+}
+
+func (c *client) login(out []Event, now time.Time, r Request) []Event {
+	if c.hour.logins++; c.hour.logins >= slowLogins {
+		out = c.add(out, now, SigLogins, 20, 0, "", fmt.Sprintf("%d or more refused logins in an hour", slowLogins))
+	}
+	if SignIn(r.Path) {
+		c.hour.guesses++
+	}
+	if c.hour.guesses >= guessLogins {
+		out = c.add(out, now, SigLogins, 20, 30, "guessing", fmt.Sprintf("%d or more refused logins in an hour", guessLogins))
+	}
+	return out
 }
 
 // A program with an expired key is refused all day too, so only pages for people count.

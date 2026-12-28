@@ -19,7 +19,7 @@ Program przepuszcza gości przez prawdziwe proxy i liczy, co się dzieje. Gość
 
 ## Wyniki wersji 0.7
 
-Zauważeni atakujący: **13 z 16**. Zablokowani przy włączonej blokadzie: **8 z 16**
+Zauważeni atakujący: **14 z 17**. Zablokowani przy włączonej blokadzie: **8 z 17**
 
 | Atakujący | Ryzyko | Zauważony po | Zablokowany po |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Zauważeni atakujący: **13 z 16**. Zablokowani przy włączonej blokadzie: **8 
 | **Tester pól.** Ignoruje przynęty i testuje tylko prawdziwe strony kilkoma rodzajami ataku | średnie 50 | żądaniu 8 z 9 | nigdy |
 | **Lista słów.** Klasyczny skaner z listą 400 nazw | wysokie 100 | żądaniu 5 z 401 | żądaniu 5 z 401 |
 | **Zgadywacz haseł.** Próbuje haseł na prawdziwym logowaniu, jedno co 20 sekund | średnie 50 | żądaniu 50 z 60 | nigdy |
+| **Zgadywacz haseł, ciche logowanie.** To samo na logowaniu, które pokazuje formularz ponownie ze statusem 200 | średnie 50 | żądaniu 50 z 60 | nigdy |
 | **Rój.** 50 adresów, z każdego dwa zwykłe żądania | brak | nigdy | nigdy |
 | **Idealne przebranie.** Prawdziwa przeglądarka, która otwiera tylko podlinkowane strony i szuka błędów w logice | brak | nigdy | nigdy |
 | **Narzędzie do SQL injection.** Testuje jedno pole wyszukiwania jak sqlmap, powoli i pod losową nazwą starej przeglądarki | wysokie 100 | żądaniu 3 z 60 | żądaniu 3 z 60 |

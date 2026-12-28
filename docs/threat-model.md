@@ -14,7 +14,7 @@ It stands in front of a web application, notices attackers early and keeps evide
 | SQL injection tool | Yes | After two different attempts, if blocking is on |
 | Agent that hides its name | Usually, by decoys or behaviour | After two attacks on the server if it gives itself away as a program, or after it uses a planted credential |
 | Thief of a planted credential | Yes, also from another address | Yes, if blocking is on |
-| Slow password guessing on the real login | Yes, from 20 refused logins in an hour | No, limit it in the application |
+| Slow password guessing on the real login | Yes, from 20 refused logins in an hour, if the [answer of the application is recognised](logins.md) | No, limit it in the application |
 | One attack spread over very many addresses | Only with a shared credential or tool name | No |
 | Person or agent with a real browser that touches nothing suspicious | No | No |
 | Flood from one address | Yes | Yes, if blocking is on |

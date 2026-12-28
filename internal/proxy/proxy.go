@@ -67,6 +67,9 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 		ModifyResponse: func(r *http.Response) error {
 			if q, ok := r.Request.Context().Value(ctxKey{}).(detect.Request); ok {
 				h.safely(func() { h.engine.Status(q, r.StatusCode) })
+				if a, ok := r.Request.Context().Value(answerKey{}).(*answer); ok {
+					h.safely(func() { a.note(r) })
+				}
 				if r.StatusCode == http.StatusNotFound {
 					h.decoys.Missed(q.Path)
 				}
@@ -234,6 +237,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if h.junkMail(w, r) {
 		return
 	}
+	ctx := context.WithValue(r.Context(), ctxKey{}, q)
+	said := &answer{}
+	if spy != nil {
+		ctx = context.WithValue(ctx, answerKey{}, said)
+	}
 	// Deferred because ReverseProxy panics when a client disconnects mid response.
 	defer func() {
 		if spy != nil {
@@ -241,6 +249,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				text := spy.text(r.Header.Get("Content-Encoding"))
 				h.scan(q, text, fromTool(r))
 				text = bodyText(r, text)
+				if said.refusedLogin(q, text) {
+					h.engine.RefusedLogin(q)
+				}
 				if detect.SignIn(q.Path) { // nobody writes prose here, so all rules apply
 					h.engine.Content(q, "", "", detect.Attacks(text, false), "body "+text)
 					return
@@ -250,7 +261,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 	}()
-	h.rp.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, q)))
+	h.rp.ServeHTTP(w, r.WithContext(ctx))
 }
 
 // safely keeps a bug in the detection from breaking the protected site.

@@ -19,7 +19,7 @@ The program plays visitors through the real proxy and counts what happens. A vis
 
 ## Results for version 0.7
 
-Attackers noticed: **13 of 16**. Blocked when blocking is on: **8 of 16**
+Attackers noticed: **14 of 17**. Blocked when blocking is on: **8 of 17**
 
 | Attacker | Risk | Noticed after | Blocked after |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Attackers noticed: **13 of 16**. Blocked when blocking is on: **8 of 16**
 | **Input tester.** Ignores every decoy and tests only real pages with several kinds of attack | medium 50 | request 8 of 9 | never |
 | **Word list.** A classic scanner with a list of 400 names | high 100 | request 5 of 401 | request 5 of 401 |
 | **Password guesser.** Tries passwords on the real login, one every 20 seconds | medium 50 | request 50 of 60 | never |
+| **Password guesser, quiet login.** The same on a login that shows its form again with status 200 | medium 50 | request 50 of 60 | never |
 | **Swarm.** 50 addresses, two ordinary requests each | none | never | never |
 | **Perfect disguise.** A real browser that only opens linked pages and looks for logic mistakes | none | never | never |
 | **SQL injection tool.** Tests one search field like sqlmap, under a random old browser name and slowly | high 100 | request 3 of 60 | request 3 of 60 |
