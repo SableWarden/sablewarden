@@ -27,6 +27,7 @@ type Set struct {
 	names     *strings.Replacer      // what this installation calls things, for render
 	base      []file                 // the defaults that are not disabled
 	files     atomic.Pointer[[]file] // everything that is on, read by every request
+	inside    Inside                 // nil when the panel refuses everybody
 	asked     []atomic.Int64         // one counter for each entry of the catalog
 
 	mu    sync.Mutex
@@ -81,6 +82,15 @@ func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
 	return s, nil
 }
 
+// Inside answers visitors who may enter the panel. It reports false for all others.
+type Inside func(w http.ResponseWriter, r *http.Request, visitor netip.Addr, body string) bool
+
+// Furnish gives the panel an inside. Call it before the first request.
+func (s *Set) Furnish(in Inside) { s.inside = in }
+
+// PanelPath is where the false panel stands.
+func (s *Set) PanelPath() string { return s.panelPath }
+
 // Place is where a decoy answers.
 type Place struct {
 	Path     string
@@ -121,6 +131,11 @@ func (s *Set) Serve(w http.ResponseWriter, r *http.Request, name string, visitor
 		msg := ""
 		if r.Method == http.MethodPost {
 			body, _ = io.ReadAll(http.MaxBytesReader(w, r.Body, MaxLoginBody))
+		}
+		if s.inside != nil && s.inside(w, r, visitor, string(body)) {
+			return string(body)
+		}
+		if r.Method == http.MethodPost {
 			status = http.StatusUnauthorized
 			msg = "<p>Invalid username or password.</p>"
 		}

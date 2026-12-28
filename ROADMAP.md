@@ -111,3 +111,4 @@ Status: built, tested with a real nginx and simulated visitors, not yet on a bus
 * `sablewarden check` explains an attack from existing access logs.
 * [SableWarden beside nginx](docs/beside.md) instead of in front of the site.
 * A false copy of the application for proven attackers.
+* [A false back office](docs/office.md) behind the decoy panel.

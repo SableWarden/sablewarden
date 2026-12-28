@@ -231,6 +231,10 @@ sablewarden test-ai
 
 ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
 
+### A false back office
+
+`-office` lets planted passwords open the decoy panel. Behind it is a back office with invented customers, orders and exports that costs an AI agent time and tokens, while the real site can stay closed for it. Nobody gets in without a stolen credential. [How it works and what to think about first](docs/office.md).
+
 ### A trail to the decoy panel
 
 `-trail` or `SABLEWARDEN_TRAIL=true` adds the decoy panel to your `robots.txt` as a place that nobody should visit. Honest search engines stay away, people never see it, and attack agents read this file to find hidden places. If you have no `robots.txt`, SableWarden serves one with only this rule. It is off by default, because it changes a file of your site.

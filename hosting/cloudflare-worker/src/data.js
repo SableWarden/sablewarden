@@ -15,6 +15,7 @@ export default {
 			"attack_tool_probe": "ślad narzędzia ataku",
 			"changing_user_agent": "ciągła zmiana przedstawianego programu",
 			"decoy_touched": "otwarcie przynęty",
+			"false_back_office": "pobyt w fałszywym panelu",
 			"false_browser": "program udaje przeglądarkę",
 			"injection_attempt": "powtórzone wstrzyknięcia wysłane przez program",
 			"machine_speed": "tempo maszynowe",
