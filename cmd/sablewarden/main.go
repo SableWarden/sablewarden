@@ -52,6 +52,7 @@ unless you turn on automatic blocking.
   sablewarden run -beside -shadow URL                 move proven attackers to a false copy
   sablewarden nginx http | site                       the settings for nginx
   sablewarden run -upstream URL -slow                 slow down suspicious visitors
+  sablewarden run -upstream URL -office               planted passwords open a false back office
   sablewarden run -upstream URL -trail                lead agents from robots.txt to the decoy panel
   sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
@@ -124,11 +125,13 @@ func run(args []string) error {
 	trail := fs.Bool("trail", false, "name the decoy panel in robots.txt")
 	beside := fs.Bool("beside", false, "nginx carries the traffic and sends copies, see \"sablewarden nginx\"")
 	shadow := fs.String("shadow", "", "URL of a copy of the application with false data, for proven attackers")
+	backOffice := fs.Bool("office", false, "let planted credentials open a false back office that costs an AI agent time and tokens")
 	fs.Parse(args)
 	cfg, err := config.Load(*file)
 	if err != nil {
 		return err
 	}
+	cfg.Office = cfg.Office || *backOffice
 	cfg.Beside = cfg.Beside || *beside
 	cfg.Trail = cfg.Trail || *trail
 	cfg.Slow = cfg.Slow || *slow
@@ -174,7 +177,7 @@ func run(args []string) error {
 	}
 	blocks, err := block.Open(block.Options{
 		File: filepath.Join(cfg.DataDir, "blocks.json"), Auto: cfg.Blocking.Enabled, For: cfg.BlockFor,
-		Max: cfg.Blocking.MaxActive, Renew: cfg.ShadowURL != nil, Trusted: cfg.Trusted, Log: log, Known: block.SearchEngine,
+		Max: cfg.Blocking.MaxActive, Renew: cfg.ShadowURL != nil || cfg.Office, Trusted: cfg.Trusted, Log: log, Known: block.SearchEngine,
 		Audit: record,
 	})
 	if err != nil {

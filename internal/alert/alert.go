@@ -190,6 +190,7 @@ var polish = map[string]string{
 	detect.SigSeries:       "seria różnych ataków wysłanych przez program",
 	detect.SigInjection:    "powtórzone wstrzyknięcia wysłane przez program",
 	detect.SigFlood:        "zalewanie strony żądaniami",
+	detect.SigOffice:       "pobyt w fałszywym panelu",
 }
 
 // actions explains what was done, in English and Polish.

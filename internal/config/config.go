@@ -22,6 +22,7 @@ type Config struct {
 	Upstream       string     `json:"upstream"`
 	Beside         bool       `json:"beside"` // a web server carries the traffic and sends copies
 	Shadow         string     `json:"shadow"` // a copy of the application with false data, for proven attackers
+	Office         bool       `json:"office"` // planted credentials open a false back office
 	Site           string     `json:"site"`   // public address of the site, for the Scout
 	DataDir        string     `json:"data_dir"`
 	TrustedProxies []string   `json:"trusted_proxies"`
@@ -151,7 +152,7 @@ func Load(file string) (Config, error) {
 			*dst = v
 		}
 	}
-	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
+	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_OFFICE": &c.Office, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
 		if v := os.Getenv(name); v != "" {
 			on, err := strconv.ParseBool(v)
 			if err != nil {

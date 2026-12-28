@@ -34,6 +34,7 @@ const (
 	SigSeries     = "attack_series"
 	SigInjection  = "injection_attempt"
 	SigFlood      = "request_flood"
+	SigOffice     = "false_back_office"
 )
 
 const (
@@ -407,6 +408,14 @@ func (e *Engine) Decoy(r Request, name string) {
 	e.update(r, func(c *client, now time.Time) []Event {
 		out := c.disguise(c.add(nil, now, SigDecoy, 40, 5, name, "opened the decoy "+name), now, r)
 		return c.series(out, now, r, r.Path)
+	})
+}
+
+// Office records how long a visitor stays in the false back office. It adds no points,
+// because the planted credential that opened it already gave all of them.
+func (e *Engine) Office(r Request, detail string) {
+	e.update(r, func(c *client, now time.Time) []Event {
+		return c.add(nil, now, SigOffice, 0, 0, detail, detail)
 	})
 }
 

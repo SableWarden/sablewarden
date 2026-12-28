@@ -44,6 +44,12 @@ func (h *Handler) diverted(visitor netip.Addr) bool {
 	return h.shadow != nil && slices.Contains(proofs, h.blocks.Reason(detect.Key(visitor)))
 }
 
+// busy reports whether a proven attacker goes on in the false back office. The site stays
+// closed for them, and the office stays open.
+func (h *Handler) busy(r *http.Request, visitor netip.Addr) bool {
+	return h.cfg.Office && h.decoys.Match(r.URL.Path) == h.decoys.PanelPath() && slices.Contains(proofs, h.blocks.Reason(detect.Key(visitor)))
+}
+
 // application returns where the requests of a visitor go.
 func (h *Handler) application(visitor netip.Addr) http.Handler {
 	if h.diverted(visitor) {

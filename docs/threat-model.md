@@ -39,6 +39,7 @@ It stands in front of a web application, notices attackers early and keeps evide
 | Someone opens the panel | Local address and password | Anyone with access to the server account |
 | Someone reads the data folder | Files are readable only by their owner | The secret inside can create valid decoy passwords |
 | SableWarden stops | Your service manager starts it again | In front of the site: it is unreachable in the meantime. [Beside it](beside.md): it works, without protection |
+| Invented data from the [false back office](office.md) is published as a leak | It is off by default, and the findings show where the data came from | You may have to explain it in public |
 | An attacker breaks into the false copy | It runs only when you start one, and only proven attackers get there | **It is as safe as its separation.** With a way to your network or real keys it makes things worse |
 | An innocent person shares the address of an attacker in the false copy | Only proof leads there, and it ends with the block | They see invented data, and what they send, with their session cookie, reaches the copy |
 

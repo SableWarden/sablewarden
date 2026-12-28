@@ -27,6 +27,7 @@ import (
 	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/detect"
 	"github.com/SableWarden/sablewarden/internal/junkmail"
+	"github.com/SableWarden/sablewarden/internal/office"
 	"github.com/SableWarden/sablewarden/internal/scout"
 )
 
@@ -97,6 +98,13 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 		}
 	}
 	h.rp = forward(cfg.UpstreamURL)
+	if cfg.Office {
+		d.Furnish(office.New(m, d.PanelPath(), func(visitor netip.Addr, r *http.Request, detail string) {
+			q := judge(r, h.falseBrowser(r))
+			q.Client, q.Shared = visitor, h.unknownProxy(r)
+			h.safely(func() { h.engine.Office(q, detail) })
+		}).Serve)
+	}
 	if cfg.ShadowURL != nil {
 		h.shadow = forward(cfg.ShadowURL)
 	}
@@ -287,7 +295,7 @@ func (h *Handler) safely(fn func()) {
 // refused answers a blocked visitor.
 func (h *Handler) refused(w http.ResponseWriter, r *http.Request, visitor netip.Addr) bool {
 	left := h.blocks.Check(detect.Key(visitor))
-	if left <= 0 || h.diverted(visitor) {
+	if left <= 0 || h.diverted(visitor) || h.busy(r, visitor) {
 		return false
 	}
 	w.Header().Set("Retry-After", strconv.Itoa(int(left/time.Second)+1))

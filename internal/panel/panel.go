@@ -831,6 +831,7 @@ var polish = map[string]string{
 	detect.SigSeries:                                 "seria różnych ataków",
 	detect.SigInjection:                              "powtórzone wstrzyknięcia",
 	detect.SigFlood:                                  "zalewanie strony żądaniami",
+	detect.SigOffice:                                 "pobyt w fałszywym panelu",
 
 	"Attack tool":           "Narzędzie ataku",
 	"the name can be faked": "nazwę można podrobić",

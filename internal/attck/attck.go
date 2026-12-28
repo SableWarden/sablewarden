@@ -55,6 +55,7 @@ var table = map[string][]Technique{
 	detect.SigSeries:       {vulnScan, exploit},
 	detect.SigInjection:    {exploit},
 	detect.SigFlood:        nil, // it may be a broken program
+	detect.SigOffice:       nil, // the planted credential before it says it already
 }
 
 // For returns the techniques of one signal.

@@ -37,6 +37,7 @@ What the signals mean:
 - attack_series: a program sent several different attack requests, and no link or page could have caused them. Strong evidence of a scanner or an agent.
 - injection_attempt: a program sent at least two different attacks on the server, such as SQL injection or a command. It says nothing about success. Strong evidence of a scanner or an agent.
 - request_flood: a program kept sending far more requests than allowed. An attack on availability, a careless scanner or a broken program.
+- false_back_office: the visitor signed in to a false back office with a planted credential and reads invented data there. No real data is involved.
 - many_failed_logins: many refused logins, for example password guessing.
 
 The totals cover the whole period and are exact. Use them for every number and do not count the lists yourself, because the lists hold only a part of the findings. The action would_block means that blocking was switched off and nobody was blocked.
