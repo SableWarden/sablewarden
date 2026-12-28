@@ -94,7 +94,7 @@ Przez kilka dni zostaw `BLOCKING` wyłączone. Szukaj w logach słowa `would_blo
 
 ## Ile to kosztuje
 
-Każde żądanie do Twojej strony to jedno dodatkowe żądanie do Workera. Darmowy plan ma ich 100 000 dziennie, [razem dla wszystkich Workerów na koncie](https://developers.cloudflare.com/workers/platform/limits/). Gdy aplikacja jest Workerem, wywołanie jej przez `services` nic nie dodaje.
+Każde żądanie do Twojej strony to jedno dodatkowe żądanie do Workera. Darmowy plan ma ich 100 000 dziennie, [razem dla wszystkich Workerów na koncie](https://developers.cloudflare.com/workers/platform/limits/). Gdy aplikacja jest Workerem, Cloudflare [nie pobiera dodatkowej opłaty](https://developers.cloudflare.com/workers/platform/pricing/) za wywołanie jej przez `services`, ale nie pisze jasno, czy wlicza je do darmowego limitu dziennego.
 
 Z pamięci (Durable Objects) korzystają tylko podejrzane żądania, a przy włączonym `BLOCKING` także jedno małe pytanie na minutę z każdego centrum danych, w którym są goście.
 

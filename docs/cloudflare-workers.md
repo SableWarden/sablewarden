@@ -94,7 +94,7 @@ Run it for a few days with `BLOCKING` off. Look in the logs for `would_block`. I
 
 ## What it costs
 
-Every request to your site is one more request to a Worker. The free plan has 100,000 of them a day, [shared by all Workers of your account](https://developers.cloudflare.com/workers/platform/limits/). When your app is a Worker, a call to it through `services` costs nothing extra.
+Every request to your site is one more request to a Worker. The free plan has 100,000 of them a day, [shared by all Workers of your account](https://developers.cloudflare.com/workers/platform/limits/). When your app is a Worker, Cloudflare [takes no extra fee](https://developers.cloudflare.com/workers/platform/pricing/) for a call to it through `services`, but does not say clearly whether the call counts towards the free daily limit.
 
 Only suspicious requests use the memory (Durable Objects), and with `BLOCKING` on also one small question a minute from each data centre that has visitors.
 
