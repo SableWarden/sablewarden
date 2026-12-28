@@ -14,6 +14,7 @@ Masz już coś w internecie. Tu znajdziesz krótką drogę do zabezpieczenia teg
 | Dać asystentowi AI sprawdzić i naprawić aplikację | [Skille dla asystentów kodowania](https://github.com/SableWarden/skills/blob/main/README.pl.md) | 5 minut |
 | Zatrzymać część ataku już w Cloudflare | [Cloudflare](cloudflare.md) | 5 minut |
 | Ochronić aplikację na Vercel, Netlify lub innym hostingu | [Inne hostingi](hosting.md) | 5 minut |
+| Sprawdzić kod, klucze, paczki i serwer | [Polecane narzędzia](tools.md) | 5 minut |
 | Zatrzymać konta zakładane na jednorazową pocztę | [Śmieciowe konta](junk-accounts.md) | 5 minut |
 | Wiedzieć, co robić, gdy coś się stanie | [Gdy ktoś Cię atakuje](incident.md) | 5 minut |
 | Zrozumieć agentów ataku AI | [ARTEX: co robi i jak się bronimy](artex.md) | 15 minut |

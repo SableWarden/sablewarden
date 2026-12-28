@@ -110,6 +110,8 @@ Jeśli Twoja domena jest w Cloudflare, panel pokazuje trzy reguły i dodaje je j
 
 Na Vercel i Netlify nie ma miejsca na program przed aplikacją. Są dla nich [gotowe reguły i pliki](docs/pl/hosting.md), które dodajesz samodzielnie, a także instrukcja dla Render, Railway i Fly.io.
 
+Do kodu, kluczy, paczek i serwera są [inne darmowe narzędzia, które polecamy](docs/pl/tools.md).
+
 ## Panel
 
 Panel pokazuje zdarzenia z ostatnich 24 godzin, blokady, podejrzanych gości i wyjątki. Możesz cofnąć blokadę, zablokować adres ręcznie lub oznaczyć taki, którego nigdy nie wolno blokować. Cofnięta blokada nie wraca przez 24 godziny. Ręczne blokady działają też w trybie obserwacji. Każda akcja trafia do `audit.jsonl`.

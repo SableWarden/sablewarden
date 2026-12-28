@@ -66,6 +66,7 @@ Status: built, tested with the providers' own programs, not yet with real accoun
 * [Three rules for the firewall of Vercel](docs/hosting.md#vercel) that the owner reads before they go live.
 * [Two files for Netlify](docs/hosting.md#netlify).
 * A guide for Render, Railway and Fly.io, not yet tried there.
+* [Recommended tools](docs/tools.md): what to use beside SableWarden, and what for.
 
 ## Skills for coding assistants
 
@@ -77,7 +78,6 @@ Status: public, tested with two AI models on one small app.
 
 [Why this direction](docs/direction.md)
 
-* **Recommended tools:** what to use beside SableWarden, and what for.
 * Runs of real agents in a closed network.
 * Sharing proven attackers between installations that choose it.
 
@@ -165,6 +165,7 @@ Stan: zbudowane, sprawdzone programami tych firm, jeszcze nie na prawdziwych kon
 * [Trzy reguły do zapory Vercel](docs/pl/hosting.md#vercel), które właściciel czyta, zanim zaczną działać.
 * [Dwa pliki dla Netlify](docs/pl/hosting.md#netlify).
 * Instrukcja dla Render, Railway i Fly.io, jeszcze tam niewypróbowana.
+* [Polecane narzędzia](docs/pl/tools.md): czego używać obok SableWardena i do czego.
 
 ## Skille dla asystentów kodowania
 
@@ -176,7 +177,6 @@ Stan: publiczne, sprawdzone na dwóch modelach AI i jednej małej aplikacji.
 
 [Dlaczego ten kierunek](docs/pl/direction.md)
 
-* **Polecane narzędzia:** czego używać obok SableWardena i do czego.
 * Uruchomienie prawdziwych agentów w zamkniętej sieci.
 * Dzielenie się potwierdzonymi atakującymi między instalacjami, które tego chcą.
 
