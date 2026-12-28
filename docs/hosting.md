@@ -9,6 +9,7 @@ SableWarden is a program that stands in front of your app. Vercel and Netlify ha
 | Vercel | [Three rules for its firewall](#vercel) |
 | Netlify | [Two small files](#netlify) |
 | Render, Railway, Fly.io or another place for containers | [SableWarden in front of your app](#render-railway-flyio-and-other-containers) |
+| Cloudflare Workers | [SableWarden for Workers](cloudflare-workers.md) |
 | Your domain is at Cloudflare | [Cloudflare](cloudflare.md) |
 
 > We checked the Vercel rules with its own command line program and a simulated account, and the Netlify files with its own route builder. Neither has run on a real account yet. Look at the result after you add them.

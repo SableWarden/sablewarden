@@ -133,3 +133,18 @@ func (s *shape) decode(text string) (raw [aes.BlockSize]byte, ok bool) {
 	binary.BigEndian.PutUint64(raw[8:], lo)
 	return raw, true
 }
+
+// Shared returns the lists that the Worker for Cloudflare needs too.
+func Shared() any {
+	type entry struct {
+		Set     string `json:"set"`
+		Lengths []int  `json:"lengths"`
+	}
+	list := func(looks []look) (out []entry) {
+		for _, l := range looks {
+			out = append(out, entry{l.set, l.lengths})
+		}
+		return out
+	}
+	return map[string]any{"kinds": Kinds, "keys": list(keyLooks), "passwords": list(passwordLooks), "prefixes": keyPrefixes}
+}

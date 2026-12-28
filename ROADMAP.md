@@ -68,6 +68,14 @@ Status: built, tested with the providers' own programs, not yet with real accoun
 * A guide for Render, Railway and Fly.io, not yet tried there.
 * [Recommended tools](docs/tools.md): what to use beside SableWarden, and what for.
 
+## SableWarden on Cloudflare Workers
+
+Status: first version built, tested in the engine of Cloudflare, not yet with a real account.
+
+* [A Worker in front of the app](docs/cloudflare-workers.md) with decoys, planted passwords, detection, blocks and alerts.
+* Tests that compare its decisions with the main program.
+* Later: a panel, password guessing and the search for hidden pages.
+
 ## Skills for coding assistants
 
 Status: public, tested with two AI models on one small app.
@@ -166,6 +174,14 @@ Stan: zbudowane, sprawdzone programami tych firm, jeszcze nie na prawdziwych kon
 * [Dwa pliki dla Netlify](docs/pl/hosting.md#netlify).
 * Instrukcja dla Render, Railway i Fly.io, jeszcze tam niewypróbowana.
 * [Polecane narzędzia](docs/pl/tools.md): czego używać obok SableWardena i do czego.
+
+## SableWarden na Cloudflare Workers
+
+Stan: pierwsza wersja zbudowana, sprawdzona w silniku Cloudflare, jeszcze nie na prawdziwym koncie.
+
+* [Worker przed aplikacją](docs/pl/cloudflare-workers.md) z przynętami, podłożonymi hasłami, wykrywaniem, blokadami i alertami.
+* Testy, które porównują jego decyzje z głównym programem.
+* Później: panel, zgadywanie haseł i szukanie ukrytych stron.
 
 ## Skille dla asystentów kodowania
 

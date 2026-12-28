@@ -108,6 +108,10 @@ Run in watch mode first. `sablewarden report` and the panel show `would_block` w
 
 If your domain is at Cloudflare, the panel shows three rules and adds them with one button. Another button checks every visitor during a flood from many addresses. Nothing changes there without your click, and your own rules stay as they are. [How to connect it](docs/cloudflare.md)
 
+### Cloudflare Workers
+
+No server? A small version runs at Cloudflare itself, in front of your app: decoys, planted passwords, attack detection, blocks and alerts. It is new, has no panel yet and has not run on a real account so far. [How to set it up](docs/cloudflare-workers.md)
+
 ### Vercel, Netlify and other hosting
 
 Vercel and Netlify have no place for a program in front of your app. For them there are [ready rules and files](docs/hosting.md) that you add yourself, and a guide for Render, Railway and Fly.io.

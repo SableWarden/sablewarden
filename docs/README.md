@@ -13,6 +13,7 @@ You built something and put it online. This is the short way to protect it, writ
 | Protect code, keys, accounts and AI tools | [Your project](project.md) | 10 minutes |
 | Let your AI assistant check and repair your app | [Skills for coding assistants](https://github.com/SableWarden/skills) | 5 minutes |
 | Stop part of an attack at Cloudflare | [Cloudflare](cloudflare.md) | 5 minutes |
+| Protect an app on Cloudflare Workers | [SableWarden on Workers](cloudflare-workers.md) | 15 minutes |
 | Protect an app on Vercel, Netlify or another hosting | [Other hosting](hosting.md) | 5 minutes |
 | Check your code, keys, packages and server | [Recommended tools](tools.md) | 5 minutes |
 | Stop accounts made with throwaway email | [Junk accounts](junk-accounts.md) | 5 minutes |

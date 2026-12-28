@@ -6,3 +6,6 @@
 /dist/
 /lab/results/
 /lab/strix_runs/
+node_modules/
+.wrangler/
+.dev.vars

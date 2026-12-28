@@ -189,9 +189,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, visitor) {
 		return
 	}
-	q := detect.Request{Client: visitor, Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: h.falseBrowser(r), Linked: crossSite(r), Shared: h.unknownProxy(r), Size: len(r.URL.RawQuery) + len(r.URL.Path)}
-	q.Program = program(r) || q.FalseBrowser && reads(r)
-	q.Own = q.Program || typed(r)
+	q := judge(r, h.falseBrowser(r))
+	q.Client, q.Shared = visitor, h.unknownProxy(r)
 	open := !q.Shared && !h.blocks.Exempt(detect.Key(visitor))
 	var wait time.Duration
 	h.safely(func() {
@@ -387,6 +386,14 @@ func requestText(r *http.Request) (forgeable, secrets string) {
 		}
 	}
 	return a.String(), b.String()
+}
+
+// judge describes a request. Client and Shared are left to the caller.
+func judge(r *http.Request, falseBrowser bool) detect.Request {
+	q := detect.Request{Method: r.Method, Path: r.URL.Path, UserAgent: r.UserAgent(), Referred: referred(r), FalseBrowser: falseBrowser, Linked: crossSite(r), Size: len(r.URL.RawQuery) + len(r.URL.Path)}
+	q.Program = program(r) || q.FalseBrowser && reads(r)
+	q.Own = q.Program || typed(r)
+	return q
 }
 
 // crossSite reports whether another website may have caused the request.

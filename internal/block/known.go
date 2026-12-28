@@ -43,3 +43,8 @@ func searchEngine(ctx context.Context, a netip.Addr, dns resolver) bool {
 	}
 	return false
 }
+
+// Shared returns the lists that the Worker for Cloudflare needs too.
+func Shared() any {
+	return map[string]any{"engines": engines, "never": shared}
+}

@@ -108,6 +108,10 @@ Zacznij od samej obserwacji. `sablewarden report` i panel pokazują `would_block
 
 Jeśli Twoja domena jest w Cloudflare, panel pokazuje trzy reguły i dodaje je jednym przyciskiem. Drugi przycisk sprawdza każdego gościa podczas zalewu z wielu adresów. Bez Twojego kliknięcia nic się tam nie zmieni, a Twoje reguły zostają bez zmian. [Jak to połączyć](docs/pl/cloudflare.md)
 
+### Cloudflare Workers
+
+Nie masz serwera? Mała wersja działa w samym Cloudflare, przed Twoją aplikacją: przynęty, podłożone hasła, wykrywanie ataków, blokady i alerty. Jest nowa, nie ma jeszcze panelu i nie działała dotąd na prawdziwym koncie. [Jak ją uruchomić](docs/pl/cloudflare-workers.md)
+
 ### Vercel, Netlify i inne hostingi
 
 Na Vercel i Netlify nie ma miejsca na program przed aplikacją. Są dla nich [gotowe reguły i pliki](docs/pl/hosting.md), które dodajesz samodzielnie, a także instrukcja dla Render, Railway i Fly.io.

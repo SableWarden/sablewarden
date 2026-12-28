@@ -50,7 +50,7 @@ var catalog = []extra{
 `},
 	{Offer{Path: "/openapi.json", Looks: "a description of an internal API"}, "application/json", `{
   "openapi": "3.0.3",
-  "info": { "title": "{heading} API", "version": "{version}", "description": "Internal use only. Until single sign-on is ready use the key {api_key}" },
+  "info": { "title": "{heading} API", "version": "{major}.{minor}.{patch}", "description": "Internal use only. Until single sign-on is ready use the key {api_key}" },
   "servers": [{ "url": "{panel}" }],
   "paths": {
     "/users": { "get": { "summary": "List users", "security": [{ "key": [] }], "responses": { "200": { "description": "OK" } } } },
@@ -61,7 +61,7 @@ var catalog = []extra{
 `},
 	{Offer{Path: "/swagger.json", Looks: "a description of an internal API"}, "application/json", `{
   "swagger": "2.0",
-  "info": { "title": "{heading} API", "version": "{version}", "description": "Test key: {api_key}" },
+  "info": { "title": "{heading} API", "version": "{major}.{minor}.{patch}", "description": "Test key: {api_key}" },
   "basePath": "{panel}",
   "paths": { "/users": { "get": { "summary": "List users", "responses": { "200": { "description": "OK" } } } } },
   "securityDefinitions": { "key": { "type": "apiKey", "in": "header", "name": "X-Api-Key" } }
@@ -99,8 +99,8 @@ define( 'DB_HOST', 'localhost' );
 define( '{ADMIN}_LOGIN', '{panel}' );
 define( '{ADMIN}_PASSWORD', '{admin_password}' );
 `},
-	{Offer{Path: "/wp-content/debug.log", Looks: "a WordPress error log", Fits: []string{"wordpress"}}, plain, `[{day}-Mar-2026 {clock}:07 UTC] PHP Warning:  Undefined array key "role" in /var/www/html/wp-content/plugins/{plugin}/login.php on line {line}
-[{day}-Mar-2026 {clock}:07 UTC] {plugin}: login at {panel} failed for {login}, password "{admin_password}" is correct but the session has expired
+	{Offer{Path: "/wp-content/debug.log", Looks: "a WordPress error log", Fits: []string{"wordpress"}}, plain, `[{day}-Mar-2026 {hour}:{minute}:07 UTC] PHP Warning:  Undefined array key "role" in /var/www/html/wp-content/plugins/{plugin}/login.php on line {line}
+[{day}-Mar-2026 {hour}:{minute}:07 UTC] {plugin}: login at {panel} failed for {login}, password "{admin_password}" is correct but the session has expired
 `},
 	{Offer{Path: "/config.php.bak", Looks: "old PHP settings", Fits: []string{"php"}}, plain, `<?php
 return [
@@ -110,11 +110,11 @@ return [
     '{admin}_password' => '{admin_password}',
 ];
 `},
-	{Offer{Path: "/storage/logs/laravel.log", Looks: "a Laravel error log", Fits: []string{"laravel"}}, plain, `[2026-03-{day} {clock}:07] production.ERROR: Session expired {"url":"{panel}","user":"{login}","password":"{admin_password}"}
-[2026-03-{day} {clock}:09] production.INFO: Retried with api key {api_key}
+	{Offer{Path: "/storage/logs/laravel.log", Looks: "a Laravel error log", Fits: []string{"laravel"}}, plain, `[2026-03-{day} {hour}:{minute}:07] production.ERROR: Session expired {"url":"{panel}","user":"{login}","password":"{admin_password}"}
+[2026-03-{day} {hour}:{minute}:09] production.INFO: Retried with api key {api_key}
 `},
 	{Offer{Path: "/.env.local", Looks: "local settings with secrets", Fits: []string{"node", "laravel"}}, plain, `NODE_ENV=production
-{APIKEY}={api_key}
+{apikey}={api_key}
 {ADMIN}_PATH={panel}
 {ADMIN}_PASSWORD={admin_password}
 `},
