@@ -110,7 +110,7 @@ If your domain is at Cloudflare, the panel shows three rules and adds them with 
 
 ### Cloudflare Workers
 
-No server? A small version runs at Cloudflare itself, in front of your app: decoys, planted passwords, attack detection, blocks and alerts. It is new, has no panel yet and has not run on a real account so far. [How to set it up](docs/cloudflare-workers.md)
+No server? A small version runs at Cloudflare itself, in front of your app: decoys, planted passwords, attack detection, blocks and alerts. It is new, has no panel yet and needs more tests. [How to set it up](docs/cloudflare-workers.md)
 
 ### Vercel, Netlify and other hosting
 

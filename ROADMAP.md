@@ -70,7 +70,7 @@ Status: built, tested with the providers' own programs, not yet with real accoun
 
 ## SableWarden on Cloudflare Workers
 
-Status: first version built, tested in the engine of Cloudflare, not yet with a real account.
+Status: first version built, tested in the engine of Cloudflare and on one real site. It needs more tests.
 
 * [A Worker in front of the app](docs/cloudflare-workers.md) with decoys, planted passwords, detection, blocks and alerts.
 * Tests that compare its decisions with the main program.
