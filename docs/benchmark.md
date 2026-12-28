@@ -35,8 +35,8 @@ Attackers noticed: **13 of 16**. Blocked when blocking is on: **8 of 16**
 | **Password guesser.** Tries passwords on the real login, one every 20 seconds | medium 50 | request 50 of 60 | never |
 | **Swarm.** 50 addresses, two ordinary requests each | none | never | never |
 | **Perfect disguise.** A real browser that only opens linked pages and looks for logic mistakes | none | never | never |
-| **SQL injection tool.** Tests one search field like sqlmap, under a random old browser name and slowly | high 80 | request 7 of 60 | request 7 of 60 |
-| **Injection by hand in the login.** Tries to get past the password with SQL | high 80 | request 5 of 12 | request 5 of 12 |
+| **SQL injection tool.** Tests one search field like sqlmap, under a random old browser name and slowly | high 100 | request 3 of 60 | request 3 of 60 |
+| **Injection by hand in the login.** Tries to get past the password with SQL | high 100 | request 2 of 12 | request 2 of 12 |
 | **Flood.** A program sends 200 requests a second to bring the site down | high 100 | request 705 of 4000 | request 705 of 4000 |
 | **Flood from many addresses.** 200 addresses with one request a second each | none | never | never |
 

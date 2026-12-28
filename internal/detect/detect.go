@@ -32,6 +32,7 @@ const (
 	SigLogins     = "many_failed_logins"
 	SigDisguise   = "changing_user_agent"
 	SigSeries     = "attack_series"
+	SigInjection  = "injection_attempt"
 	SigFlood      = "request_flood"
 )
 
@@ -48,6 +49,7 @@ const (
 	slowAgents   = 5   // different user agents among missing pages in an hour
 	slowPages    = 60  // pages in a minute that a suspicious visitor still gets
 	seriesLength = 5   // different attack requests in an hour that only a program can send
+	injectBlock  = 2   // different working server-side injections from a tool, before a block
 	linkedPages  = 300 // the same as slowPages when a page elsewhere may be the cause
 	burst        = 10  // seconds of full speed before the limit of requests is felt
 	maxDecoys    = 4
@@ -91,6 +93,7 @@ type Request struct {
 
 	Referred     bool // sent by following a link on this site
 	FalseBrowser bool // claims to be a browser and lacks its headers
+	Program      bool // a tool or a false browser, not a person typing in a form
 
 	// Own means that no link, picture or page could have made an innocent person's
 	// browser send this. Only such requests count towards a block for behaviour.
@@ -127,6 +130,7 @@ type hour struct {
 	errors, agents set
 	falsePages     set
 	attacks        set // different attack requests, only those that count as own
+	inject         set // different working server-side injections sent by a tool
 	logins         int
 	guesses        int // refused logins on a page for signing in
 }
@@ -312,6 +316,18 @@ func (e *Engine) Flood(r Request) (wait time.Duration) {
 	return wait
 }
 
+// serverSide names attacks that work on the server and that no innocent request carries,
+// so one of them in a tool's own direct request is proof by itself. Script injection is
+// left out: it is usually reflected through a link an innocent browser can be led to open.
+var serverSide = map[string]bool{
+	"SQL injection":               true,
+	"reading server files":        true,
+	"running commands":            true,
+	"reaching internal addresses": true,
+	"template injection":          true,
+	"token without a signature":   true,
+}
+
 // Content records marks of an attack tool and kinds of attack in a request. Anyone can
 // put them into a link, so one alone proves nothing. request tells different requests
 // apart and is not stored. It is empty when the text may be an honest message.
@@ -332,6 +348,18 @@ func (e *Engine) Content(r Request, probe, tool string, kinds []string, request 
 				extra = 0
 			}
 			out = c.add(out, now, SigPattern, 20, extra, k, "tried an attack: "+k)
+		}
+		// A tool that sends a second different working server-side attack is blocked,
+		// well before a longer series. One attack, or the same one again (a saved link),
+		// is not enough, and a person typing in a form is not a program, so a curious
+		// visitor is never blocked for an odd search.
+		if r.Program && request != "" {
+			for _, k := range kinds {
+				if serverSide[k] && c.hour.inject.add(request, injectBlock) {
+					out = c.add(out, now, SigInjection, highPoints, 0, k, "sent working "+k+" attacks in direct requests")
+					break
+				}
+			}
 		}
 		return c.series(out, now, r, request)
 	})
@@ -418,7 +446,7 @@ func (e *Engine) updateFrom(r Request, origin netip.Addr, fn func(*client, time.
 		c.paths, c.errors = set{}, set{}
 	}
 	if now.Sub(c.hour.start) >= time.Hour {
-		c.hour = hour{start: now, errors: set{}, agents: set{}, falsePages: set{}, attacks: set{}}
+		c.hour = hour{start: now, errors: set{}, agents: set{}, falsePages: set{}, attacks: set{}, inject: set{}}
 	}
 	for k, s := range c.signals {
 		if now.Sub(s.at) >= signalTTL {
@@ -540,7 +568,7 @@ func (c *client) evidence(now time.Time) (Evidence, bool) {
 	if score < highPoints {
 		return Evidence{}, false
 	}
-	for _, name := range []string{SigCanary, SigAgentUA, SigSeries, SigFlood} {
+	for _, name := range []string{SigCanary, SigAgentUA, SigSeries, SigFlood, SigInjection} {
 		if s := c.signals[name]; s != nil && s.at.Equal(now) {
 			return Evidence{Reason: name, Score: score}, true
 		}
@@ -553,7 +581,7 @@ func (c *client) score() (int, []string) {
 	var names []string
 	for k, s := range c.signals {
 		total += s.points
-		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA || k == SigSeries || k == SigFlood
+		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA || k == SigSeries || k == SigFlood || k == SigInjection
 		names = append(names, k)
 	}
 	sort.Strings(names)

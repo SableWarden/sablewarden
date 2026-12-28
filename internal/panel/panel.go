@@ -829,6 +829,7 @@ var polish = map[string]string{
 	detect.SigAPISearch:                              "czytanie opisów strony i API",
 	detect.SigThinking:                               "praca krokami z przerwami",
 	detect.SigSeries:                                 "seria różnych ataków",
+	detect.SigInjection:                              "powtórzone wstrzyknięcia",
 	detect.SigFlood:                                  "zalewanie strony żądaniami",
 
 	"Attack tool":           "Narzędzie ataku",

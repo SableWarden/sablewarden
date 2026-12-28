@@ -40,19 +40,25 @@ func (r *rig) blocked(t *testing.T) bool {
 const newChrome = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
 
 func TestSeriesOfAttacksIsBlocked(t *testing.T) {
-	for name, h := range map[string]http.Header{
-		"program":                      nil,
-		"claims to be a search engine": {"User-Agent": {"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}},
-		"false browser":                {"User-Agent": {newChrome}, "Accept-Language": {"en"}},
-		"types it in a browser":        {"User-Agent": {newChrome}, "Accept-Language": {"en"}, "Sec-Fetch-Site": {"none"}, "Sec-Fetch-Mode": {"navigate"}, "Sec-Fetch-Dest": {"document"}},
+	// A tool is blocked after its second different injection; a person typing in a
+	// browser keeps the gentler path and is blocked only after a longer series.
+	for _, c := range []struct {
+		name string
+		head http.Header
+		want int
+	}{
+		{"program", nil, 1},
+		{"claims to be a search engine", http.Header{"User-Agent": {"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}}, 1},
+		{"false browser", http.Header{"User-Agent": {newChrome}, "Accept-Language": {"en"}}, 1},
+		{"types it in a browser", http.Header{"User-Agent": {newChrome}, "Accept-Language": {"en"}, "Sec-Fetch-Site": {"none"}, "Sec-Fetch-Mode": {"navigate"}, "Sec-Fetch-Dest": {"document"}}, 4},
 	} {
 		reached := 0
 		r := blockingRig(t, &reached)
 		for i := range 10 {
-			send(t, "GET", r.front.URL+injection(i), "", from(h))
+			send(t, "GET", r.front.URL+injection(i), "", from(c.head))
 		}
-		if reached != 4 || !r.blocked(t) {
-			t.Errorf("%s: the application was reached %d times, want 4", name, reached)
+		if reached != c.want || !r.blocked(t) {
+			t.Errorf("%s: the application was reached %d times, want %d", c.name, reached, c.want)
 		}
 	}
 	reached := 0
