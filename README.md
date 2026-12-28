@@ -4,11 +4,21 @@
 
 [Security guides for founders](docs/README.md) | [ARTEX analysis](docs/artex.md) | [Other AI agents](docs/agents.md) | [Direction](docs/direction.md) | [Roadmap](ROADMAP.md)
 
-SableWarden is a small reverse proxy that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
+SableWarden is a small program for your server that spots AI attack agents such as ARTEX, and ordinary scanners, on a site you host yourself. It plants fake secrets, notices when someone uses them and tells you in plain language.
 
 **By default it only watches.** You can turn on temporary automatic blocks and a limit against floods once you trust what it reports. It does not replace updates, MFA, a WAF or secret rotation.
 
 ![The panel with sample data](docs/panel.png)
+
+## Under attack right now?
+
+Read the logs that you already have. Nothing is installed in front of your site, and nothing leaves your server:
+
+```bash
+./bin/sablewarden check /var/log/nginx/access.log*
+```
+
+It says who attacks, which secret files your site gave away, whether a guessed password may have worked, and which addresses to block. It reads the logs of nginx, Apache and Caddy. Then follow [When you are attacked](docs/incident.md).
 
 ## Install
 
@@ -41,6 +51,8 @@ The demo starts its own test site and needs no setup.
 ```bash
 ./bin/sablewarden report
 ```
+
+**You use nginx?** Then leave it in front and put SableWarden [beside your site](docs/beside.md). The site keeps working when SableWarden stops, and proven attackers can be sent into a false copy.
 
 Send your visitors to port 8080 and make sure the application itself cannot be reached from outside. For Docker, see `compose.example.yaml`.
 

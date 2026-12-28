@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,7 +20,9 @@ import (
 type Config struct {
 	Listen         string     `json:"listen"`
 	Upstream       string     `json:"upstream"`
-	Site           string     `json:"site"` // public address of the site, for the Scout
+	Beside         bool       `json:"beside"` // a web server carries the traffic and sends copies
+	Shadow         string     `json:"shadow"` // a copy of the application with false data, for proven attackers
+	Site           string     `json:"site"`   // public address of the site, for the Scout
 	DataDir        string     `json:"data_dir"`
 	TrustedProxies []string   `json:"trusted_proxies"`
 	Ignore         []string   `json:"ignore"`
@@ -36,6 +39,7 @@ type Config struct {
 	Cloudflare     Cloudflare `json:"cloudflare"`
 
 	UpstreamURL *url.URL       `json:"-"`
+	ShadowURL   *url.URL       `json:"-"` // nil when Shadow is empty
 	SiteURL     *url.URL       `json:"-"` // nil when Site is empty
 	Trusted     []netip.Prefix `json:"-"`
 	Ignored     []netip.Prefix `json:"-"`
@@ -122,6 +126,7 @@ func Load(file string) (Config, error) {
 	for name, dst := range map[string]*string{
 		"SABLEWARDEN_LISTEN":                &c.Listen,
 		"SABLEWARDEN_UPSTREAM":              &c.Upstream,
+		"SABLEWARDEN_SHADOW":                &c.Shadow,
 		"SABLEWARDEN_SITE":                  &c.Site,
 		"SABLEWARDEN_DATA_DIR":              &c.DataDir,
 		"SABLEWARDEN_ALERT_LEVEL":           &c.Alerts.MinLevel,
@@ -146,7 +151,7 @@ func Load(file string) (Config, error) {
 			*dst = v
 		}
 	}
-	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
+	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
 		if v := os.Getenv(name); v != "" {
 			on, err := strconv.ParseBool(v)
 			if err != nil {
@@ -180,14 +185,33 @@ func Load(file string) (Config, error) {
 
 // Validate checks the values and fills the parsed fields.
 func (c *Config) Validate() error {
-	if c.Upstream == "" {
+	if c.Upstream == "" && !c.Beside {
 		return errors.New("upstream is required, for example http://127.0.0.1:3000")
 	}
-	u, err := url.Parse(c.Upstream)
-	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
-		return fmt.Errorf("upstream %q must be an http or https URL", c.Upstream)
+	var err error
+	if c.UpstreamURL, err = server("upstream", c.Upstream); err != nil {
+		return err
 	}
-	c.UpstreamURL = u
+	if c.ShadowURL, err = server("shadow", c.Shadow); err != nil {
+		return err
+	}
+	if c.Shadow != "" {
+		if c.UpstreamURL != nil && c.ShadowURL.Host == c.UpstreamURL.Host {
+			return errors.New("shadow must be a separate copy with false data, not the application itself")
+		}
+		c.Blocking.Enabled = true // it replaces the page for blocked visitors
+	}
+	if c.Beside {
+		if c.Slow || c.Trail || c.JunkMail.Mode != "off" {
+			return errors.New("slow, trail and junk_mail change the traffic, so they do not work beside the site")
+		}
+		if c.Listen == Default().Listen { // only the web server on this machine may ask
+			c.Listen = "127.0.0.1:8080"
+		}
+		if len(c.TrustedProxies) == 0 || !slices.Contains(c.TrustedProxies, "127.0.0.0/8") {
+			c.TrustedProxies = append(slices.Clone(c.TrustedProxies), "127.0.0.0/8", "::1")
+		}
+	}
 	if c.Site != "" {
 		s, err := url.Parse(strings.ToLower(strings.TrimSuffix(c.Site, "/")))
 		if err != nil || s.Hostname() == "" || s.User != nil || s.Path != "" || s.RawQuery != "" || s.Fragment != "" || (s.Scheme != "http" && s.Scheme != "https") {
@@ -244,6 +268,18 @@ func (c *Config) Validate() error {
 		return errors.New("telegram needs both a token and a chat id")
 	}
 	return nil
+}
+
+// server parses the address of an application. An empty one gives nil.
+func server(name, address string) (*url.URL, error) {
+	if address == "" {
+		return nil, nil
+	}
+	u, err := url.Parse(address)
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return nil, fmt.Errorf("%s %q must be an http or https URL", name, address)
+	}
+	return u, nil
 }
 
 func (f *Cloudflare) validate(site *url.URL) error {

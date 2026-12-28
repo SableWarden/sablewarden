@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/netip"
 	"os"
@@ -46,6 +47,10 @@ unless you turn on automatic blocking.
 
   sablewarden run -upstream http://127.0.0.1:3000   protect a site
   sablewarden run -upstream URL -block                the same, with automatic blocking
+  sablewarden check /var/log/nginx/access.log*        attacked now? Read the logs, install nothing
+  sablewarden run -beside                             nginx keeps the traffic and sends copies
+  sablewarden run -beside -shadow URL                 move proven attackers to a false copy
+  sablewarden nginx http | site                       the settings for nginx
   sablewarden run -upstream URL -slow                 slow down suspicious visitors
   sablewarden run -upstream URL -trail                lead agents from robots.txt to the decoy panel
   sablewarden password                               show the panel password
@@ -71,6 +76,10 @@ func main() {
 	switch cmd, args := os.Args[1], os.Args[2:]; cmd {
 	case "run":
 		err = run(args)
+	case "check":
+		err = check(args, os.Stdin, os.Stdout)
+	case "nginx":
+		err = runNginx(args, os.Stdout)
 	case "report":
 		err = report(args)
 	case "export":
@@ -113,15 +122,18 @@ func run(args []string) error {
 	blocking := fs.Bool("block", false, "block strong evidence of an attack for a limited time")
 	slow := fs.Bool("slow", false, "slow down suspicious visitors who ask too fast")
 	trail := fs.Bool("trail", false, "name the decoy panel in robots.txt")
+	beside := fs.Bool("beside", false, "nginx carries the traffic and sends copies, see \"sablewarden nginx\"")
+	shadow := fs.String("shadow", "", "URL of a copy of the application with false data, for proven attackers")
 	fs.Parse(args)
 	cfg, err := config.Load(*file)
 	if err != nil {
 		return err
 	}
+	cfg.Beside = cfg.Beside || *beside
 	cfg.Trail = cfg.Trail || *trail
 	cfg.Slow = cfg.Slow || *slow
 	cfg.Blocking.Enabled = cfg.Blocking.Enabled || *blocking
-	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, data: &cfg.DataDir} {
+	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, shadow: &cfg.Shadow, data: &cfg.DataDir} {
 		if *v != "" {
 			*dst = *v
 		}
@@ -133,25 +145,8 @@ func run(args []string) error {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return err
 	}
-	if cfg.PanelPath == "" {
-		var err error
-		if cfg.PanelPath, err = decoy.PanelPath(cfg.DataDir); err != nil {
-			return err
-		}
-	}
-	secret, err := canary.LoadSecret(cfg.DataDir)
+	secret, minter, decoys, err := openDecoys(&cfg)
 	if err != nil {
-		return err
-	}
-	minter, err := canary.New(secret)
-	if err != nil {
-		return err
-	}
-	decoys, err := decoy.New(minter, cfg.PanelPath, cfg.DisabledDecoys)
-	if err != nil {
-		return err
-	}
-	if err := decoys.Open(filepath.Join(cfg.DataDir, "decoys.json")); err != nil {
 		return err
 	}
 	events, err := eventlog.Open(filepath.Join(cfg.DataDir, "events.jsonl"), 10<<20)
@@ -179,7 +174,7 @@ func run(args []string) error {
 	}
 	blocks, err := block.Open(block.Options{
 		File: filepath.Join(cfg.DataDir, "blocks.json"), Auto: cfg.Blocking.Enabled, For: cfg.BlockFor,
-		Max: cfg.Blocking.MaxActive, Trusted: cfg.Trusted, Log: log, Known: block.SearchEngine,
+		Max: cfg.Blocking.MaxActive, Renew: cfg.ShadowURL != nil, Trusted: cfg.Trusted, Log: log, Known: block.SearchEngine,
 		Audit: record,
 	})
 	if err != nil {
@@ -191,7 +186,11 @@ func run(args []string) error {
 	}
 	ui := panel.New(blocks, pass, cfg.Alerts.Language, ai.New(cfg.AI, cfg.Alerts.Language, log), record, cfg.DataDir)
 	ui.Version = version
-	ui.Plan(decoys, plan.New(cfg.UpstreamURL, cfg.SiteURL).Look)
+	look := func(context.Context, []string) (*plan.Look, error) { return nil, plan.ErrReach }
+	if cfg.UpstreamURL != nil {
+		look = plan.New(cfg.UpstreamURL, cfg.SiteURL).Look
+	}
+	ui.Plan(decoys, look)
 	ui.Cloudflare(cloudflareClient(cfg), cfg.Trusted, log)
 	keys := scout.NewKeys(secret)
 	if cfg.SiteURL != nil {
@@ -233,7 +232,7 @@ func run(args []string) error {
 		handler.Refuse(junk)
 	}
 	srv := proxy.Server(handler)
-	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", cfg.UpstreamURL.Redacted(), "alerts", strings.Join(notifier.Channels(), ","), "fake_panel", cfg.PanelPath)
+	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", address(cfg.UpstreamURL), "beside", cfg.Beside, "shadow", address(cfg.ShadowURL), "alerts", strings.Join(notifier.Channels(), ","), "fake_panel", cfg.PanelPath)
 
 	var panelServer *http.Server
 	if cfg.Panel != "off" {
@@ -249,7 +248,22 @@ func run(args []string) error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	failed := make(chan error, 1)
+	failed := make(chan error, 2)
+	if cfg.Beside {
+		statuses, err := net.ListenPacket("udp", ln.Addr().String())
+		if err != nil {
+			return err
+		}
+		defer statuses.Close()
+		go handler.Statuses(statuses)
+		if cfg.UpstreamURL != nil {
+			host := cfg.UpstreamURL.Host
+			if cfg.SiteURL != nil {
+				host = cfg.SiteURL.Host
+			}
+			go handler.Learn(ctx, host)
+		}
+	}
 	go func() { failed <- srv.Serve(ln) }()
 	select {
 	case err := <-failed:
@@ -273,6 +287,25 @@ func run(args []string) error {
 	}
 	notifier.Close(end)
 	return nil
+}
+
+// openDecoys loads what makes the decoys of this installation different from all others.
+func openDecoys(cfg *config.Config) (secret []byte, m *canary.Minter, d *decoy.Set, err error) {
+	if cfg.PanelPath == "" { // before the secret, see decoy.PanelPath
+		if cfg.PanelPath, err = decoy.PanelPath(cfg.DataDir); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	if secret, err = canary.LoadSecret(cfg.DataDir); err != nil {
+		return nil, nil, nil, err
+	}
+	if m, err = canary.New(secret); err != nil {
+		return nil, nil, nil, err
+	}
+	if d, err = decoy.New(m, cfg.PanelPath, cfg.DisabledDecoys); err != nil {
+		return nil, nil, nil, err
+	}
+	return secret, m, d, d.Open(filepath.Join(cfg.DataDir, "decoys.json"))
 }
 
 func report(args []string) error {

@@ -42,13 +42,17 @@ type Handler struct {
 	engine   *detect.Engine
 	blocks   *block.List
 	log      *slog.Logger
-	rp       *httputil.ReverseProxy
+	rp       http.Handler
+	shadow   http.Handler // the false copy for proven attackers, nil without one
 	warnOnce sync.Once
 	look     look
 
 	junk     *junkmail.List     // nil when it is off
 	bodies   map[netip.Addr]int // requests with a body that are open now
 	bodiesMu sync.Mutex
+
+	pending  pending // only beside the site
+	gateOnce sync.Once
 
 	scout     *scout.Keys // nil when no site is set
 	scoutHost string
@@ -61,31 +65,40 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 	tr.Proxy = nil // the application is local: never send its traffic to an outbound proxy
 	tr.DisableCompression = true
 	tr.MaxIdleConnsPerHost = 100
-	h.rp = &httputil.ReverseProxy{
-		Transport: tr,
-		Rewrite:   h.rewrite,
-		ModifyResponse: func(r *http.Response) error {
-			if q, ok := r.Request.Context().Value(ctxKey{}).(detect.Request); ok {
-				h.safely(func() { h.engine.Status(q, r.StatusCode) })
-				if a, ok := r.Request.Context().Value(answerKey{}).(*answer); ok {
-					h.safely(func() { a.note(r) })
+	forward := func(to *url.URL) http.Handler {
+		if to == nil {
+			return http.NotFoundHandler()
+		}
+		return &httputil.ReverseProxy{
+			Transport: tr,
+			Rewrite:   func(p *httputil.ProxyRequest) { h.rewrite(p, to) },
+			ModifyResponse: func(r *http.Response) error {
+				if q, ok := r.Request.Context().Value(ctxKey{}).(detect.Request); ok {
+					h.safely(func() { h.engine.Status(q, r.StatusCode) })
+					if a, ok := r.Request.Context().Value(answerKey{}).(*answer); ok {
+						h.safely(func() { a.note(r) })
+					}
+					if r.StatusCode == http.StatusNotFound {
+						h.decoys.Missed(q.Path)
+					}
+					if !detect.Static(q.Path) {
+						h.look.learn(r)
+					}
+					return h.trail(r)
 				}
-				if r.StatusCode == http.StatusNotFound {
-					h.decoys.Missed(q.Path)
+				return nil
+			},
+			ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+				if r.Context().Err() == nil {
+					log.Error("application did not answer", "error", err)
 				}
-				if !detect.Static(q.Path) {
-					h.look.learn(r)
-				}
-				return h.trail(r)
-			}
-			return nil
-		},
-		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			if r.Context().Err() == nil {
-				log.Error("application did not answer", "error", err)
-			}
-			w.WriteHeader(http.StatusBadGateway)
-		},
+				w.WriteHeader(http.StatusBadGateway)
+			},
+		}
+	}
+	h.rp = forward(cfg.UpstreamURL)
+	if cfg.ShadowURL != nil {
+		h.shadow = forward(cfg.ShadowURL)
 	}
 	return h
 }
@@ -153,10 +166,10 @@ func (h *Handler) scouted(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
-func (h *Handler) rewrite(p *httputil.ProxyRequest) {
-	p.SetURL(h.cfg.UpstreamURL)
+func (h *Handler) rewrite(p *httputil.ProxyRequest, to *url.URL) {
+	p.SetURL(to)
 	p.Out.Host = p.In.Host
-	if h.cfg.UpstreamURL.RawQuery == "" {
+	if to.RawQuery == "" {
 		p.Out.URL.RawQuery = p.In.URL.RawQuery // pass it on exactly as received
 	}
 	if !contains(h.cfg.Trusted, peer(p.In)) {
@@ -178,6 +191,9 @@ func (h *Handler) rewrite(p *httputil.ProxyRequest) {
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r.Header.Del(JunkHeader) // only we may say this
+	if h.cfg.Beside && h.beside(w, r) {
+		return
+	}
 	if h.scouted(w, r) {
 		return
 	}
@@ -251,16 +267,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				if said.refusedLogin(q, text) {
 					h.engine.RefusedLogin(q)
 				}
-				if detect.SignIn(q.Path) { // nobody writes prose here, so all rules apply
-					h.engine.Content(q, "", "", detect.Attacks(text, false), "body "+text)
-					return
-				}
-				// Services such as GitHub or an SMS gateway pass on what strangers write.
-				h.engine.Content(q, "", "", detect.Attacks(text, true), "")
+				h.inspectBody(q, text)
 			})
 		}
 	}()
-	h.rp.ServeHTTP(w, r.WithContext(ctx))
+	h.application(visitor).ServeHTTP(w, r.WithContext(ctx))
 }
 
 // safely keeps a bug in the detection from breaking the protected site.
@@ -276,7 +287,7 @@ func (h *Handler) safely(fn func()) {
 // refused answers a blocked visitor.
 func (h *Handler) refused(w http.ResponseWriter, r *http.Request, visitor netip.Addr) bool {
 	left := h.blocks.Check(detect.Key(visitor))
-	if left <= 0 {
+	if left <= 0 || h.diverted(visitor) {
 		return false
 	}
 	w.Header().Set("Retry-After", strconv.Itoa(int(left/time.Second)+1))

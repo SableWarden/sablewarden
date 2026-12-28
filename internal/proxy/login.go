@@ -61,9 +61,15 @@ var (
 
 // refusedLogin reports whether the application refused a password without saying 401.
 func (a *answer) refusedLogin(q detect.Request, sent string) bool {
-	if q.Method != http.MethodPost || chosen.MatchString(q.Path) || !passwordField.MatchString(sent) {
-		return false
-	}
+	return asksLogin(q, sent) && a.refused(q)
+}
+
+// asksLogin reports whether a request tries a password.
+func asksLogin(q detect.Request, sent string) bool {
+	return q.Method == http.MethodPost && !chosen.MatchString(q.Path) && passwordField.MatchString(sent)
+}
+
+func (a *answer) refused(q detect.Request) bool {
 	switch {
 	case a.status == 400 || a.status == 403 || a.status == 422 || a.status == 429:
 		return true

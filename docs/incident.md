@@ -4,6 +4,16 @@
 
 Stay calm. Someone tries every site on the internet every day. The question is whether they got in.
 
+## Start with your logs
+
+SableWarden reads the logs of nginx, Apache and Caddy, also when it was not running during the attack:
+
+```bash
+sablewarden check /var/log/nginx/access.log*
+```
+
+It lists secret files that your site answered, sign ins that may have worked and the addresses behind them. Logs hold no forms and no headers, so a clean result is not proof that nobody got in.
+
 ## What the alert means
 
 | You see | It usually means | Do |

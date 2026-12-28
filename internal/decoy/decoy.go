@@ -81,6 +81,22 @@ func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
 	return s, nil
 }
 
+// Place is where a decoy answers.
+type Place struct {
+	Path     string
+	Anywhere bool // also below other directories
+	Below    bool // also everything below it
+}
+
+// Places lists where decoys answer now, for a web server that has to send them here.
+func (s *Set) Places() []Place {
+	out := []Place{{Path: s.panelPath, Below: true}}
+	for _, f := range *s.files.Load() {
+		out = append(out, Place{Path: f.path, Anywhere: f.anywhere})
+	}
+	return out
+}
+
 // Match returns the decoy name for a request path, or an empty string.
 func (s *Set) Match(p string) string {
 	p = path.Clean("/" + p)
