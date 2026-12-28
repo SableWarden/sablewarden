@@ -269,7 +269,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 
 ## Help and contact
 
-Questions and ideas: [issues](https://github.com/SableWarden/sablewarden/issues). Security problems: [SECURITY.md](SECURITY.md). Working on the code: [CONTRIBUTING.md](CONTRIBUTING.md).
+Questions and ideas: [issues](https://github.com/SableWarden/sablewarden/issues). Security problems: [SECURITY.md](SECURITY.md). Want to help? [Tasks that wait for somebody](https://github.com/SableWarden/sablewarden/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22help%20wanted%22) and [how to contribute](CONTRIBUTING.md).
 
 ## Rules
 

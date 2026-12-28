@@ -269,7 +269,7 @@ Wszystko zostaje na Twoim serwerze, poza alertami, które włączysz, i incydent
 
 ## Pomoc i kontakt
 
-Pytania i pomysły: [issues](https://github.com/SableWarden/sablewarden/issues). Luki bezpieczeństwa: [SECURITY.md](SECURITY.md#zasady-bezpieczeństwa). Praca nad kodem: [CONTRIBUTING.md](CONTRIBUTING.md#współpraca).
+Pytania i pomysły: [issues](https://github.com/SableWarden/sablewarden/issues). Luki bezpieczeństwa: [SECURITY.md](SECURITY.md#zasady-bezpieczeństwa). Chcesz pomóc? [Zadania, które na kogoś czekają](https://github.com/SableWarden/sablewarden/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22help%20wanted%22) i [zasady współpracy](CONTRIBUTING.md#współpraca).
 
 ## Zasady
 
