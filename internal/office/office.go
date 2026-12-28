@@ -136,7 +136,7 @@ func (o *Office) dice(kind string, id int) *rand.Rand {
 
 func number(r *http.Request, name string) (int, bool) {
 	n, err := strconv.Atoi(r.URL.Query().Get(name))
-	return n, err == nil && n > 0 && n < 1<<40 // no sum with it can overflow
+	return n, err == nil && n > 0 && n < 2_147_000_000 // sums with it fit into 32 bits
 }
 
 const (
@@ -156,6 +156,7 @@ func (o *Office) page(r *http.Request, v netip.Addr) (kind string, status int, t
 	if !ok {
 		n = 1
 	}
+	n = min(n, 1_000_000) // it is multiplied, and no list is longer
 	switch strings.Trim(strings.TrimPrefix(r.URL.Path, o.path), "/") {
 	case "", "login", "index", "dashboard":
 		return o.wrap("Overview", o.overview())
