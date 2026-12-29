@@ -106,7 +106,7 @@ With `"OFFICE": "on"` the planted passwords work: whoever signs in to the fake p
 
 * **It uses your daily limit.** Every page is one request to the Worker and one or two to its memory. So one visitor gets at most 5,000 pages a day and all together 20,000, a fifth of the free plan. Then they see the form for signing in again.
 * **You hear about it** in the logs and on [the page with findings](#see-the-findings): when somebody enters, and after 10, 100 and 1,000 pages. Alerts tell you about the stolen password once an hour.
-* It was tested in the engine of Cloudflare with scripts, not yet with a real AI agent.
+* It was tested with scripts, also [on one real site](#what-we-measured), not yet with a real AI agent.
 
 ## Settings
 
@@ -161,5 +161,16 @@ On 28 December 2026 we put it in front of one real site, a Worker with a custom 
 | A visitor with the headers of a browser, at the same time | Never refused |
 | After the block ended | Everybody was let in again |
 | Alerts to Discord | Three attacks gave three messages, and a repeated one gave no second message |
+
+A day later the same site got the [false back office](#a-false-back-office), with blocking on:
+
+| Test | Result |
+|---|---|
+| Sign in to the fake panel with a password from `/.env` | Let in, and the real site was closed at once |
+| A script that followed the links | 105 pages in 9 seconds, no dead end, about 49 thousand tokens by our guess of four bytes for a token |
+| Time for one page | 0.07 seconds for half of them, 0.12 seconds for 95 of 100 |
+| The key from the settings, used from another address | Let in and noticed, with the address that took it |
+| An ordinary visitor at the same time | Never refused |
+| Work for one request, for the last 100 requests | At most 4 ms for 95 of 100, the longest 16 ms, and none was stopped by the limit of the free plan |
 
 Not measured: a long run, much traffic, the cost and an app on an ordinary server.
