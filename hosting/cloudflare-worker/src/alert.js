@@ -68,6 +68,7 @@ export function forget(state, e) {
 
 export const hasChannel = (env) => Boolean(env.ALERT_WEBHOOK || env.DISCORD_WEBHOOK || env.TELEGRAM_TOKEN);
 
+// The platform gives work after an answer about 30 seconds, so all tries have to fit in.
 const pauses = [1000, 5000]; // before another try
 const longestPause = 15e3;
 
@@ -77,7 +78,7 @@ async function post(url, body, wait) {
 		let pause = pauses[i];
 		let problem;
 		try {
-			const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10e3) });
+			const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5e3) });
 			await r.body?.cancel();
 			if (r.ok) return "";
 			problem = `HTTP ${r.status}`;
