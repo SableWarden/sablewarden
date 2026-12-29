@@ -105,6 +105,7 @@ func New(b *block.List, password, lang string, assistant *ai.Assistant, audit fu
 	mux.HandleFunc("GET /report", p.report)
 	mux.HandleFunc("POST /explain", p.explain)
 	mux.HandleFunc("GET /attack", p.attackPage)
+	mux.HandleFunc("GET /story.png", p.card)
 	mux.HandleFunc("POST /attack/block", p.blockAttack)
 	mux.HandleFunc("POST /attack/ai", p.foresee)
 	mux.HandleFunc("GET /ask", p.askPage)
@@ -216,8 +217,8 @@ func (p *Panel) Record(e detect.Event) {
 	}
 	h := append(p.recent[e.Client], e)
 	if len(h) > maxHistory {
-		// The link between two addresses must not be pushed out by later noise.
-		drop := slices.IndexFunc(h[:maxHistory], func(e detect.Event) bool { return e.LinkedTo == "" })
+		// The proof and the link between two addresses must not be pushed out by later noise.
+		drop := slices.IndexFunc(h[:maxHistory], func(e detect.Event) bool { return e.LinkedTo == "" && e.Signal != detect.SigCanary })
 		h = slices.Delete(slices.Clone(h), max(drop, 0), max(drop, 0)+1)
 	}
 	p.recent[e.Client] = h
@@ -387,6 +388,12 @@ func (p *Panel) text(s string) string {
 var technologies = map[string]string{"wordpress": "WordPress", "laravel": "Laravel", "php": "PHP", "node": "Node.js", "python": "Python", "java": "Java", "dotnet": ".NET"}
 
 var polish = map[string]string{
+	"How it went": "Jak to było",
+
+	"Download as a picture": "Pobierz jako obrazek",
+
+	"The picture names no address and no place of your site, so you can show it to others. Times are UTC.": "Na obrazku nie ma adresów IP ani miejsc z Twojej strony, więc możesz go pokazać innym. Godziny są w UTC.",
+
 	"What reaches Cloudflare first can be stopped there, before it costs your server anything.": "To, co najpierw trafia do Cloudflare, można zatrzymać już tam, zanim obciąży Twój serwer.",
 
 	"Connect your account": "Połącz swoje konto",

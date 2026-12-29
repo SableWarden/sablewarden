@@ -143,3 +143,27 @@ func TestForecastNeedsConsent(t *testing.T) {
 		t.Error("the AI blocked somebody")
 	}
 }
+
+func TestStoryOfAnAttack(t *testing.T) {
+	p, _, s, c := setup(t)
+	recordAttack(p)
+	for i := range 3 * maxHistory { // later noise
+		p.Record(detect.Event{Time: time.Now(), Client: user, Signal: detect.SigErrors, Path: fmt.Sprint("/", i)})
+	}
+	other := "192.0.2.50"
+	p.Record(detect.Event{Time: time.Now(), Client: other, Level: "low", Signal: detect.SigDecoy, Path: "/.env"})
+	picture := s.URL + "/story.png?client="
+	if body := get(t, c, picture+taker); strings.Contains(body, "PNG") {
+		t.Fatal("shown without signing in")
+	}
+	post(t, c, s.URL+"/login", "password", pass)
+	if body := get(t, c, picture+taker); !strings.HasPrefix(body, "\x89PNG") {
+		t.Fatal("no picture")
+	}
+	if body := get(t, c, s.URL+"/attack?client="+user); !strings.Contains(body, "Użył hasła, które podłożyliśmy") || !strings.Contains(body, "Otworzył /.env") {
+		t.Error(body)
+	}
+	if strings.HasPrefix(get(t, c, picture+other), "\x89PNG") || strings.Contains(get(t, c, s.URL+"/attack?client="+other), "Jak to było") {
+		t.Error("a story without proof")
+	}
+}
