@@ -12,6 +12,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -146,9 +147,19 @@ const (
 	jsons = "application/json"
 )
 
+// quoted reports whether a parameter holds a sign that ends a text in SQL.
+func quoted(q url.Values) bool {
+	for _, values := range q {
+		if strings.ContainsAny(strings.Join(values, ""), "'\"\\") {
+			return true
+		}
+	}
+	return false
+}
+
 func (o *Office) page(r *http.Request, v netip.Addr) (kind string, status int, text string) {
 	// A database error looks like a way in, and here it leads nowhere.
-	if strings.ContainsAny(r.URL.Query().Encode(), "'\"\\") || strings.Contains(r.URL.RawQuery, "%27") || strings.Contains(r.URL.RawQuery, "%22") {
+	if quoted(r.URL.Query()) {
 		return html, 500, "<h1>Database error</h1><p>SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''' at line 1</p>\n"
 	}
 	id, one := number(r, "id")

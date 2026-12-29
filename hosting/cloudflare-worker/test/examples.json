@@ -3081,6 +3081,90 @@
 		}
 	],
 	"visits": {
+		"back office": [
+			{
+				"after": 0,
+				"do": "canary",
+				"path": "/panel/",
+				"method": "GET",
+				"kind": "api_key",
+				"origin": "203.0.113.9",
+				"proof": true,
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "planted_credential_used",
+						"detail": "used a planted api_key",
+						"signals": [
+							"planted_credential_used"
+						],
+						"method": "GET",
+						"path": "/panel/"
+					}
+				],
+				"evidence": "planted_credential_used"
+			},
+			{
+				"after": 1,
+				"do": "office",
+				"path": "/panel/",
+				"method": "GET",
+				"kind": "entered",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:01Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "false_back_office",
+						"detail": "entered",
+						"signals": [
+							"false_back_office",
+							"planted_credential_used"
+						],
+						"method": "GET",
+						"path": "/panel/"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 9,
+				"do": "office",
+				"path": "/panel/log",
+				"method": "GET",
+				"kind": "read 10 pages",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:10Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "false_back_office",
+						"detail": "read 10 pages",
+						"signals": [
+							"false_back_office",
+							"planted_credential_used"
+						],
+						"method": "GET",
+						"path": "/panel/log"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 1,
+				"do": "office",
+				"path": "/panel/log",
+				"method": "GET",
+				"kind": "read 10 pages",
+				"events": [],
+				"evidence": ""
+			}
+		],
 		"decoys": [
 			{
 				"after": 0,

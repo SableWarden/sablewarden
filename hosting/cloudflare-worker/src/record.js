@@ -85,6 +85,12 @@ export class Record {
 			"used a planted " + kind + (other ? " that was given to " + origin : ""), other ? { linked_to: origin } : {});
 	}
 
+	// office tells how long a visitor stays in the false back office. The planted credential
+	// that opened it already gave all points.
+	office(q, { kind }) {
+		this.add("false_back_office", 0, 0, kind, kind);
+	}
+
 	disguise(q) {
 		if (this.count(this.s.hour.agents, q.ua, 5)) this.add("changing_user_agent", 20, 0, "", "5 or more user agents asked for missing pages or decoys in an hour");
 	}
