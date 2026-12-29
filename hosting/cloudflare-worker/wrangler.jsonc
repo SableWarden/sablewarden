@@ -17,6 +17,7 @@
 	// "services": [{ "binding": "APP", "service": "name-of-your-worker" }],
 
 	"vars": {
+		"TRAP": "off", // "on" turns on BLOCKING, OFFICE and GAPS together
 		"BLOCKING": "off", // "on" blocks proven attackers for a short time
 		"BLOCK_MINUTES": "15",
 		"IGNORE": "", // addresses that are never checked, such as "203.0.113.7 198.51.100.0/24"

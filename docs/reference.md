@@ -207,6 +207,10 @@ sablewarden test-ai
 
 ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
 
+### The whole trap
+
+`-trap` or `SABLEWARDEN_TRAP=true` turns on three things that work best together: `-gaps` puts a door where your site has none, `-office` lets the planted password open it, and `-block` closes your real site to whoever used it. Beside a web server (`-beside`) it leaves out `-gaps`, which cannot work there.
+
 ### A false back office
 
 `-office` lets planted passwords open the decoy panel. Behind it is a back office with invented customers, orders and exports that costs an AI agent time and tokens, while the real site can stay closed for it. Nobody gets in without a stolen credential. [How it works and what to think about first](office.md).

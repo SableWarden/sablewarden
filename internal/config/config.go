@@ -35,6 +35,7 @@ type Config struct {
 	Slow           bool       `json:"slow"`    // answer suspicious visitors who ask too fast with 429
 	Trail          bool       `json:"trail"`   // name the decoy panel in robots.txt
 	Gaps           bool       `json:"gaps"`    // decoys where the application has nothing
+	Trap           bool       `json:"trap"`    // blocking, office and gaps in one word
 	ECSLog         bool       `json:"ecs_log"` // also write findings for a SIEM
 	Panel          string     `json:"panel"`
 	AI             AI         `json:"ai"`
@@ -153,7 +154,7 @@ func Load(file string) (Config, error) {
 			*dst = v
 		}
 	}
-	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_OFFICE": &c.Office, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_GAPS": &c.Gaps, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
+	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_OFFICE": &c.Office, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_GAPS": &c.Gaps, "SABLEWARDEN_TRAP": &c.Trap, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
 		if v := os.Getenv(name); v != "" {
 			on, err := strconv.ParseBool(v)
 			if err != nil {
@@ -202,6 +203,11 @@ func (c *Config) Validate() error {
 			return errors.New("shadow must be a separate copy with false data, not the application itself")
 		}
 		c.Blocking.Enabled = true // it replaces the page for blocked visitors
+	}
+	if c.Trap {
+		c.Blocking.Enabled, c.Office = true, true
+		// Beside the site nothing can be put in the place of its answers.
+		c.Gaps = c.Gaps || !c.Beside
 	}
 	if c.Beside {
 		if c.Slow || c.Trail || c.Gaps || c.JunkMail.Mode != "off" {
