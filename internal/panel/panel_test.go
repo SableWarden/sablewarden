@@ -172,7 +172,7 @@ func TestGuessingThePasswordIsSlow(t *testing.T) {
 
 func TestTheCookieIsSecureBehindHTTPS(t *testing.T) {
 	p, _, _, _ := setup(t)
-	for proto, want := range map[string]bool{"https": true, "http": false, "": false} {
+	for proto, want := range map[string]bool{"https": true, "HTTPS": true, "http": false, "": false} {
 		r := httptest.NewRequest("POST", "/login", strings.NewReader("password="+pass))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		r.Header.Set("X-Forwarded-Proto", proto)

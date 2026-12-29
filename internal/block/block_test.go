@@ -46,6 +46,7 @@ func TestBlockEndsByItself(t *testing.T) {
 	*now = now.Add(5 * time.Minute)
 	l.Enforce(ev("198.51.100.1")) // must not extend or repeat
 	*now = now.Add(10 * time.Minute)
+	l.Flush() // the audit log is written later
 	if l.Check(ip("198.51.100.1")) != 0 || len(*acts) != 1 {
 		t.Fatal("block did not end", *acts)
 	}
@@ -201,6 +202,7 @@ func TestSearchEngineIsLetThrough(t *testing.T) {
 		}
 		time.Sleep(time.Millisecond)
 	}
+	l.Flush()
 	if l.Check(ip("198.51.100.1")) != 0 || l.Check(ip("198.51.100.2")) == 0 {
 		t.Fatal(*acts)
 	}
