@@ -7,6 +7,7 @@ import { read } from "./config.js";
 import data from "./data.js";
 import { randomPanelPath } from "./decoy.js";
 import { isLocal, isV4, network, parse, range, touches } from "./ip.js";
+import { count } from "./office.js";
 import { Record } from "./record.js";
 
 const hour = 3600e3;
@@ -72,6 +73,16 @@ export class Site extends DurableObject {
 		const { high, other } = (await this.ctx.storage.get("findings")) ?? { high: [], other: [] };
 		const fresh = (e) => Date.now() - Date.parse(e.time) < 7 * day;
 		return { high: high.filter(fresh), other: other.filter(fresh) };
+	}
+
+	// stay counts a page of the false back office and returns how much this visitor has read
+	// today, or null when there is nothing left to give. Without bytes it only asks.
+	async stay(client, bytes) {
+		this.office ??= (await this.ctx.storage.get("office")) ?? {};
+		const read = count(this.office, client, bytes, Date.now());
+		// A restart may forget a few pages, that is cheaper than writing each one down.
+		if (read && bytes > 0 && (read.pages === 1 || this.office.all % 10 === 0)) await this.ctx.storage.put("office", this.office);
+		return read;
 	}
 
 	async overview() {

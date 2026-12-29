@@ -13,6 +13,7 @@ Does your app run on Cloudflare Workers, or do you have no Linux server for Sabl
 | Decoys and planted passwords | yes | yes |
 | Attack tools, SQL injection and other attacks | yes | yes |
 | Blocking of proven attackers | yes | yes |
+| A false back office for thieves | yes | [yes](#a-false-back-office) |
 | Alerts to Discord, Telegram or a webhook | yes | yes |
 | Panel and reports | yes | [a page with the last findings](#see-the-findings), no reports yet |
 | Password guessing, search for hidden pages | yes | not yet |
@@ -99,6 +100,14 @@ With a wrong key your own app answers, so a stranger does not learn that the pag
 * **Did somebody else see it?** Save a new key with the same command. The old address stops working.
 * The page keeps the last 50 serious findings and the last 50 others, for up to 7 days.
 
+## A false back office
+
+With `"OFFICE": "on"` the planted passwords work: whoever signs in to the fake panel with one gets into a back office where everything is invented. An AI agent pays for every page that it reads there. With `BLOCKING` on, your real site is closed for the thief while the office stays open. [What is inside and what to think about first](office.md)
+
+* **It uses your daily limit.** Every page is one request to the Worker and one or two to its memory. So one visitor gets at most 5,000 pages a day and all together 20,000, a fifth of the free plan. Then they see the form for signing in again.
+* **You hear about it** in the logs and on [the page with findings](#see-the-findings): when somebody enters, and after 10, 100 and 1,000 pages. Alerts tell you about the stolen password once an hour.
+* It was tested in the engine of Cloudflare with scripts, not yet with a real AI agent.
+
 ## Settings
 
 They are in `wrangler.jsonc`, under `vars`. Deploy again after a change.
@@ -111,6 +120,7 @@ They are in `wrangler.jsonc`, under `vars`. Deploy again after a change.
 | `DECOYS` | More decoys: `/dump.sql`, `/openapi.json`, `/docker-compose.yml` and [others from the list](../internal/decoy/catalog.go) |
 | `DISABLED_DECOYS` | Decoys to turn off, when your app really uses that path |
 | `PANEL_PATH` | Path of the fake panel. When empty, every installation draws its own |
+| `OFFICE` | `on` lets planted passwords open [a false back office](#a-false-back-office) |
 | `ALERT_LEVEL` | `low`, `medium` or `high` |
 | `LANGUAGE` | Language of the alerts, `en` or `pl` |
 

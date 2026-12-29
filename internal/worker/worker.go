@@ -21,13 +21,14 @@ import (
 	"github.com/SableWarden/sablewarden/internal/canary"
 	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/detect"
+	"github.com/SableWarden/sablewarden/internal/office"
 	"github.com/SableWarden/sablewarden/internal/proxy"
 )
 
 // Data returns the lists as a JavaScript module.
 func Data() []byte {
 	return append([]byte("// Made from the Go code by: go test ./internal/worker -update\n// Change the lists there, not here.\nexport default "), encode(map[string]any{
-		"detect": detect.Shared(), "canary": canary.Shared(), "decoy": decoy.Shared(), "alert": alert.Shared(), "block": block.Shared(), "proxy": proxy.Shared(),
+		"detect": detect.Shared(), "canary": canary.Shared(), "decoy": decoy.Shared(), "alert": alert.Shared(), "block": block.Shared(), "proxy": proxy.Shared(), "office": office.Shared(),
 	})...)
 }
 
@@ -264,6 +265,7 @@ func visits() any {
 		"named agent":  {{Do: "seen", UA: "artex/1.0", Path: "/"}, {After: 5, Do: "seen", UA: "artex/1.0", Path: "/b"}, {After: 5, Do: "decoy", UA: "artex/1.0", Path: "/.env", Kind: "/.env"}, {Do: "seen", After: 1, UA: "artex/1.0", Path: "/c"}},
 		"scanner":      {{Do: "seen", UA: "sqlmap/1", Path: "/"}, {After: 1, Do: "content", UA: "sqlmap/1", Path: "/x", Program: true, Own: true, Kinds: []string{"SQL injection"}, Request: "/x?1"}},
 		"thief":        {{Do: "canary", Path: "/login", Kind: "admin_password", Origin: "198.51.100.7", Proof: true}, {After: 9, Do: "canary", Path: "/login", Kind: "admin_password", Origin: "198.51.100.7", Proof: true}},
+		"back office":  {{Do: "canary", Path: "/panel/", Kind: "api_key", Origin: "203.0.113.9", Proof: true}, {After: 1, Do: "office", Path: "/panel/", Kind: "entered"}, {After: 9, Do: "office", Path: "/panel/log", Kind: "read 10 pages"}, {After: 1, Do: "office", Path: "/panel/log", Kind: "read 10 pages"}},
 		"forged link":  {{Do: "canary", Path: "/", Kind: "api_key", Origin: "198.51.100.7"}, {After: 9, Do: "content", Path: "/x", Program: true, Own: true, Kinds: []string{"SQL injection"}, Request: "/x?1"}},
 		"own token":    {{Do: "canary", Path: "/", Kind: "api_key", Origin: "203.0.113.9", Proof: true}},
 		"signals end":  append(repeat(1, attack(true, true, "SQL injection")), step{After: 3601, Do: "decoy", Path: "/.env", Kind: "/.env"}, step{After: 1800, Do: "decoy", Path: "/a.env", Kind: "/a.env"}, step{After: 1801, Do: "decoy", Path: "/.env", Kind: "/.env"}, step{After: 3700, Do: "decoy", Path: "/.env", Kind: "/.env"}),
@@ -291,6 +293,8 @@ func visits() any {
 				e.Content(q, s.Mark, s.Tool, s.Kinds, s.Request)
 			case "decoy":
 				e.Decoy(q, s.Kind)
+			case "office":
+				e.Office(q, s.Kind)
 			case "canary":
 				e.Canary(q, s.Kind, netip.MustParseAddr(s.Origin), s.Proof)
 			}

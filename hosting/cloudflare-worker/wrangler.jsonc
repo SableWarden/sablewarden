@@ -23,6 +23,7 @@
 		"DECOYS": "", // more decoys from the catalog, such as "/dump.sql"
 		"DISABLED_DECOYS": "", // decoys whose path your application really uses
 		"PANEL_PATH": "", // path of the fake panel, empty for a random one
+		"OFFICE": "off", // "on" lets planted passwords open a false back office
 		"ALERT_LEVEL": "high",
 		"LANGUAGE": "en" // or "pl"
 	},

@@ -135,8 +135,25 @@ func TestStrangeInput(t *testing.T) {
 			t.Errorf("%s: %d bytes", a, w.Body.Len())
 		}
 	}
-	if w := r.get(t, "GET", "customers?id=1%27"); w.Code != 500 || !strings.Contains(w.Body.String(), "SQL syntax") {
-		t.Error("a quote gives no database error")
+	for _, a := range []string{"customers?id=1%27", "customers?id=1'", "orders?id=1%5C"} {
+		if w := r.get(t, "GET", a); w.Code != 500 || !strings.Contains(w.Body.String(), "SQL syntax") {
+			t.Errorf("%s gives no database error", a)
+		}
+	}
+}
+
+func TestPagesStayTheSameOnTheNextDay(t *testing.T) {
+	r := newRig(t)
+	pages := []string{"customers?id=5", "customers?page=3", "orders?id=77", "tickets?id=2050", "api?resource=accounts"}
+	was := map[string]string{}
+	for _, a := range pages {
+		was[a] = r.get(t, "GET", a).Body.String()
+	}
+	r.at = r.at.Add(48 * time.Hour)
+	for _, a := range pages {
+		if r.get(t, "GET", a).Body.String() != was[a] {
+			t.Errorf("%s changed", a)
+		}
 	}
 }
 

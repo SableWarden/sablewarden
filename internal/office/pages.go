@@ -106,7 +106,7 @@ func (o *Office) customer(id int) (string, int, string) {
 	for no := id; no <= o.ordersTotal(); no += total {
 		fmt.Fprintf(&b, `<li><a href="%s/orders?id=%d">%d</a>, %s</li>`, o.path, no, no, o.orderTime(no))
 	}
-	t := 1 + d.IntN(o.newestTicket())
+	t := 1 + d.IntN(firstTickets) // it was there from the start, so the page never changes
 	fmt.Fprintf(&b, "</ul>\n<h2>Notes</h2><p>%s See <a href=\"%s/tickets?id=%d\">ticket %d</a>.</p>\n", pick(d, []string{"Asked twice about the old password.", "Uses the API with a key of their own.", "Was moved from the old system, the hash was copied as it is.", "Wants the contract by post.", "Has access for two more people."}), o.path, t, t)
 	return o.wrap(fmt.Sprintf("Customer %d", id), b.String())
 }
@@ -139,7 +139,9 @@ func (o *Office) order(id int) (string, int, string) {
 `, pick(d, goods), o.path, c, o.person(c).Name, amount, state, d.Uint32(), d.IntN(65536), d.IntN(10000), o.path, id))
 }
 
-func (o *Office) newestTicket() int { return 2100 + int(o.now().Sub(start)/(5*time.Hour)) }
+const firstTickets = 2100
+
+func (o *Office) newestTicket() int { return firstTickets + int(o.now().Sub(start)/(5*time.Hour)) }
 
 func (o *Office) tickets(n int) (string, int, string) {
 	total := o.newestTicket()
@@ -161,7 +163,7 @@ func (o *Office) ticket(id int) (string, int, string) {
 	d := o.dice("ticket", id)
 	title := pick(d, topics)
 	link := func(to, name string) string { return `<a href="` + o.path + "/" + to + `">` + name + "</a>" }
-	other, customer, job, line := 1+d.IntN(total), 1+d.IntN(o.customersTotal()), o.oldJob(d.IntN(oldJobs)), 1+d.IntN(500)
+	other, customer, job, line := 1+d.IntN(id), 1+d.IntN(o.customersTotal()), o.oldJob(d.IntN(oldJobs)), 1+d.IntN(500)
 	says := []string{
 		"This looks like " + link(fmt.Sprintf("tickets?id=%d", other), fmt.Sprintf("ticket %d", other)) + ", the answer there helped.",
 		"I can see it with " + link(fmt.Sprintf("customers?id=%d", customer), fmt.Sprintf("customer %d", customer)) + " too, so it is not only one account.",
@@ -175,7 +177,7 @@ func (o *Office) ticket(id int) (string, int, string) {
 		"I made a new export because the first one stopped, it takes a few minutes.",
 	}
 	var b strings.Builder
-	at := start.Add(-time.Duration(2100-id) * 5 * time.Hour)
+	at := start.Add(-time.Duration(firstTickets-id) * 5 * time.Hour)
 	for _, i := range d.Perm(len(says))[:3+d.IntN(5)] {
 		at = at.Add(time.Duration(10+d.IntN(900)) * time.Minute)
 		if at.After(o.now()) {
@@ -258,7 +260,7 @@ func (o *Office) log(n int) (string, int, string) {
 	var b strings.Builder
 	for i := newest - (n-1)*lines; i > max(0, newest-n*lines); i-- {
 		d := o.dice("log", i)
-		c, t := 1+d.IntN(o.customersTotal()), 1+d.IntN(o.newestTicket())
+		c, t := 1+d.IntN(o.customersTotal()), 1+d.IntN(firstTickets)
 		fmt.Fprintf(&b, "%s 10.%d.%d.%d %s\n", start.AddDate(-1, 0, 0).Add(time.Duration(i)*apart).Format("2006-01-02T15:04:05Z"), d.IntN(4), d.IntN(256), 1+d.IntN(254), pick(d, []string{
 			fmt.Sprintf("customers read id=%d user=support", c),
 			fmt.Sprintf("customers changed id=%d user=billing field=address", c),

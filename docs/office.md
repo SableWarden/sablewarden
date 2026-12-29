@@ -8,7 +8,7 @@ SableWarden plants false passwords. With `-office` they work: whoever signs in t
 sablewarden run -upstream http://127.0.0.1:3000 -office
 ```
 
-It also works [beside nginx](beside.md), and as `SABLEWARDEN_OFFICE=true` or `"office": true`. It is off by default. The version for Cloudflare Workers does not have it yet.
+It also works [beside nginx](beside.md), and as `SABLEWARDEN_OFFICE=true` or `"office": true`. It is off by default. The version for [Cloudflare Workers](cloudflare-workers.md#a-false-back-office) has it too, with limits of its own.
 
 ## What it is good for
 

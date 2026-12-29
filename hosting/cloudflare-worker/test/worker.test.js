@@ -139,7 +139,7 @@ test("a stolen password blocks the thief and the address that took it", async ()
 
 test("a planted password in the fake panel blocks too", async () => {
 	const stolen = secretIn(await (await ask("/.env", "203.0.113.23")).text());
-	await ask("/staff/old-panel", "203.0.113.23", { method: "POST", body: "password=" + stolen });
+	assert.equal((await ask("/staff/old-panel", "203.0.113.23", { method: "POST", body: "password=" + stolen })).status, 401); // OFFICE is off
 	assert.equal((await ask("/", "203.0.113.23")).status, 403);
 });
 
@@ -233,6 +233,48 @@ test("without BLOCKING nobody is stopped, and wrong settings do no harm", async 
 		assert.equal((await (await ask("/.sablewarden/too-short", "203.0.113.41", {}, calm)).json()).path, "/.sablewarden/too-short");
 	} finally {
 		await calm.close();
+	}
+});
+
+test("a planted password opens the false back office, and the site stays closed", async () => {
+	const rich = await start({ BLOCKING: "on", OFFICE: "on", PANEL_PATH: "/staff/old-panel", DNS_URL: new URL("/dns", outside.url).href });
+	try {
+		const panel = "/staff/old-panel";
+		const thief = "203.0.113.70";
+		const go = (path, init) => ask(path, thief, init, rich);
+		assert.match(await (await go(panel)).text(), /password/);
+		assert.equal((await go(panel, { method: "POST", body: "username=admin&password=admin" })).status, 401);
+		assert.equal((await go("/")).status, 200);
+
+		const stolen = secretIn(await (await go("/.env")).text());
+		const entry = await go(panel + "/login", { method: "POST", body: "username=admin&password=" + stolen });
+		assert.equal(entry.status, 302);
+		assert.equal(entry.headers.get("Location"), panel + "/");
+		const headers = { Cookie: entry.headers.get("Set-Cookie").split(";")[0] };
+		assert.equal((await go("/")).status, 403);
+		for (let i = 1; i <= 11; i++) {
+			const r = await go(`${panel}/customers?page=${i}`, { headers });
+			assert.equal(r.status, 200);
+			assert.match(await r.text(), new RegExp(`Page ${i} of `));
+		}
+		assert.equal((await go(panel + "/customers?id=1%27", { headers })).status, 500);
+		assert.equal((await go(panel + "/exports", { method: "POST", headers, body: "content=accounts" })).status, 200);
+		assert.equal((await (await go(panel, { method: "HEAD", headers })).text()), "");
+		assert.equal((await go("/", { headers })).status, 403);
+
+		// The key from the settings names the visitor who read it, also when another one uses it.
+		const key = /name="key" value="(\w+)"/.exec(await (await go(panel + "/settings", { headers })).text())[1];
+		const other = await ask(panel + "/api?resource=accounts", "203.0.113.71", { headers: { "X-Api-Key": key } }, rich);
+		assert.equal((await other.json()).accounts.length, 40);
+
+		await eventually(async () => {
+			const events = rich.getLogs().map((l) => l.message).filter((m) => m.startsWith("{")).map((m) => JSON.parse(m));
+			const told = events.filter((e) => e.client === thief && e.signal === "false_back_office").map((e) => [e.level, e.detail.split(",")[0]]);
+			assert.deepEqual(told, [["high", "entered the false back office with a planted credential"], ["high", "read 10 pages of the false back office"]]);
+			assert.ok(events.some((e) => e.client === "203.0.113.71" && e.linked_to === thief));
+		});
+	} finally {
+		await rich.close();
 	}
 });
 
