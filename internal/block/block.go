@@ -27,7 +27,8 @@ const (
 	// MaxManual is the longest block a person can set.
 	MaxManual     = 7 * 24 * time.Hour
 	maxExceptions = 1000
-	maxActions    = 1000 // of the audit log that wait for a slow disk
+	personWaits   = 2 * time.Second // for the disk, then the panel goes on
+	maxActions    = 1000            // of the audit log that wait for a slow disk
 )
 
 // Block is one blocked visitor.
@@ -245,7 +246,7 @@ func (l *List) Add(c netip.Addr, d time.Duration) error {
 	if d < time.Minute || d > MaxManual {
 		return errors.New("a block must last from one minute to seven days")
 	}
-	defer l.Flush() // a person waits until it is stored
+	defer l.Flush(personWaits)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
@@ -270,7 +271,7 @@ func (l *List) set(c netip.Addr, reason, by string, now time.Time, d time.Durati
 // Undo removes a block and keeps the address exempt for a day, so that it does not
 // return at once.
 func (l *List) Undo(c netip.Addr) {
-	defer l.Flush() // a person waits until it is stored
+	defer l.Flush(personWaits)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.purge(l.now())
@@ -282,7 +283,7 @@ func (l *List) Undo(c netip.Addr) {
 
 // UndoAll removes every block.
 func (l *List) UndoAll() {
-	defer l.Flush() // a person waits until it is stored
+	defer l.Flush(personWaits)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.purge(l.now())
@@ -315,7 +316,7 @@ func (l *List) Except(p netip.Prefix, d time.Duration) error {
 	if p.Addr().Is6() && p.Bits() > 64 { // visitors are known only by their /64
 		p = netip.PrefixFrom(p.Addr(), 64).Masked()
 	}
-	defer l.Flush() // a person waits until it is stored
+	defer l.Flush(personWaits)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.purge(l.now())
@@ -351,7 +352,7 @@ func (l *List) Except(p netip.Prefix, d time.Duration) error {
 
 // Unexcept removes an exception.
 func (l *List) Unexcept(p netip.Prefix) {
-	defer l.Flush() // a person waits until it is stored
+	defer l.Flush(personWaits)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	kept := l.exceptions[:0:0]
@@ -472,22 +473,38 @@ func (l *List) wake() {
 	}
 	l.writing = true
 	go func() {
-		for l.write() {
+		for l.write(true) {
 		}
 	}()
 }
 
-// Flush returns when everything up to now is on the disk.
-func (l *List) Flush() { l.write() }
+// Flush waits until everything up to now is on the disk, but no longer than limit. It
+// reports whether that worked.
+func (l *List) Flush(limit time.Duration) bool {
+	done := make(chan struct{})
+	go func() {
+		l.write(false)
+		close(done)
+	}()
+	select {
+	case <-done:
+		return true
+	case <-time.After(limit):
+		l.opt.Log.Warn("the disk is slow, blocks and exceptions are not stored yet")
+		return false
+	}
+}
 
-// write brings the disk up to date once. It reports false when there was nothing to do,
-// and the next change then starts a new writer.
-func (l *List) write() bool {
+// write brings the disk up to date once. It reports false when there was nothing to do.
+// The writer started by wake then ends, and the next change starts a new one.
+func (l *List) write(woken bool) bool {
 	l.disk.Lock()
 	defer l.disk.Unlock()
 	l.mu.Lock()
 	if !l.changed && len(l.actions) == 0 {
-		l.writing = false
+		if woken {
+			l.writing = false
+		}
 		l.mu.Unlock()
 		return false
 	}

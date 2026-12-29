@@ -183,7 +183,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	defer blocks.Flush()
+	defer blocks.Flush(5 * time.Second)
 	pass, err := panel.LoadPassword(cfg.DataDir)
 	if err != nil {
 		return err
