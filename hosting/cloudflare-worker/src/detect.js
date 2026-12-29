@@ -138,10 +138,11 @@ export function places(request, url, program) {
 		else forgeable += "\n" + v;
 	}
 	const login = request.headers.get("Authorization") ?? "";
-	if (login.startsWith("Basic ")) {
+	if (/^basic /i.test(login)) { // servers accept the word in any case
 		try {
-			if (program) secrets += "\n" + atob(login.slice(6));
-			else forgeable += "\n" + atob(login.slice(6));
+			const pair = atob(login.slice(6).trim());
+			if (program) secrets += "\n" + pair;
+			else forgeable += "\n" + pair;
 		} catch {} // not base64, so there is nothing to read
 	}
 	return { forgeable, secrets };
