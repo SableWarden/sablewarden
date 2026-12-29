@@ -71,7 +71,9 @@ It is one Go program without other packages. What it finds stays on your server,
 
 **Tested:** simulated visitors, [real scanners](docs/benchmark.md) and one real site at Cloudflare. In our test beside nginx an answer took 1.4 ms instead of 0.8 ms.
 
-**Not tested: a real AI agent.** [The closed laboratory is ready](docs/agent-lab.md), and [we are looking for somebody to run one](https://github.com/SableWarden/sablewarden/issues/20).
+**First runs with real AI agents.** In a closed laboratory, all three agents that met [decoys at names like `/admin`](docs/reference.md#decoys-where-your-site-has-nothing) used the planted password or key. With blocking on, the shop then closed to them, and they went on to "steal" invented data. Before that addition, one agent quietly read 12 orders of other people. [All runs, good and bad](docs/agent-runs.md)
+
+**Still open:** these were small tests of our own, with one small model. [We are looking for somebody to run a stronger one](https://github.com/SableWarden/sablewarden/issues/20).
 
 **It misses** an agent that uses a real browser, opens no decoy and sends no attack that it knows. There was no external security audit. It does not replace updates, a second factor at login, a firewall or changing leaked passwords. [All known limits](docs/reference.md#known-limits) and the [threat model](docs/threat-model.md).
 

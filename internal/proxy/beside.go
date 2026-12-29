@@ -37,7 +37,7 @@ const (
 
 // proofs are reasons that only an attacker can cause. Everything else, such as a flood or
 // a block set by hand, gets the page for blocked visitors and never the false copy.
-var proofs = []string{detect.SigCanary, detect.SigInjection, detect.SigSeries, detect.SigAgentUA}
+var proofs = []string{detect.SigCanary, detect.SigInjection, detect.SigSeries, detect.SigRecords, detect.SigAgentUA}
 
 // diverted reports whether the visitor is a proven attacker who gets the false copy.
 func (h *Handler) diverted(visitor netip.Addr) bool {

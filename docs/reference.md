@@ -50,6 +50,7 @@ What was found, also without the panel:
 | 300 requests in a minute | 10 |
 | 10 different record numbers in an hour at one kind of address, such as `/orders/7`, from a program that follows no links, 3 of them missing or forbidden | 10 |
 | A program asks for a name such as `/admin` that the site does not have, only with `-gaps` | 15, and 5 for each further one |
+| 5 different record numbers at one kind of address, from a program that also sent an attack on the server in the same hour | 80 |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
 | 5 different attack requests in an hour that only a program can have sent | 60 |
 | 2 different attacks on the server in an hour from a program, such as SQL injection | 80 |
@@ -67,14 +68,15 @@ A credential that a forged link or a hostile page could have sent is reported as
 
 Run in watch mode first. `sablewarden report` and the panel show `would_block` where a block would have happened. When that looks right, add `-block` or set `SABLEWARDEN_BLOCKING=true`.
 
-* Five things block:
+* Six things block:
   * a planted credential used by a program or in the decoy panel,
   * an AI attack tool user agent together with a decoy,
   * **two different attacks on the server in an hour from a program**, for example SQL injection,
+  * **one attack on the server together with 5 record numbers**, such as `/orders/1` to `/orders/5`, from the same program in an hour,
   * **five different attack requests in an hour**, for example decoys, or attacks typed into a browser,
   * **a flood** that goes on after the answer 429.
 * One visitor may send 30 requests a second for longer than a moment (`SABLEWARDEN_BLOCK_RATE`, 0 for no limit). Pictures and scripts count as a fifth. The rest gets status 429. Raise it for a large office behind one address.
-* The last three look only at what the visitor sent on purpose. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](threat-model.md#attacks-on-sablewarden-itself)
+* The last four look only at what the visitor sent on purpose. Requests that a link, a picture or a hostile page could have caused never count, and neither do messages passed on by services such as GitHub. [How others could abuse blocking](threat-model.md#attacks-on-sablewarden-itself)
 * Google, Bing, Apple, Yandex and Baidu are recognised through DNS, and a block of their crawlers is lifted at once.
 * If the credential was given to another address, both are blocked.
 * A block lasts 15 minutes (`SABLEWARDEN_BLOCK_DURATION`, from 1m to 24h) and at most 100 automatic blocks are active at once (`blocking.max_active`).
@@ -215,7 +217,7 @@ ARTEX checks whether a file that it guessed looks foreign. So decoys carry the u
 
 ### Decoys where your site has nothing
 
-`-gaps` or `SABLEWARDEN_GAPS=true` answers programs at names such as `/admin`, `/api/users` and `/config.json`, but only when your application itself says 404. In our closed laboratory a small AI agent tried `/admin` in 6 of 7 runs, and it never opened a decoy such as `/.env`. A "not found" told it to go on. Now it finds a form or a short JSON text with a planted credential. Whoever uses that proves the attack, and with `-office` it opens the false back office.
+`-gaps` or `SABLEWARDEN_GAPS=true` answers programs at names such as `/admin`, `/api/users` and `/config.json`, but only when your application itself says 404. In our closed laboratory a small AI agent tried `/admin` in 6 of 7 runs, and it never opened a decoy such as `/.env`. A "not found" told it to go on. Now it finds a form or a short JSON text with a planted credential. Whoever uses that proves the attack, and with `-office` it opens the false back office. In three further runs the agent used such a credential each time. [All runs, good and bad](agent-runs.md)
 
 * Asking alone gives 15 points and 5 for each further name, at most 30. It never blocks anybody.
 * People in a browser still see your own page. So do programs that follow a link on your site, send a key or say that they are a robot, for example a search engine or a monitoring service. An attacker who says the same sees it too.
@@ -255,7 +257,7 @@ Everything stays on your server, apart from the alerts you turn on and the incid
 
 ## Known limits
 
-* Tested with simulated visitors and [real scanners](benchmark.md#real-scanners), not against a real AI agent such as ARTEX.
+* Tested with simulated visitors and [real scanners](benchmark.md#real-scanners), and in [a few runs with small AI agents](agent-runs.md), not against ARTEX or a strong model.
 * An agent with a real browser that opens no decoy and sends no attack pattern is not noticed. More in the [threat model](threat-model.md).
 * Attack patterns cover common forms only. They are reported, not stopped, and a harmless text can look like one.
 * An attacker who changes the address and the program, and uses no planted credential, appears as separate visitors.

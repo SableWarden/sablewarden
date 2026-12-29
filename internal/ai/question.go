@@ -36,6 +36,7 @@ What the signals mean:
 - api_description_search, pauses_to_think: read files that describe the site, or worked in steps with pauses, like an AI agent. Search engines can look similar.
 - decoy_in_a_gap: a program asked for a name such as /admin that the site does not have, and got a decoy. Attack agents do it, and so do curious scripts. Weak alone.
 - guesses_record_numbers: a program tried many record numbers, such as /orders/7, and some did not exist. It may be reading the records of other people. Honest programs can do it too.
+- reads_records_after_attack: the same program sent an attack on the server and then tried many record numbers, such as /orders/7. It may already have read the records of other people. Strong evidence.
 - attack_series: a program sent several different attack requests, and no link or page could have caused them. Strong evidence of a scanner or an agent.
 - injection_attempt: a program sent at least two different attacks on the server, such as SQL injection or a command. It says nothing about success. Strong evidence of a scanner or an agent.
 - request_flood: a program kept sending far more requests than allowed. An attack on availability, a careless scanner or a broken program.

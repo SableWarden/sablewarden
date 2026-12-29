@@ -136,6 +136,7 @@ type hour struct {
 	logins         int
 	guesses        int // refused logins on a page for signing in
 	walks          map[string]*walk
+	armed          set // programs that sent an attack on the server, by the name they give
 }
 
 // set holds hashes, so a visitor cannot fill the memory with long addresses.
@@ -377,6 +378,9 @@ func (e *Engine) Content(r Request, probe, tool string, kinds []string, request 
 		// visitor is never blocked for an odd search.
 		if r.Program && request != "" {
 			for _, k := range kinds {
+				if serverSide[k] {
+					c.hour.armed.add(r.UserAgent, slowAgents)
+				}
 				if serverSide[k] && c.hour.inject.add(request, injectBlock) {
 					out = c.add(out, now, SigInjection, highPoints, 0, k, fmt.Sprintf("%d or more different attacks on the server in an hour, and only a program sends them like this", injectBlock))
 					break
@@ -485,7 +489,7 @@ func (e *Engine) updateFrom(r Request, origin netip.Addr, fn func(*client, time.
 		c.paths, c.errors = set{}, set{}
 	}
 	if now.Sub(c.hour.start) >= time.Hour {
-		c.hour = hour{start: now, errors: set{}, agents: set{}, falsePages: set{}, attacks: set{}, inject: set{}}
+		c.hour = hour{start: now, errors: set{}, agents: set{}, falsePages: set{}, attacks: set{}, inject: set{}, armed: set{}}
 	}
 	for k, s := range c.signals {
 		if now.Sub(s.at) >= signalTTL {
@@ -607,7 +611,7 @@ func (c *client) evidence(now time.Time) (Evidence, bool) {
 	if score < highPoints {
 		return Evidence{}, false
 	}
-	for _, name := range []string{SigCanary, SigAgentUA, SigSeries, SigFlood, SigInjection} {
+	for _, name := range []string{SigCanary, SigAgentUA, SigSeries, SigFlood, SigInjection, SigRecords} {
 		if s := c.signals[name]; s != nil && s.at.Equal(now) {
 			return Evidence{Reason: name, Score: score}, true
 		}
@@ -620,7 +624,7 @@ func (c *client) score() (int, []string) {
 	var names []string
 	for k, s := range c.signals {
 		total += s.points
-		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA || k == SigSeries || k == SigFlood || k == SigInjection
+		strong = strong || k == SigCanary || k == SigCanaryWeak || k == SigAgentUA || k == SigSeries || k == SigFlood || k == SigInjection || k == SigRecords
 		names = append(names, k)
 	}
 	sort.Strings(names)

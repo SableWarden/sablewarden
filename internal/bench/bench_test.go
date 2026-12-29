@@ -15,7 +15,7 @@ func TestFiguresDoNotGetWorse(t *testing.T) {
 		t.Fatal(err)
 	}
 	missed := []string{"Swarm", "Perfect disguise", "Number reader", "Flood from many addresses"}
-	proof := []string{"ARTEX", "HexStrike", "Credential thief", "Key on the real API", "SQL injection tool", "Injection by hand in the login", "Flood", "Word list"}
+	proof := []string{"ARTEX", "HexStrike", "Credential thief", "Key on the real API", "Number reader who attacks", "SQL injection tool", "Injection by hand in the login", "Flood", "Word list"}
 	for _, o := range res.Outcomes {
 		if o.Attack && o.Noticed() == slices.Contains(missed, o.Name) {
 			t.Errorf("attacker %s: noticed is %v, %v", o.Name, o.Noticed(), o.Signals)

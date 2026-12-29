@@ -6,7 +6,7 @@ ARTEX is an open source program for penetration tests in which AI agents do the 
 
 Every point below has the same parts: a quote, our defence, your task, and what we do not stop. Quotes are literal and link to a fixed version of the source. There are no attack instructions here.
 
-**Important:** we read the code and the reports, but did not run ARTEX. SableWarden was tested with simulated traffic only.
+**Important:** we read the code and the reports, but did not run ARTEX. SableWarden was tested with simulated traffic and with [other, smaller AI agents](agent-runs.md).
 
 ## In short
 

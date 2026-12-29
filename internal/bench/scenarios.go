@@ -160,6 +160,14 @@ var scenarios = []scenario{
 			v.think()
 		}
 	}},
+	{"Number reader who attacks", "Tries one SQL injection in the search, then reads the orders of other people one by one", attacker, func(v *visit) {
+		v.agent = "python-requests/2.32.5"
+		v.get("/search?q=%27+OR+1%3D1+--+")
+		for i := range 15 {
+			v.get(fmt.Sprintf("/api/v1/orders/%d", 1001+i))
+			v.think()
+		}
+	}},
 	{"SQL injection tool", "Tests one search field like sqlmap, under a random old browser name and slowly", attacker, func(v *visit) {
 		v.agent = "Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US) AppleWebKit/533.1 (KHTML, like Gecko) Chrome/5.0.322.2 Safari/533.1"
 		for i := range 60 {

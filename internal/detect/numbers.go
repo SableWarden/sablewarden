@@ -2,6 +2,7 @@ package detect
 
 import (
 	"fmt"
+	"hash/maphash"
 	"strings"
 	"time"
 )
@@ -10,9 +11,14 @@ import (
 // forgets to ask whose record it is gives all of them away, and no request looks wrong.
 const SigNumbers = "guesses_record_numbers"
 
+// SigRecords marks a program that attacked the server and also reads such records. An
+// honest program may do the second, but not together with the first.
+const SigRecords = "reads_records_after_attack"
+
 const (
 	numberTries  = 10 // different numbers at one kind of address in an hour
 	numberMissed = 3  // of them missing or forbidden, because an honest program knows its numbers
+	numberArmed  = 5  // different numbers after an attack
 	numberForms  = 8  // kinds of address that are followed for one visitor
 	numberLength = 18
 )
@@ -50,7 +56,7 @@ func number(s string) bool {
 }
 
 // guesses looks for numbers that a program tries without knowing them. It is a hint and
-// never a reason to block: some honest programs do the same.
+// never a reason to block: some honest programs do the same. Together with an attack it is.
 func (c *client) guesses(out []Event, now time.Time, r Request, form string, missing bool) []Event {
 	w := c.hour.walks[form]
 	if w == nil {
@@ -66,6 +72,9 @@ func (c *client) guesses(out []Event, now time.Time, r Request, form string, mis
 	many := w.tried.add(r.Path, numberTries)
 	if missing {
 		w.missed.add(r.Path, numberMissed)
+	}
+	if _, armed := c.hour.armed[maphash.String(seed, r.UserAgent)]; armed && len(w.tried) >= numberArmed {
+		out = c.add(out, now, SigRecords, highPoints, 0, "", fmt.Sprintf("sent an attack on the server and tried %d or more record numbers in the same hour", numberArmed))
 	}
 	if many && len(w.missed) >= numberMissed {
 		out = c.add(out, now, SigNumbers, 10, 0, "", fmt.Sprintf("tried %d or more record numbers in an hour, %d or more of them missing or forbidden", numberTries, numberMissed))
