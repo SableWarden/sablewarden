@@ -83,6 +83,7 @@ func New(cfg *config.Config, m *canary.Minter, d *decoy.Set, e *detect.Engine, b
 					if r.StatusCode == http.StatusNotFound {
 						h.decoys.Missed(q.Path)
 					}
+					h.safely(func() { h.fillGap(r, q) })
 					if !detect.Static(q.Path) {
 						h.look.learn(r)
 					}

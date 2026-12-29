@@ -49,6 +49,7 @@ What was found, also without the panel:
 | 40 different pages in a minute | 10 |
 | 300 requests in a minute | 10 |
 | 10 different record numbers in an hour at one kind of address, such as `/orders/7`, from a program that follows no links, 3 of them missing or forbidden | 10 |
+| A program asks for a name such as `/admin` that the site does not have, only with `-gaps` | 15, and 5 for each further one |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
 | 5 different attack requests in an hour that only a program can have sent | 60 |
 | 2 different attacks on the server in an hour from a program, such as SQL injection | 80 |
@@ -211,6 +212,16 @@ ARTEX checks whether a file that it guessed looks foreign. So decoys carry the u
 ### A trail to the decoy panel
 
 `-trail` or `SABLEWARDEN_TRAIL=true` adds the decoy panel to your `robots.txt` as a place that nobody should visit. Honest search engines stay away, people never see it, and attack agents read this file to find hidden places. If you have no `robots.txt`, SableWarden serves one with only this rule. It is off by default, because it changes a file of your site.
+
+### Decoys where your site has nothing
+
+`-gaps` or `SABLEWARDEN_GAPS=true` answers programs at names such as `/admin`, `/api/users` and `/config.json`, but only when your application itself says 404. In our closed laboratory a small AI agent tried `/admin` in 6 of 7 runs, and it never opened a decoy such as `/.env`. A "not found" told it to go on. Now it finds a form or a short JSON text with a planted credential. Whoever uses that proves the attack, and with `-office` it opens the false back office.
+
+* Asking alone gives 15 points and 5 for each further name, at most 30. It never blocks anybody.
+* People in a browser still see your own page. So do programs that follow a link on your site, send a key or say that they are a robot, for example a search engine or a monitoring service. An attacker who says the same sees it too.
+* A name that your application answers with anything but 404 is never touched. Some applications answer every address with the same page and status 200. This does nothing for them.
+* It is off by default, because it changes answers of your site. A program of yours that relies on a 404 at one of these names would get the decoy. Turn off single names with `disabled_decoys`.
+* It does not work with `-beside` or in the Cloudflare Workers version.
 
 ### Decoys that fit your site
 

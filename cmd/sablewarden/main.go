@@ -54,6 +54,7 @@ unless you turn on automatic blocking.
   sablewarden run -upstream URL -slow                 slow down suspicious visitors
   sablewarden run -upstream URL -office               planted passwords open a false back office
   sablewarden run -upstream URL -trail                lead agents from robots.txt to the decoy panel
+  sablewarden run -upstream URL -gaps                 decoys at /admin and the like, if your site has nothing there
   sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
   sablewarden report -client 203.0.113.7            write one incident down for a CERT
@@ -123,6 +124,7 @@ func run(args []string) error {
 	blocking := fs.Bool("block", false, "block strong evidence of an attack for a limited time")
 	slow := fs.Bool("slow", false, "slow down suspicious visitors who ask too fast")
 	trail := fs.Bool("trail", false, "name the decoy panel in robots.txt")
+	gaps := fs.Bool("gaps", false, "answer programs with a decoy at names such as /admin when the application has nothing there")
 	beside := fs.Bool("beside", false, "nginx carries the traffic and sends copies, see \"sablewarden nginx\"")
 	shadow := fs.String("shadow", "", "URL of a copy of the application with false data, for proven attackers")
 	backOffice := fs.Bool("office", false, "let planted credentials open a false back office that costs an AI agent time and tokens")
@@ -134,6 +136,7 @@ func run(args []string) error {
 	cfg.Office = cfg.Office || *backOffice
 	cfg.Beside = cfg.Beside || *beside
 	cfg.Trail = cfg.Trail || *trail
+	cfg.Gaps = cfg.Gaps || *gaps
 	cfg.Slow = cfg.Slow || *slow
 	cfg.Blocking.Enabled = cfg.Blocking.Enabled || *blocking
 	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, shadow: &cfg.Shadow, data: &cfg.DataDir} {

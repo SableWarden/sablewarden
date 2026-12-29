@@ -14,6 +14,7 @@ export default {
 			"attack_series": "seria różnych ataków wysłanych przez program",
 			"attack_tool_probe": "ślad narzędzia ataku",
 			"changing_user_agent": "ciągła zmiana przedstawianego programu",
+			"decoy_in_a_gap": "pytanie o panel, którego strona nie ma",
 			"decoy_touched": "otwarcie przynęty",
 			"false_back_office": "pobyt w fałszywym panelu",
 			"false_browser": "program udaje przeglądarkę",

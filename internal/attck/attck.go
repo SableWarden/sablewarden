@@ -52,6 +52,7 @@ var table = map[string][]Technique{
 	detect.SigFalseBrowser: {masquerade},
 	detect.SigAPISearch:    {ownSites},
 	detect.SigThinking:     {ownSites},
+	detect.SigGap:          {wordlist},
 	detect.SigNumbers:      nil, // an honest program does it too
 	detect.SigSeries:       {vulnScan, exploit},
 	detect.SigInjection:    {exploit},

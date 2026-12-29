@@ -35,6 +35,7 @@ const (
 	SigInjection  = "injection_attempt"
 	SigFlood      = "request_flood"
 	SigOffice     = "false_back_office"
+	SigGap        = "decoy_in_a_gap"
 )
 
 const (
@@ -422,6 +423,15 @@ func (e *Engine) Decoy(r Request, name string) {
 	})
 }
 
+// Gap records a program that asked for a tempting address where the site has nothing, and
+// got a decoy there. The names are easy to guess for honest programs too, so this is a
+// hint and never a reason to block.
+func (e *Engine) Gap(r Request, name string) {
+	e.update(r, func(c *client, now time.Time) []Event {
+		return c.add(nil, now, SigGap, 15, 5, name, "asked for "+name+", which the site does not have, and got a decoy")
+	})
+}
+
 // Office records how long a visitor stays in the false back office. It adds no points,
 // because the planted credential that opened it already gave all of them.
 func (e *Engine) Office(r Request, detail string) {
@@ -575,7 +585,7 @@ func (c *client) add(out []Event, now time.Time, name string, points, extra int,
 		}
 		limit := maxOrigins
 		switch name {
-		case SigDecoy:
+		case SigDecoy, SigGap:
 			limit = maxDecoys
 		case SigPattern:
 			limit = maxPatterns

@@ -34,6 +34,7 @@ type Config struct {
 	JunkMail       JunkMail   `json:"junk_mail"`
 	Slow           bool       `json:"slow"`    // answer suspicious visitors who ask too fast with 429
 	Trail          bool       `json:"trail"`   // name the decoy panel in robots.txt
+	Gaps           bool       `json:"gaps"`    // decoys where the application has nothing
 	ECSLog         bool       `json:"ecs_log"` // also write findings for a SIEM
 	Panel          string     `json:"panel"`
 	AI             AI         `json:"ai"`
@@ -152,7 +153,7 @@ func Load(file string) (Config, error) {
 			*dst = v
 		}
 	}
-	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_OFFICE": &c.Office, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
+	for name, dst := range map[string]*bool{"SABLEWARDEN_BLOCKING": &c.Blocking.Enabled, "SABLEWARDEN_BESIDE": &c.Beside, "SABLEWARDEN_OFFICE": &c.Office, "SABLEWARDEN_SLOW": &c.Slow, "SABLEWARDEN_TRAIL": &c.Trail, "SABLEWARDEN_GAPS": &c.Gaps, "SABLEWARDEN_ECS_LOG": &c.ECSLog} {
 		if v := os.Getenv(name); v != "" {
 			on, err := strconv.ParseBool(v)
 			if err != nil {
@@ -203,8 +204,8 @@ func (c *Config) Validate() error {
 		c.Blocking.Enabled = true // it replaces the page for blocked visitors
 	}
 	if c.Beside {
-		if c.Slow || c.Trail || c.JunkMail.Mode != "off" {
-			return errors.New("slow, trail and junk_mail change the traffic, so they do not work beside the site")
+		if c.Slow || c.Trail || c.Gaps || c.JunkMail.Mode != "off" {
+			return errors.New("slow, trail, gaps and junk_mail change the traffic, so they do not work beside the site")
 		}
 		if c.Listen == Default().Listen { // only the web server on this machine may ask
 			c.Listen = "127.0.0.1:8080"

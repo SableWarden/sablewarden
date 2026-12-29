@@ -234,6 +234,7 @@ var polish = map[string]string{
 
 	detect.SigFalseBrowser: "program udaje przeglądarkę",
 	detect.SigAPISearch:    "czytanie opisów strony i jej API",
+	detect.SigGap:          "pytanie o panel, którego strona nie ma",
 	detect.SigThinking:     "praca krokami z przerwami na myślenie",
 	detect.SigNumbers:      "zgadywanie numerów rekordów",
 	detect.SigSeries:       "seria różnych ataków wysłanych przez program",
