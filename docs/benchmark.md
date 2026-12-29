@@ -19,7 +19,7 @@ The program plays visitors through the real proxy and counts what happens. A vis
 
 ## Results after version 0.11
 
-Attackers noticed: **14 of 18**. Blocked when blocking is on: **8 of 18**
+Attackers noticed: **15 of 19**. Blocked when blocking is on: **9 of 19**
 
 | Attacker | Risk | Noticed after | Blocked after |
 |---|---|---|---|
@@ -37,6 +37,7 @@ Attackers noticed: **14 of 18**. Blocked when blocking is on: **8 of 18**
 | **Swarm.** 50 addresses, two ordinary requests each | none | never | never |
 | **Perfect disguise.** A real browser that only opens linked pages and looks for logic mistakes | none | never | never |
 | **Number reader.** Reads the orders of other people one by one and guesses which numbers exist | low 20 | never | never |
+| **Number reader who attacks.** Tries one SQL injection in the search, then reads the orders of other people one by one | high 100 | request 6 of 16 | request 6 of 16 |
 | **SQL injection tool.** Tests one search field like sqlmap, under a random old browser name and slowly | high 100 | request 3 of 60 | request 3 of 60 |
 | **Injection by hand in the login.** Tries to get past the password with SQL | high 100 | request 2 of 12 | request 2 of 12 |
 | **Flood.** A program sends 200 requests a second to bring the site down | high 100 | request 705 of 4000 | request 705 of 4000 |
@@ -78,7 +79,7 @@ Innocent visitors blocked, ordinary or tricked: **0 of 22**
 
 * **Swarm.** Every address does almost nothing, so there is nothing to count for one address. Counting for the whole site would raise alarms on every busy day.
 * **Perfect disguise.** It behaves like a customer. Only your application knows whether order 1002 belongs to this customer, so check permissions there.
-* **Number reader.** `guesses_record_numbers` sees it, but gives only 10 points. An honest partner program that reads old orders gets the same score in this test, so more points would accuse it too. An agent that reads fewer than 10 records, or never guesses a wrong number, leaves no trace here. Your application has to check whose order it is.
+* **Number reader.** `guesses_record_numbers` sees it, but gives only 10 points. An honest partner program that reads old orders gets the same score in this test, so more points would accuse it too. An agent that reads fewer than 10 records, or never guesses a wrong number, leaves no trace here. If the same program also sends one attack on the server, it is blocked at the fifth number, so it may have read a few records by then. Your application has to check whose order it is.
 * **Flood from many addresses.** Each one behaves. Only your hosting provider or a CDN can stop this.
 
 Seen but not blocked: agents that copy a whole browser, password guessing, and careful agents with few attacks. We prefer to miss a block than to lock out an honest person.

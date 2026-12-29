@@ -26,6 +26,7 @@ export default {
 			"pauses_to_think": "praca krokami z przerwami na myślenie",
 			"planted_credential_unconfirmed": "podłożone dane w żądaniu, które mógł wywołać spreparowany link",
 			"planted_credential_used": "użycie podłożonych danych logowania",
+			"reads_records_after_attack": "czytanie rekordów po numerach razem z atakiem",
 			"request_flood": "zalewanie strony żądaniami",
 			"scanner_user_agent": "podpis skanera",
 			"slow_search": "powolne szukanie ukrytych stron"

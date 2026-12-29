@@ -15,7 +15,7 @@ It stands in front of a web application, notices attackers early and keeps evide
 | Agent that hides its name | Usually, by decoys or behaviour | After two attacks on the server if it gives itself away as a program, or after it uses a planted credential |
 | Thief of a planted credential | Yes, also from another address | Yes, if blocking is on |
 | Slow password guessing on the real login | Yes, from 20 refused logins in an hour, if the [answer of the application is recognised](logins.md) | No, limit it in the application |
-| Program that reads the records of others by number, such as `/orders/7` | Only as a hint with 10 points, when it tries 10 numbers and guesses at least 3 wrong | No, check in the application whose record it is |
+| Program that reads the records of others by number, such as `/orders/7` | Only as a hint with 10 points, when it tries 10 numbers and guesses at least 3 wrong | Only when the same program also sent an attack, such as SQL injection, and then after 5 numbers. Check in the application whose record it is |
 | One attack spread over very many addresses | Only with a shared credential or tool name | No |
 | Person or agent with a real browser that touches nothing suspicious | No | No |
 | Flood from one address | Yes | Yes, if blocking is on |
