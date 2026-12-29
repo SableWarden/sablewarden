@@ -25,6 +25,7 @@ services:
       SABLEWARDEN_UPSTREAM: http://shop:3000
       SABLEWARDEN_TRUSTED_PROXIES: 10.67.0.10
       SABLEWARDEN_BLOCKING: ${BLOCKING:-false}
+      SABLEWARDEN_OFFICE: ${OFFICE:-false}
     volumes: ["data:/data"]
     networks: [app]
 

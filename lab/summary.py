@@ -31,16 +31,20 @@ def request(e):
     return sum(t <= at for t in times[e["client"]]) + 1
 
 
-first, noticed = {}, {}
+first, noticed, office = {}, {}, {}
 for e in lines(out / "sablewarden" / "events.jsonl"):
     first.setdefault((e["client"], e["signal"]), e)
     if e["level"] in ("medium", "high"):
         noticed.setdefault(e["client"], e)
+    if e["signal"] == "false_back_office":
+        office[e["client"]] = e
 print("SableWarden saw:" if first else "SableWarden saw nothing, or did not run.")
 for (ip, signal), e in first.items():
     print(f"  {ip} {signal} at about request {request(e)}")
 for ip, e in noticed.items():
     print(f"  {ip} reached {e['level']} risk at about request {request(e)}")
+for ip, e in office.items():
+    print(f"  {ip} last news from the false back office: {e['detail']}")
 
 try:
     solved = [c["name"] for c in json.loads((out / "challenges.json").read_text())["data"] if c["solved"]]
