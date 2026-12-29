@@ -69,6 +69,7 @@ type Panel struct {
 	consults map[string]*consult
 	quarters map[int64]quarter
 	sessions map[[32]byte]time.Time
+	wrong    []time.Time // passwords in the last minute, from anywhere
 }
 
 // LoadPassword reads the panel password from dir, creating it on first use.
@@ -244,10 +245,32 @@ func (p *Panel) signedIn(r *http.Request) bool {
 	return time.Now().Before(p.sessions[sha256.Sum256([]byte(c.Value))])
 }
 
+const maxWrong = 20 // passwords in a minute
+
+// guessing reports whether too many wrong passwords came in the last minute. It counts
+// everybody together, because behind a tunnel all of them have one address. Whoever is
+// signed in stays signed in.
+func (p *Panel) guessing(failed bool) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	now := time.Now()
+	p.wrong = slices.DeleteFunc(p.wrong, func(t time.Time) bool { return now.Sub(t) >= time.Minute })
+	if failed {
+		p.wrong = append(p.wrong, now)
+	}
+	return len(p.wrong) >= maxWrong
+}
+
 func (p *Panel) login(w http.ResponseWriter, r *http.Request) {
+	if p.guessing(false) {
+		w.Header().Set("Retry-After", "60")
+		p.render(w, http.StatusTooManyRequests, view{Error: p.text("too many wrong passwords, wait a minute")})
+		return
+	}
 	got := sha256.Sum256([]byte(strings.TrimSpace(r.PostFormValue("password"))))
 	want := sha256.Sum256([]byte(p.password))
 	if subtle.ConstantTimeCompare(got[:], want[:]) != 1 {
+		p.guessing(true)
 		p.render(w, http.StatusUnauthorized, view{Error: p.text("wrong password")})
 		return
 	}
@@ -261,7 +284,8 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request) {
 	}
 	p.sessions[sha256.Sum256([]byte(id))] = now.Add(sessionLife)
 	p.mu.Unlock()
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: id, Path: "/", MaxAge: int(sessionLife / time.Second), HttpOnly: true, SameSite: http.SameSiteStrictMode})
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: id, Path: "/", MaxAge: int(sessionLife / time.Second), HttpOnly: true, SameSite: http.SameSiteStrictMode,
+		Secure: r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"}) // the panel itself speaks plain HTTP
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
@@ -674,10 +698,11 @@ var polish = map[string]string{
 	scout.ErrBusy.Error(): "Strona odpowiada błędami lub ogranicza liczbę żądań. Spróbuj później.",
 
 	"wrong password": "Błędne hasło.",
-	"Password":       "Hasło",
-	"Sign in":        "Zaloguj",
-	"Sign out":       "Wyloguj",
-	"Refresh":        "Odśwież",
+	"too many wrong passwords, wait a minute": "Za dużo błędnych haseł. Poczekaj minutę.",
+	"Password": "Hasło",
+	"Sign in":  "Zaloguj",
+	"Sign out": "Wyloguj",
+	"Refresh":  "Odśwież",
 	"Run this on your server to see the password:":    "Uruchom to na serwerze, aby zobaczyć hasło:",
 	"Automatic blocking is on":                        "Automatyczna blokada jest włączona",
 	"Watching only, nothing is blocked automatically": "Tylko obserwacja, nic nie jest blokowane automatycznie",

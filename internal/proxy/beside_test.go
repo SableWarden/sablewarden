@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -50,5 +51,57 @@ func TestInnerHeadersMeanNothingInFrontOfTheSite(t *testing.T) {
 	r := newRig(t, func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "real") }, nil)
 	if _, body := send(t, "GET", r.front.URL+"/", "", http.Header{BesideHeader: {PartGate}}); body != "real" {
 		t.Errorf("got %q", body)
+	}
+}
+
+// Another container in the same network can reach the port, but it is not the web server.
+func TestOnlyTheWebServerSpeaksForVisitors(t *testing.T) {
+	for _, c := range []struct {
+		trusted string
+		heard   bool
+	}{{"127.0.0.1", true}, {"192.0.2.1", false}} {
+		r := newRig(t, func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "real") }, func(cfg *config.Config) {
+			cfg.Beside = true
+		})
+		h := r.front.Config.Handler.(*Handler)
+		h.cfg.Trusted = []netip.Prefix{netip.MustParsePrefix(c.trusted + "/32")} // the settings always add this machine
+		resp, body := send(t, "GET", r.front.URL+"/", "", http.Header{BesideHeader: {PartGate}, IDHeader: {"12345678"}, URIHeader: {"/.env"}, MethodHeader: {"GET"}, "X-Forwarded-For": {"203.0.113.9"}})
+		if resp.StatusCode != 204 || body != "" {
+			t.Errorf("%s: a web server would lose its site: %d %q", c.trusted, resp.StatusCode, body)
+		}
+		status := func() int {
+			h.pending.mu.Lock()
+			defer h.pending.mu.Unlock()
+			if x := h.pending.now["12345678"]; x != nil {
+				return x.status
+			}
+			return 0
+		}
+		h.pending.mu.Lock()
+		noted := len(h.pending.now) > 0
+		h.pending.mu.Unlock()
+		if noted != c.heard {
+			t.Errorf("%s: noted is %v", c.trusted, noted)
+		}
+
+		// The same for the messages about how the web server answered.
+		udp, err := net.ListenPacket("udp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		go h.Statuses(udp)
+		out, err := net.Dial("udp", udp.LocalAddr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprint(out, "<190>sablewarden: 12345678 404 -")
+		for i := 0; i < 20 && status() == 0; i++ {
+			time.Sleep(10 * time.Millisecond)
+		}
+		if (status() == 404) != c.heard {
+			t.Errorf("%s: status %d", c.trusted, status())
+		}
+		out.Close()
+		udp.Close()
 	}
 }

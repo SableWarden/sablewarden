@@ -52,8 +52,9 @@ type Handler struct {
 	bodies   map[netip.Addr]int // requests with a body that are open now
 	bodiesMu sync.Mutex
 
-	pending  pending // only beside the site
-	gateOnce sync.Once
+	pending      pending // only beside the site
+	gateOnce     sync.Once
+	strangerOnce sync.Once
 
 	scout     *scout.Keys // nil when no site is set
 	scoutHost string

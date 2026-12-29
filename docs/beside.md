@@ -47,6 +47,8 @@ Open `/.env` on your site. You get a decoy, and `sablewarden report` shows your 
 
 To go back, delete the `include` line and reload nginx.
 
+**nginx in another container?** Add its address to `trusted_proxies`. Only programs from this list can speak for your visitors. Everybody else is ignored, with a warning in the log, and your site goes on.
+
 **Only watching.** Without `blocking.enabled` nobody is refused. If you never want blocks, add `-watch` to both `sablewarden nginx` commands: nginx then sends copies and asks nothing.
 
 **Behind Cloudflare** or another proxy, nginx has to know the real address of the visitor first, with [`set_real_ip_from`](https://nginx.org/en/docs/http/ngx_http_realip_module.html). Otherwise all visitors look the same.

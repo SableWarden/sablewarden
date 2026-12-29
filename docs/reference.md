@@ -118,7 +118,7 @@ From your own computer, open an SSH tunnel and then visit http://localhost:9090:
 ssh -L 9090:127.0.0.1:9090 you@your-server
 ```
 
-The panel speaks plain HTTP, so do not publish it on the internet. Change the address with `SABLEWARDEN_PANEL`, or set it to `off`.
+The panel speaks plain HTTP, so do not publish it on the internet. After 20 wrong passwords in a minute nobody can sign in for a short time, and whoever is signed in stays signed in. Change the address with `SABLEWARDEN_PANEL`, or set it to `off`.
 
 ### Attacks from many addresses
 
