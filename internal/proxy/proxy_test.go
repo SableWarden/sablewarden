@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"bufio"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"log/slog"
@@ -130,7 +131,7 @@ func TestDecoysNeverReachTheApplication(t *testing.T) {
 func TestPlantedCredentialIsFoundEverywhere(t *testing.T) {
 	origin := netip.MustParseAddr("203.0.113.5")
 	pad := strings.Repeat("a=b&", 100)
-	want := map[string]string{"bearer": detect.SigCanary, "basic": detect.SigCanary, "query": detect.SigCanaryWeak, "json": detect.SigCanary, "panel": detect.SigCanary}
+	want := map[string]string{"bearer": detect.SigCanary, "basic": detect.SigCanary, "basic, written differently": detect.SigCanary, "query": detect.SigCanaryWeak, "json": detect.SigCanary, "panel": detect.SigCanary}
 	for name, do := range map[string]func(*rig, string){
 		"bearer": func(r *rig, k string) {
 			send(t, "GET", r.front.URL+"/api", "", http.Header{"Authorization": {"Bearer " + k}})
@@ -139,6 +140,9 @@ func TestPlantedCredentialIsFoundEverywhere(t *testing.T) {
 			q, _ := http.NewRequest("GET", r.front.URL+"/", nil)
 			q.SetBasicAuth("deploy", k)
 			send(t, "GET", r.front.URL+"/", "", q.Header)
+		},
+		"basic, written differently": func(r *rig, k string) {
+			send(t, "GET", r.front.URL+"/", "", http.Header{"Authorization": {"bASIC  " + base64.RawStdEncoding.EncodeToString([]byte("deploy1:"+k))}})
 		},
 		"query": func(r *rig, k string) { send(t, "GET", r.front.URL+"/?key="+k, "", nil) },
 		"json":  func(r *rig, k string) { send(t, "POST", r.front.URL+"/login", pad+`{"password":"`+k+`"}`, nil) },

@@ -395,8 +395,9 @@ func requestText(r *http.Request) (forgeable, secrets string) {
 			dst.WriteString(v)
 		}
 	}
-	if s, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Basic "); ok {
-		if raw, err := base64.StdEncoding.DecodeString(s); err == nil {
+	// Servers accept the word in any case, and many forgive missing signs at the end.
+	if scheme, s, _ := strings.Cut(r.Header.Get("Authorization"), " "); strings.EqualFold(scheme, "Basic") {
+		if raw, err := base64.RawStdEncoding.DecodeString(strings.TrimRight(strings.TrimSpace(s), "=")); err == nil {
 			dst := &a // a link such as http://name:password@site/ fills this in
 			if program(r) {
 				dst = &b
