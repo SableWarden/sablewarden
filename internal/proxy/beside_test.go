@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/SableWarden/sablewarden/internal/config"
+	"github.com/SableWarden/sablewarden/internal/decoy"
 	"github.com/SableWarden/sablewarden/internal/detect"
 )
 
@@ -103,5 +104,49 @@ func TestOnlyTheWebServerSpeaksForVisitors(t *testing.T) {
 		}
 		out.Close()
 		udp.Close()
+	}
+}
+
+// The panel shows how many requests a block kept away, so each one counts once, however
+// often it is looked at on its way.
+func TestStoppedRequestsCountOnce(t *testing.T) {
+	attacker := netip.MustParseAddr("203.0.113.9")
+	from := func(more ...string) http.Header {
+		h := http.Header{"X-Forwarded-For": {attacker.String()}}
+		for i := 0; i < len(more); i += 2 {
+			h.Set(more[i], more[i+1])
+		}
+		return h
+	}
+	for name, c := range map[string]struct {
+		change func(*config.Config)
+		path   string
+		parts  []string
+		want   int64
+	}{
+		"refused":               {nil, "/", []string{""}, 1},
+		"false back office":     {func(c *config.Config) { c.Office, c.PanelPath = true, decoy.OldPanelPath }, decoy.OldPanelPath, []string{""}, 1},
+		"asked by a web server": {func(c *config.Config) { c.Beside = true }, "/", []string{PartGate, PartAway}, 1},
+		"only the question":     {func(c *config.Config) { c.Beside = true }, "/", []string{PartGate}, 0},
+	} {
+		r := newRig(t, func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "real") }, func(cfg *config.Config) {
+			cfg.TrustedProxies, cfg.Blocking.Enabled = []string{"127.0.0.1"}, true
+			if c.change != nil {
+				c.change(cfg)
+			}
+		})
+		r.blocks.Enforce(detect.Evidence{Client: attacker, Address: attacker, Reason: detect.SigCanary})
+		for _, part := range c.parts {
+			h := from()
+			if part != "" {
+				h = from(BesideHeader, part, IDHeader, "12345678", URIHeader, c.path, MethodHeader, "GET")
+			}
+			if _, body := send(t, "GET", r.front.URL+c.path, "", h); body == "real" {
+				t.Errorf("%s: the request reached the site", name)
+			}
+		}
+		if blocks, _ := r.blocks.Snapshot(); len(blocks) != 1 || blocks[0].Stopped != c.want {
+			t.Errorf("%s: got %+v, not %d", name, blocks, c.want)
+		}
 	}
 }

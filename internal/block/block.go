@@ -38,7 +38,7 @@ type Block struct {
 	By      string     `json:"by"` // "auto" or "panel"
 	Since   time.Time  `json:"since"`
 	Until   time.Time  `json:"until"`
-	Stopped int64      `json:"-"` // requests refused since the last start
+	Stopped int64      `json:"-"` // requests kept away from the site since the last start
 }
 
 // Exception is a range that is never blocked. A zero Until means no end.
@@ -144,8 +144,20 @@ func (l *List) Check(client netip.Addr) time.Duration {
 	if left <= 0 {
 		return 0
 	}
-	e.stopped.Add(1)
 	return left
+}
+
+// Stop counts one request that the block of the visitor keeps away from the site. It
+// reports whether there is such a block. Call it once for each request.
+func (l *List) Stop(client netip.Addr) bool {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	e := l.blocks[client]
+	if e == nil || !e.Until.After(l.now()) {
+		return false
+	}
+	e.stopped.Add(1)
+	return true
 }
 
 // Reason returns why the visitor is blocked now, or an empty string.

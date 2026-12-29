@@ -211,6 +211,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.rp.ServeHTTP(w, r)
 		return
 	}
+	stopped := h.blocks.Stop(detect.Key(visitor))
 	if h.refused(w, r, visitor) {
 		return
 	}
@@ -228,6 +229,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			wait = h.engine.Flood(q)
 		}
 	})
+	if !stopped {
+		h.blocks.Stop(detect.Key(visitor))
+	}
 	if h.refused(w, r, visitor) { // this very request was the proof
 		return
 	}
