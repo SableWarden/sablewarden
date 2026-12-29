@@ -9,6 +9,7 @@ export default {
 			return new Response(null, { status: 101, webSocket: client });
 		}
 		if (url.pathname === "/") return new Response("<h1>Shop</h1>", { headers: { "Content-Type": "text/html", "X-Powered-By": "ShopEngine", "Set-Cookie": "a=b" } });
+		if (/^\/(?:admin|api\/users|article)\/?$/i.test(url.pathname)) return new Response("own page", { status: 404, headers: { "Content-Type": "text/html", ETag: '"1"', "Cache-Control": "public, max-age=600", "X-Powered-By": "ShopEngine" } });
 		if (url.pathname === "/ignores-body") return new Response("ok");
 		const body = await request.arrayBuffer();
 		const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", body))].map((x) => x.toString(16).padStart(2, "0")).join("");

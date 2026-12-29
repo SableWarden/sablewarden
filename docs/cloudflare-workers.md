@@ -11,6 +11,7 @@ Does your app run on Cloudflare Workers, or do you have no Linux server for Sabl
 | | On a server | On Workers |
 |---|---|---|
 | Decoys and planted passwords | yes | yes |
+| Decoys at names such as `/admin`, where your site has nothing | yes | [yes](#decoys-where-your-site-has-nothing) |
 | Attack tools, SQL injection and other attacks | yes | yes |
 | Blocking of proven attackers | yes | yes |
 | A false back office for thieves | yes | [yes](#a-false-back-office) |
@@ -100,6 +101,16 @@ With a wrong key your own app answers, so a stranger does not learn that the pag
 * **Did somebody else see it?** Save a new key with the same command. The old address stops working.
 * The page keeps the last 50 serious findings and the last 50 others, for up to 7 days.
 
+## Decoys where your site has nothing
+
+With `"GAPS": "on"` a program that asks for `/admin`, `/api/users` or `/config.json` finds a form or a short text with a planted password or key, but only when your app itself says 404. AI agents try such names on every site. Turn on `OFFICE` and `BLOCKING` too: then the password opens the false back office and closes your real site to whoever used it.
+
+* **People still see your own page.** So do search engines and other robots that say what they are, programs that send a key and programs that follow a link on your site.
+* Asking alone never blocks anybody. Using the planted password does.
+* **Does your app answer every address with its start page and status 200?** Then this does nothing. Many apps with one page do that, for example with `not_found_handling` set to `single-page-application`.
+* Does a program of yours need the 404 at one of these names? Add the name to `DISABLED_DECOYS`.
+* It has the same names and rules as [on a server](reference.md#decoys-where-your-site-has-nothing), where we also tried it with a small AI agent. On Workers only our tests used it so far.
+
 ## A false back office
 
 With `"OFFICE": "on"` the planted passwords work: whoever signs in to the fake panel with one gets into a back office where everything is invented. An AI agent pays for every page that it reads there. With `BLOCKING` on, your real site is closed for the thief while the office stays open. [What is inside and what to think about first](office.md)
@@ -122,6 +133,7 @@ They are in `wrangler.jsonc`, under `vars`. Deploy again after a change.
 | `DISABLED_DECOYS` | Decoys to turn off, when your app really uses that path |
 | `PANEL_PATH` | Path of the fake panel. When empty, every installation draws its own |
 | `OFFICE` | `on` lets planted passwords open [a false back office](#a-false-back-office) |
+| `GAPS` | `on` shows programs [a decoy at names such as `/admin`](#decoys-where-your-site-has-nothing) when your app says 404 |
 | `ALERT_LEVEL` | `low`, `medium` or `high` |
 | `LANGUAGE` | Language of the alerts, `en` or `pl` |
 

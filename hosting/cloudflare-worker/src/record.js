@@ -79,6 +79,12 @@ export class Record {
 		this.series(q, q.path);
 	}
 
+	// gap is a name such as /admin that the site does not have. Honest programs guess it too,
+	// so this is a hint and never a reason to block.
+	gap(q, { kind }) {
+		this.add("decoy_in_a_gap", 15, 5, kind, `asked for ${kind}, which the site does not have, and got a decoy`);
+	}
+
 	canary(q, { kind, origin, proof }) {
 		const other = origin !== q.client;
 		this.add(proof ? "planted_credential_used" : "planted_credential_unconfirmed", 100, 0, origin,
@@ -116,7 +122,7 @@ export class Record {
 		if (!known) signals[name] = { at: this.now, points, items: [item] };
 		else {
 			known.at = this.now;
-			const limit = name === "decoy_touched" ? 4 : name === "attack_pattern" ? 3 : 8;
+			const limit = name === "decoy_touched" || name === "decoy_in_a_gap" ? 4 : name === "attack_pattern" ? 3 : 8;
 			if (known.items.includes(item) || known.items.length >= limit) return;
 			known.points += extra;
 			known.items.push(item);

@@ -34,6 +34,7 @@ export function read(env) {
 		blockFor: minutes * 60e3,
 		panel,
 		office: oneOf("OFFICE", ["on", "off"], "off") === "on",
+		gaps: oneOf("GAPS", ["on", "off"], "off") === "on",
 		decoys: paths("DECOYS").filter((p) => data.decoy.catalog.some((f) => f.path === p) || complain("DECOYS", p, "a path from the catalog")),
 		disabled: paths("DISABLED_DECOYS"),
 		ignore: list(env.IGNORE).map((r) => range(r) ?? complain("IGNORE", r, "a list of addresses and ranges")).filter(Boolean),

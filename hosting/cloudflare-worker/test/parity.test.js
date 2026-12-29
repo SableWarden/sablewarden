@@ -43,8 +43,8 @@ test("user agents and marks of tools", () => {
 test("who sent a request", () => {
 	for (const x of examples.requests) {
 		const request = { method: x.method, headers: new Headers(x.headers) };
-		const { program, own, linked, tool } = detect.judge(request, new URL(x.url));
-		assert.deepEqual({ program, own, linked, tool }, { program: x.program, own: x.own, linked: x.linked, tool: x.tool }, JSON.stringify(x));
+		const { program, own, linked, tool, gap } = detect.judge(request, new URL(x.url));
+		assert.deepEqual({ program, own, linked, tool, gap }, { program: x.program, own: x.own, linked: x.linked, tool: x.tool, gap: x.gap }, JSON.stringify(x));
 	}
 });
 
@@ -78,6 +78,15 @@ test("decoys", async () => {
 		assert.equal(body.length, x.length, x.path);
 		assert.equal(createHash("sha256").update(body).digest("hex"), x.hash, x.path);
 		assert.equal(answer.headers.get("Last-Modified") ?? "", x.date, x.path);
+	}
+});
+
+test("decoys where the site has nothing", async () => {
+	for (const x of examples.gaps) {
+		const m = await minter(x.secret);
+		const d = new Decoys(m, "/staff/old-panel", await words(m, "/staff/old-panel"), [], ["/api/debug"]);
+		const got = await d.gap(x.path, parse(x.address));
+		assert.deepEqual(got ?? { name: "", type: "", text: "" }, { name: x.name, type: x.type, text: x.text }, x.path);
 	}
 });
 

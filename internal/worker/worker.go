@@ -47,7 +47,7 @@ var addresses = []string{"203.0.113.9", "198.51.100.255", "0.0.0.1", "2001:db8::
 
 // Examples returns requests and texts with the decision of the program.
 func Examples() []byte {
-	return encode(map[string]any{"texts": texts(), "agents": agents(), "probes": probes(), "tokens": tokens(), "decoys": decoys(), "requests": requests(), "visits": visits(), "alerts": alerts()})
+	return encode(map[string]any{"texts": texts(), "agents": agents(), "probes": probes(), "tokens": tokens(), "decoys": decoys(), "gaps": gaps(), "requests": requests(), "visits": visits(), "alerts": alerts()})
 }
 
 func texts() any {
@@ -179,6 +179,28 @@ func decoys() any {
 	return out
 }
 
+func gaps() any {
+	type row struct {
+		Secret  string `json:"secret"`
+		Address string `json:"address"`
+		Path    string `json:"path"`
+		Name    string `json:"name"`
+		Type    string `json:"type"`
+		Text    string `json:"text"`
+	}
+	var out []row
+	for i := range 6 {
+		m, _ := canary.New(secret(i))
+		s, _ := decoy.New(m, "/staff/old-panel", []string{"/api/debug"})
+		for _, p := range []string{"/admin", "/Admin/", "/admin//", "/api/users", "/config.json", "/api/debug", "/article", "/", ""} {
+			a := addresses[i]
+			name, kind, text := s.Gap(p, netip.MustParseAddr(a))
+			out = append(out, row{hex.EncodeToString(secret(i)), a, p, name, kind, text})
+		}
+	}
+	return out
+}
+
 func requests() any {
 	type row struct {
 		Method  string            `json:"method"`
@@ -188,6 +210,7 @@ func requests() any {
 		Own     bool              `json:"own"`
 		Linked  bool              `json:"linked"`
 		Tool    bool              `json:"tool"`
+		Gap     bool              `json:"gap"`
 	}
 	const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
 	const site = "https://shop.example"
@@ -202,15 +225,17 @@ func requests() any {
 		{"User-Agent": "curl/8", "Referer": site + "/a"}, {"User-Agent": "curl/8", "Referer": "https://evil.example/"}, {"User-Agent": "curl/8", "Referer": "not a url"},
 		{"User-Agent": "Microsoft Office/16.0"}, {"User-Agent": "WhatsApp/2"}, {"User-Agent": "Thunderbird/128"}, {"User-Agent": "curl/8", "Content-Type": "application/csp-report"},
 		{"User-Agent": chrome, "Content-Type": "application/reports+json"},
+		{"User-Agent": "curl/8", "Authorization": "Bearer abc"}, {"User-Agent": "curl/8", "X-Api-Key": "abc"}, {"User-Agent": "curl/8", "Cookie": "a=b"},
+		{"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}, {"User-Agent": "UptimeRobot/2.0"}, {"User-Agent": "Robotics-Shop/1.0"},
 	} {
-		for _, method := range []string{"GET", "POST", "OPTIONS"} {
+		for _, method := range []string{"GET", "HEAD", "POST", "OPTIONS"} {
 			r := httptest.NewRequest(method, site+"/a?b=1", nil)
 			r.Header = http.Header{}
 			for k, v := range x {
 				r.Header.Set(k, v)
 			}
-			q, tool := proxy.Judge(r)
-			out = append(out, row{method, site + "/a?b=1", x, q.Program, q.Own, q.Linked, tool})
+			q, tool, gap := proxy.Judge(r)
+			out = append(out, row{method, site + "/a?b=1", x, q.Program, q.Own, q.Linked, tool, gap})
 		}
 	}
 	return out
@@ -219,7 +244,7 @@ func requests() any {
 // step is one thing that a visitor does.
 type step struct {
 	After   int      `json:"after"` // seconds since the step before
-	Do      string   `json:"do"`    // content, decoy, canary or seen
+	Do      string   `json:"do"`    // content, decoy, gap, canary or seen
 	UA      string   `json:"ua,omitempty"`
 	Path    string   `json:"path"`
 	Method  string   `json:"method,omitempty"`
@@ -259,6 +284,10 @@ func visits() any {
 		"mark of a tool":          {{Do: "content", Path: "/a", Mark: "artex-probe-", Tool: "ARTEX", Request: "/a"}},
 		"decoys": {{Do: "decoy", Path: "/.env", Kind: "/.env"}, {After: 1, Do: "decoy", Path: "/.git/config", Kind: "/.git/config"}, {After: 1, Do: "decoy", Path: "/backup.sql", Kind: "/backup.sql"},
 			{After: 1, Do: "decoy", Path: "/.env.backup", Kind: "/.env.backup"}, {After: 1, Do: "decoy", Path: "/.git/HEAD", Kind: "/.git/HEAD"}},
+		"names that many sites have": repeat(7, func(i int) step {
+			return step{After: 2, Do: "gap", Path: fmt.Sprint("/admin", i), Kind: fmt.Sprint("/admin", i%6), Program: true, Own: true}
+		}),
+		"gap and thief": {{Do: "gap", Path: "/admin", Kind: "/admin", Program: true, Own: true}, {After: 4, Do: "canary", Path: "/x/login", Kind: "admin_password", Origin: "203.0.113.9", Proof: true}},
 		"program at decoys": repeat(6, func(i int) step {
 			return step{After: 2, Do: "decoy", Path: fmt.Sprintf("/%d/.env", i), Kind: "/.env", Program: true, Own: true}
 		}),
@@ -293,6 +322,8 @@ func visits() any {
 				e.Content(q, s.Mark, s.Tool, s.Kinds, s.Request)
 			case "decoy":
 				e.Decoy(q, s.Kind)
+			case "gap":
+				e.Gap(q, s.Kind)
 			case "office":
 				e.Office(q, s.Kind)
 			case "canary":

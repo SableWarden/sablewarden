@@ -289,3 +289,50 @@ test("a server behind the DNS of the site is reached without a binding", async (
 		await alone.close();
 	}
 });
+
+test("a program finds a decoy where the site has nothing", { timeout: 60e3 }, async () => {
+	assert.equal(await (await ask("/admin", "203.0.113.70")).text(), "own page"); // off by default
+	const trap = await start({ GAPS: "on", OFFICE: "on", BLOCKING: "on", IGNORE: "192.0.2.0/24", PANEL_PATH: "/staff/old-panel", FINDINGS_KEY: key, DNS_URL: new URL("/dns", outside.url).href });
+	try {
+		const from = (path, ip, init) => ask(path, ip, init, trap);
+		const own = [
+			["person", "/admin", { headers: chrome }],
+			["search engine", "/admin", { headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" } }],
+			["program with a key", "/api/users", { headers: { Authorization: "Bearer abc" } }],
+			["follows a link of ours", "/admin", { headers: { Referer: "https://shop.example/" } }],
+			["form", "/admin", { method: "POST", body: "a=b" }],
+			["nothing special", "/article", {}],
+		];
+		for (const [who, path, init] of own) {
+			const r = await from(path, "203.0.113.71", init);
+			assert.equal(r.status, 404, who);
+			assert.equal(r.headers.get("ETag"), '"1"', who);
+			assert.equal(await r.text(), "own page", who);
+		}
+		assert.equal((await from("/admin", "192.0.2.5")).status, 404); // never checked
+		assert.equal((await (await from("/config", "203.0.113.71")).json()).path, "/config"); // the site has it
+
+		const r = await from("/Admin/", "203.0.113.72");
+		assert.equal(r.status, 200);
+		assert.deepEqual(["ETag", "Cache-Control", "X-Robots-Tag", "X-Powered-By"].map((k) => r.headers.get(k)), [null, "no-store", "noindex", "ShopEngine"]);
+		const text = await r.text();
+		assert.equal(await (await from("/admin", "203.0.113.72")).text(), text);
+		assert.notEqual(await (await from("/admin", "203.0.113.73")).text(), text);
+		const head = await from("/admin", "203.0.113.73", { method: "HEAD" });
+		assert.deepEqual([head.status, await head.text()], [200, ""]);
+		assert.match((await (await from("/api/users", "203.0.113.72")).json()).users[0].api_key, /^\w+$/);
+		await eventually(async () => assert.match(await (await from("/.sablewarden/" + key, "203.0.113.74")).text(), /asked for \/admin, which the site does not have/));
+		assert.equal((await from("/", "203.0.113.72")).status, 200, "asking alone never blocks");
+
+		const [, username, password] = /: (\S+) \/ (\S+) -->/.exec(text);
+		const action = /action="([^"]+)"/.exec(text)[1];
+		const inside = await from(action, "203.0.113.72", { method: "POST", body: new URLSearchParams({ username, password }) });
+		assert.equal(inside.status, 302);
+		const cookie = inside.headers.get("Set-Cookie").split(";")[0];
+		assert.match(await (await from(inside.headers.get("Location"), "203.0.113.72", { headers: { Cookie: cookie } })).text(), /Customers/);
+		await eventually(async () => assert.equal((await from("/", "203.0.113.72")).status, 403));
+		assert.equal((await from("/", "203.0.113.73")).status, 200);
+	} finally {
+		await trap.close();
+	}
+});
