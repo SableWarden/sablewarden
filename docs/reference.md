@@ -4,6 +4,28 @@
 
 Everything that SableWarden does, and every setting that you may need.
 
+## Build it yourself
+
+You need Go 1.25 or newer:
+
+```bash
+go build -o bin/sablewarden ./cmd/sablewarden
+```
+
+## In front of an application
+
+```bash
+./bin/sablewarden run -upstream http://127.0.0.1:3000 -listen :8080
+```
+
+Send your visitors to port 8080 and make sure the application itself cannot be reached from outside. For Docker, see `compose.example.yaml`. If you use nginx, SableWarden can stand [beside your site](beside.md) instead.
+
+What was found, also without the panel:
+
+```bash
+./bin/sablewarden report
+```
+
 ## Behind another server
 
 **If Caddy, nginx, Traefik or Cloudflare stands in front of SableWarden**, list its address in `trusted_proxies`. Without that, all visitors look like one address. List only proxies you control, because a trusted proxy decides which address SableWarden sees. For Cloudflare write the word `cloudflare`. Caddy behind Cloudflare [needs one more setting](cloudflare.md#with-caddy-or-nginx-on-your-server).

@@ -24,7 +24,7 @@ sudo ./bin/sablewarden check /var/log/nginx/access.log*
 
 It also says what to do next. Then follow [When you are attacked](docs/incident.md).
 
-Files for ARM, macOS and Windows, with checksums, are on the [release page](https://github.com/SableWarden/sablewarden/releases/latest).
+Files for ARM, macOS and Windows, with checksums, are on the [release page](https://github.com/SableWarden/sablewarden/releases/latest). Or [build it yourself](docs/reference.md#build-it-yourself).
 
 ## What an attacker meets
 
@@ -50,7 +50,7 @@ Look at it first. The demo brings its own test site:
 | Your site | How | Guide |
 |---|---|---|
 | nginx on your server | Beside your site. If SableWarden stops, the site goes on | [Beside nginx](docs/beside.md) |
-| Any application on your server, or Docker | In front of it: `sablewarden run -upstream http://127.0.0.1:3000 -listen :8080` | [Behind another server](docs/reference.md#behind-another-server), `compose.example.yaml` |
+| Any application on your server, or Docker | In front of it: `sablewarden run -upstream http://127.0.0.1:3000 -listen :8080` | [In front of an application](docs/reference.md#in-front-of-an-application) |
 | Cloudflare Workers | A smaller version at Cloudflare. It needs more tests | [Workers](docs/cloudflare-workers.md) |
 | Vercel, Netlify, Render and others | Ready rules and files | [Other hosting](docs/hosting.md) |
 
