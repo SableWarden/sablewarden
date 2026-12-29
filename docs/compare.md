@@ -12,6 +12,7 @@ What others do, in short, from their own descriptions in December 2026. **We did
 | [proxea](https://github.com/proxea/proxea) | A defensive edge with a web application firewall, scoring and planted passwords, where every refusal looks like an ordinary 404 | You want attackers to learn nothing from a refusal |
 | [AgentTarpit](https://github.com/Tenrion618/agent-tarpit) | An endless chain of decoys. Its author measured about 165,000 tokens in 15 steps with a simple agent | You want to study how agents behave |
 | [AI Tarpit](https://github.com/rbidou/aitarpit) | A false company intranet with many techniques. Some speak to the agent | You want a trap apart from your real site |
+| [HaveIBeenArtexed](https://github.com/ferlosec/haveibeenartexed) | Compares logs, addresses and IIS servers with many published lists about ARTEX, and says how sure it is | You want to know whether it was ARTEX. It does not stand in front of your site |
 | [ArtexPot](https://github.com/NebuSec/ArtexPot) | "Honeypots that hack the hacking agent back" | You do research. Attacking back can be illegal, ask a lawyer first |
 
 ## Where SableWarden differs
@@ -27,6 +28,6 @@ More projects are in the list [awesome honeypots](https://github.com/paralax/awe
 
 ## Where others are ahead
 
-* AgentTarpit published a measurement with an AI model. We have none yet.
+* AgentTarpit measured what its trap costs an agent in tokens. We only have [first runs](agent-runs.md) without that number.
 * Cloudflare needs no server and no installation.
 * A module inside nginx has no second program that can stop.

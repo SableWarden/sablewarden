@@ -48,6 +48,7 @@ unless you turn on automatic blocking.
   sablewarden run -upstream http://127.0.0.1:3000   protect a site
   sablewarden run -upstream URL -block                the same, with automatic blocking
   sablewarden check /var/log/nginx/access.log*        attacked now? Read the logs, install nothing
+  sablewarden check -list FILE LOGS                   also look for addresses that somebody published
   sablewarden run -beside                             nginx keeps the traffic and sends copies
   sablewarden run -beside -shadow URL                 move proven attackers to a false copy
   sablewarden nginx http | site                       the settings for nginx
