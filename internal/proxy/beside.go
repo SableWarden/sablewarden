@@ -66,6 +66,15 @@ func (h *Handler) beside(w http.ResponseWriter, r *http.Request) bool {
 	for _, k := range []string{BesideHeader, IDHeader, URIHeader, MethodHeader} {
 		r.Header.Del(k)
 	}
+	if part != "" && !contains(h.cfg.Trusted, peer(r)) {
+		// Somebody else in the network, or a web server that is not in the settings. The
+		// second one must not lose its site, so the answer lets everything pass.
+		h.strangerOnce.Do(func() {
+			h.log.Warn("a program that is not in trusted_proxies speaks like the web server and is ignored", "address", peer(r).String())
+		})
+		w.WriteHeader(http.StatusNoContent)
+		return true
+	}
 	visitor := h.visitor(r)
 	switch part {
 	case PartGate, PartCopy, PartBody:
@@ -249,9 +258,12 @@ func (p *pending) login(h *Handler, id string) {
 func (h *Handler) Statuses(c net.PacketConn) error {
 	buf := make([]byte, 8<<10)
 	for {
-		n, _, err := c.ReadFrom(buf)
+		n, from, err := c.ReadFrom(buf)
 		if err != nil {
 			return err
+		}
+		if a, ok := from.(*net.UDPAddr); ok && !contains(h.cfg.Trusted, a.AddrPort().Addr().Unmap()) {
+			continue
 		}
 		_, line, _ := strings.Cut(string(buf[:n]), "sablewarden: ")
 		id, rest, _ := strings.Cut(strings.TrimSpace(line), " ")

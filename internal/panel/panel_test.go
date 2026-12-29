@@ -144,3 +144,42 @@ func TestReportNeedsSignIn(t *testing.T) {
 		t.Error(code)
 	}
 }
+
+func TestGuessingThePasswordIsSlow(t *testing.T) {
+	p, _, s, owner := setup(t)
+	post(t, owner, s.URL+"/login", "password", pass)
+	c := &http.Client{Transport: owner.Transport}
+	for i := range maxWrong {
+		if code, _ := post(t, c, s.URL+"/login", "password", "wrong"); code != 401 {
+			t.Fatal(i, code)
+		}
+	}
+	if code, body := post(t, c, s.URL+"/login", "password", pass); code != 429 || !strings.Contains(body, "Poczekaj") {
+		t.Error("guessing goes on", code)
+	}
+	if resp, err := owner.Get(s.URL + "/"); err != nil || resp.StatusCode != 200 {
+		t.Error("the owner was signed out", err)
+	}
+	p.mu.Lock()
+	for i := range p.wrong {
+		p.wrong[i] = p.wrong[i].Add(-time.Minute)
+	}
+	p.mu.Unlock()
+	if code, _ := post(t, owner, s.URL+"/login", "password", pass); code != 200 {
+		t.Error("still closed after a minute", code)
+	}
+}
+
+func TestTheCookieIsSecureBehindHTTPS(t *testing.T) {
+	p, _, _, _ := setup(t)
+	for proto, want := range map[string]bool{"https": true, "http": false, "": false} {
+		r := httptest.NewRequest("POST", "/login", strings.NewReader("password="+pass))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("X-Forwarded-Proto", proto)
+		w := httptest.NewRecorder()
+		p.ServeHTTP(w, r)
+		if c := w.Result().Cookies(); len(c) != 1 || c[0].Secure != want {
+			t.Errorf("%q: %v", proto, c)
+		}
+	}
+}
