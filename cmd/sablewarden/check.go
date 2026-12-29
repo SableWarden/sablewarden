@@ -104,6 +104,7 @@ func tell(w io.Writer, r *logs.Result) error {
 			}
 			p("  %s  %s, %d bytes, first by %s, %d times", o.At.UTC().Format(stamp), detect.Clean(o.Path, 120), o.Size, o.Client, o.Times)
 		}
+		p("If SableWarden was already running then, its decoys are in this list too. Their secrets are false. The panel shows which addresses are decoys.")
 	default:
 		p("No secret file in these logs was answered with content of its own.")
 	}
