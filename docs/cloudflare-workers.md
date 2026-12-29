@@ -105,11 +105,15 @@ With a wrong key your own app answers, so a stranger does not learn that the pag
 
 With `"GAPS": "on"` a program that asks for `/admin`, `/api/users` or `/config.json` finds a form or a short text with a planted password or key, but only when your app itself says 404. AI agents try such names on every site. Turn on `OFFICE` and `BLOCKING` too: then the password opens the false back office and closes your real site to whoever used it.
 
+A program that tries one record number after another, such as `/api/orders/1004`, finds a planted password in the answer about a missing one. The status stays 404 and the words of your app stay. [More about it](reference.md#decoys-where-your-site-has-nothing)
+
 * **People still see your own page.** So do search engines and other robots that say what they are, programs that send a key and programs that follow a link on your site.
 * Asking alone never blocks anybody. Using the planted password does.
 * **Does your app answer every address with its start page and status 200?** Then this does nothing. Many apps with one page do that, for example with `not_found_handling` set to `single-page-application`.
 * Does a program of yours need the 404 at one of these names? Add the name to `DISABLED_DECOYS`.
 * It has the same names and rules as [on a server](reference.md#decoys-where-your-site-has-nothing), where we also tried it with a small AI agent. On Workers only our tests used it so far.
+
+Without `GAPS` too, a program that sends an attack on the server, such as SQL injection, and also tries 5 record numbers within an hour counts as proven, as on a server. Each copy of the Worker counts for itself, so a visitor whose requests reach different copies is noticed later or not at all.
 
 ## A false back office
 
