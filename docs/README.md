@@ -14,6 +14,8 @@ You built something and put it online. This is the short way to protect it, writ
 | Let your AI assistant check and repair your app | [Skills for coding assistants](https://github.com/SableWarden/skills) | 5 minutes |
 | Stop part of an attack at Cloudflare | [Cloudflare](cloudflare.md) | 5 minutes |
 | Keep nginx in front and put SableWarden beside it | [Beside your site](beside.md) | 15 minutes |
+| Look up a setting or a signal | [Reference](reference.md) | when needed |
+| Compare SableWarden with other projects | [Other projects](compare.md) | 3 minutes |
 | Make an attack expensive for an AI agent | [A false back office](office.md) | 5 minutes |
 | Protect an app on Cloudflare Workers | [SableWarden on Workers](cloudflare-workers.md) | 15 minutes |
 | Protect an app on Vercel, Netlify or another hosting | [Other hosting](hosting.md) | 5 minutes |
