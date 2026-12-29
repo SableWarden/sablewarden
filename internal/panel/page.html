@@ -116,7 +116,12 @@
 <p class="lead">{{t "from"}} {{when .First}} {{t "to"}} {{when .Last}} UTC, {{if .Stopped}}{{t "blocked"}}{{else if .Going}}{{t "going on"}}{{else}}{{t "quiet for over an hour"}}{{end}}</p></div>
 <span class="level {{.Level}}">{{t .Level}}</span></div>
 <ol class="stages" aria-label="{{t "How far it got"}}">{{range .Stages}}<li{{if .Reached}} class="reached"{{end}}{{if .Last}} aria-current="step"{{end}}>{{t .Name}}</li>{{end}}</ol>
-<section>
+{{with .Story}}<section class="story">
+<div class="head"><h2>{{t "How it went"}}</h2><a class="button" href="/story.png?client={{.Client}}">{{t "Download as a picture"}}</a></div>
+<ol>{{range .Lines}}<li{{if .Caught}} class="caught"{{end}}><span class="time">{{.At}}</span> {{.Text}}</li>{{end}}</ol>
+<p class="note">{{t "The picture names no address and no place of your site, so you can show it to others. Times are UTC."}}</p>
+</section>
+{{end}}<section>
 <h2>{{t "What may come next"}}</h2>
 <p class="answer">{{t .Next}}</p>
 <p>{{t .Prepare}}</p>

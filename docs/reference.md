@@ -239,6 +239,8 @@ Open **Decoys** in the panel and press **Look at my site**. SableWarden reads th
 
 ## Reports and other tools
 
+When somebody uses a planted credential, the page of the attack tells it in a few lines under **How it went**. **Download as a picture** gives you the same as an image for your team or for social media. It holds no IP addresses and no places of your site, only decoy names that are the same for everybody, such as `/admin`.
+
 **Download report** on the page of an incident gives you a document for your national CERT, hosting provider or auditor. Findings carry MITRE ATT&CK numbers and can be exported as STIX 2.1, ECS or CSV. [How to use them](integrations.md)
 
 ## Alerts

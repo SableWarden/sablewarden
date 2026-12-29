@@ -40,6 +40,7 @@ type attackView struct {
 	Next     string
 	Prepare  string
 	Consult  *consultView
+	Story    *storyView // nil when nobody used a planted credential
 }
 
 type memberView struct {
@@ -87,7 +88,7 @@ func (p *Panel) loadAttack(client string) (*attackView, bool) {
 		if !row.Has(client) {
 			continue
 		}
-		v := &attackView{attackRow: row, Next: forecasts[row.Stage][0], Prepare: forecasts[row.Stage][1]}
+		v := &attackView{attackRow: row, Next: forecasts[row.Stage][0], Prepare: forecasts[row.Stage][1], Story: p.tell(client)}
 		blocked := map[string]bool{}
 		active, _ := p.blocks.Snapshot()
 		for _, b := range active {
