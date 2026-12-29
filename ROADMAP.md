@@ -121,3 +121,12 @@ Status: built, and the office on Workers was tried by a script on one real site 
 * [The false back office on Cloudflare Workers](docs/cloudflare-workers.md#a-false-back-office).
 * A slow disk no longer holds up visitors when blocks are stored.
 * A limit for wrong passwords in the panel, and only trusted proxies can speak for visitors beside nginx.
+
+## v0.12: what real agents taught us
+
+Status: built, and tried with one small AI agent in our own laboratory. Not yet with a strong model or on a busy site.
+
+* [Decoys where the site has nothing](docs/reference.md#decoys-where-your-site-has-nothing), at names such as `/admin`.
+* A program that attacks and then reads records by number is blocked.
+* [All runs with real agents](docs/agent-runs.md), good and bad.
+* Alerts try again when the channel does not answer.
