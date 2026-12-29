@@ -1,7 +1,7 @@
 // The memory of the Worker, in two kinds of Durable Objects: one for each suspicious
 // visitor, and a single one for what the whole site shares.
 import { DurableObject } from "cloudflare:workers";
-import { choose, send } from "./alert.js";
+import { choose, forget, send } from "./alert.js";
 import { fromHex, prepare, toHex } from "./canary.js";
 import { read } from "./config.js";
 import data from "./data.js";
@@ -96,7 +96,12 @@ export class Site extends DurableObject {
 		const messages = events.map((e) => [choose(state, e, language, Date.now()), e]).filter(([text]) => text);
 		if (messages.length === 0) return;
 		await this.ctx.storage.put("alerts", state);
-		for (const [text, e] of messages) await send(this.env, text, e);
+		for (const [text, e] of messages) {
+			if (await send(this.env, text, e)) continue;
+			const latest = await this.ctx.storage.get("alerts"); // others may have written meanwhile
+			forget(latest, e);
+			await this.ctx.storage.put("alerts", latest);
+		}
 	}
 }
 
