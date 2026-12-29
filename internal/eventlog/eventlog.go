@@ -21,6 +21,7 @@ type Log struct {
 	max  int64
 	f    *os.File
 	size int64
+	cut  bool // the file ends in the middle of a line
 }
 
 // Open opens or creates the log.
@@ -30,7 +31,7 @@ func Open(path string, max int64) (*Log, error) {
 }
 
 func (l *Log) open() error {
-	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_APPEND|os.O_RDWR, 0o600)
 	if err != nil {
 		return err
 	}
@@ -39,7 +40,12 @@ func (l *Log) open() error {
 		f.Close()
 		return err
 	}
-	l.f, l.size = f, st.Size()
+	l.f, l.size, l.cut = f, st.Size(), false
+	if l.size > 0 { // a power cut can leave half a line
+		last := make([]byte, 1)
+		_, err := f.ReadAt(last, l.size-1)
+		l.cut = err == nil && last[0] != '\n'
+	}
 	return nil
 }
 
@@ -72,8 +78,14 @@ func (l *Log) Write(e any) error {
 			return err
 		}
 	}
+	if l.cut { // only the broken line is lost, not this one too
+		b = append([]byte{'\n'}, b...)
+	}
 	n, err := l.f.Write(b)
 	l.size += int64(n)
+	if n > 0 {
+		l.cut = b[n-1] != '\n'
+	}
 	return err
 }
 
