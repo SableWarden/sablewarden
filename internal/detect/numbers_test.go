@@ -76,3 +76,37 @@ func TestNumbersKeepLittleMemory(t *testing.T) {
 		}
 	}
 }
+
+// One attack alone and reading records alone are both too little for a block.
+func TestRecordsAfterAnAttack(t *testing.T) {
+	for name, c := range map[string]struct {
+		attack string
+		by     string // who sends the attack
+		person bool
+		tries  int
+		want   bool
+	}{
+		"agent":                {"SQL injection", "agent", false, 5, true},
+		"too few":              {"SQL injection", "agent", false, 4, false},
+		"no attack":            {"", "agent", false, 50, false},
+		"only in the browser":  {"script injection", "agent", false, 50, false},
+		"another program":      {"SQL injection", "scanner", false, 50, false},
+		"attack from a person": {"SQL injection", "agent", true, 50, false},
+	} {
+		blocked := ""
+		e := New(100, func(ev Evidence) string { blocked = ev.Reason; return "blocked" }, func(Event) {})
+		if c.attack != "" {
+			r := req("192.0.2.9", "/search", c.by)
+			r.Program = !c.person
+			e.Content(r, "", "", []string{c.attack}, "/search?q=x")
+		}
+		for i := range c.tries {
+			r := req("192.0.2.9", fmt.Sprintf("/api/orders/%d", 1000+i), "agent")
+			r.Program = true
+			e.Status(r, 200)
+		}
+		if (blocked == SigRecords) != c.want {
+			t.Errorf("%s: %q", name, blocked)
+		}
+	}
+}

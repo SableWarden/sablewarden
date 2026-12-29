@@ -53,6 +53,7 @@ var table = map[string][]Technique{
 	detect.SigAPISearch:    {ownSites},
 	detect.SigThinking:     {ownSites},
 	detect.SigNumbers:      nil, // an honest program does it too
+	detect.SigRecords:      {exploit},
 	detect.SigSeries:       {vulnScan, exploit},
 	detect.SigInjection:    {exploit},
 	detect.SigFlood:        nil, // it may be a broken program
