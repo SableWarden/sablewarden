@@ -34,6 +34,7 @@ What the signals mean:
 - attack_tool_probe, attack_pattern: the request held the mark of an attack tool or a common attack. It says nothing about success, and a forged link can cause it.
 - false_browser: the client calls itself a modern browser but did not send the headers that such browsers always send. Usually a program, sometimes a monitoring or preview service.
 - api_description_search, pauses_to_think: read files that describe the site, or worked in steps with pauses, like an AI agent. Search engines can look similar.
+- decoy_in_a_gap: a program asked for a name such as /admin that the site does not have, and got a decoy. Attack agents do it, and so do curious scripts. Weak alone.
 - guesses_record_numbers: a program tried many record numbers, such as /orders/7, and some did not exist. It may be reading the records of other people. Honest programs can do it too.
 - reads_records_after_attack: the same program sent an attack on the server and then tried many record numbers, such as /orders/7. It may already have read the records of other people. Strong evidence.
 - attack_series: a program sent several different attack requests, and no link or page could have caused them. Strong evidence of a scanner or an agent.

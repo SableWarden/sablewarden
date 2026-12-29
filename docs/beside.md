@@ -9,7 +9,7 @@ nginx keeps serving your site. SableWarden stands beside it and gets only three 
 | Who carries the traffic | SableWarden | nginx |
 | SableWarden stops | The site stops | The site works, without protection |
 | Changes at your application | New address | None |
-| Slowing down, `robots.txt` trail, junk email check | Yes | No, they change the traffic |
+| Slowing down, `robots.txt` trail, decoys in gaps, junk email check | Yes | No, they change the traffic |
 
 You need nginx 1.13.4 or newer with `auth_request`, on the same machine. Check with `nginx -V 2>&1 | grep -o http_auth_request`. The packages of Debian and Ubuntu have it.
 

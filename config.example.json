@@ -12,6 +12,7 @@
   "junk_mail": { "mode": "off", "paths": [], "allow": [], "file": "" },
   "slow": false,
   "trail": false,
+  "gaps": false,
   "office": false,
   "ecs_log": false,
   "panel": "127.0.0.1:9090",

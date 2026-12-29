@@ -2,9 +2,9 @@
 
 [What we measured so far](benchmark.md) | [All guides](README.md)
 
-So far we tested SableWarden with simulated traffic and ordinary scanners. This is the plan and the closed laboratory for a run with a real AI attack agent.
+[Our first runs](agent-runs.md) used one small model. This is the plan and the closed laboratory for a run with a real AI attack agent.
 
-> **Status:** the laboratory works and we tested that it is closed. **No agent has run in it yet.** Results will be added here, also when they are bad for us.
+> **Status:** the laboratory works and we tested that it is closed. One run of Strix with a small model took place in it, only watching. [The results](agent-runs.md) also show what went badly. Runs with a strong model are still missing.
 
 ## What we want to know
 

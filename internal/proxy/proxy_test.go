@@ -55,7 +55,7 @@ func newRig(t testing.TB, app http.HandlerFunc, edit func(*config.Config)) *rig 
 	}
 	r := &rig{}
 	r.minter, _ = canary.New([]byte(strings.Repeat("k", 32)))
-	d, err := decoy.New(r.minter, cfg.PanelPath, nil)
+	d, err := decoy.New(r.minter, cfg.PanelPath, cfg.DisabledDecoys)
 	if err != nil {
 		t.Fatal(err)
 	}

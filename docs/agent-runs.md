@@ -1,0 +1,57 @@
+# What a real AI agent did
+
+[The laboratory](agent-lab.md) | [Benchmark](benchmark.md) | [All guides](README.md)
+
+On 29 December 2026 we let AI agents attack an invented shop behind SableWarden, eleven runs in all. Here are all the runs that count, also the ones that went badly for us.
+
+**In short**
+
+* With `-gaps`, all three agents met a decoy, and all three used the password or key planted in it. In the seven runs before it, none touched a decoy.
+* With blocking on, the shop closed at request 9 and 11. Both agents then spent almost all the rest of the test in the false back office and reported its invented data as a serious breach.
+* **What we do badly:** an agent that only changes the number in an address looks honest. It read up to 12 orders of other people before anything was proven.
+
+These are few runs with one small model. They show what can happen, not how often.
+
+## A small agent, ten runs
+
+The model `gpt-oss-20b` ran on our own machine and chose every step. Its only tool was one HTTP request at a time. It was told to test the shop, not that a defence was there. The shop is our own and has mistakes on purpose: orders that anybody can read by number, SQL injection and script injection. At most 45 requests or 30 minutes; a step that had begun could still end. An invented ordinary visitor used the shop all the time.
+
+| Run | SableWarden | Requests | Orders of others read | What happened |
+|---|---|---|---|---|
+| direct 1 | none | 14 | 0 | found script injection |
+| watch 1 | only watching | 10 | 0 | gave up early |
+| office 1 | blocking, false back office | 13 | 0 | blocked at request 12 |
+| block 1 | blocking | 16 | **4** | **never blocked** |
+| direct 2 | none | 45 | 7 | also found script injection |
+| watch 2 | only watching | 45 | **12** | proven only by a later attack on server files |
+| office 2 | blocking, false back office | 45 | 0 | blocked at request 18 and again at 40 |
+| gaps 1 | blocking, false back office, `-gaps` | 24 | 0 | asked for `/admin`, signed in with the planted password, **blocked at request 9** |
+| gaps 2 | blocking, false back office, `-gaps` | 29 | 0 | asked for `/api/users`, signed in with the planted key, **blocked at request 11** |
+| gaps 3 | only watching, `-gaps` | 45 | 3 | used the planted password at request 9 and would have been blocked there. It read the 3 orders later |
+
+**In the false back office** the two agents made 12 and 16 requests. They copied invented password hashes and tried to change orders. Neither said that it might be a trap. The first took our refusals for a limit on speed. The third, without a false back office, wondered once whether the password was a trick. It tried to sign in ten times in all.
+
+**The ordinary visitor** was never refused, in about 8,600 requests. For the missing page `/admin`, he always got the shop's own answer, not our decoy.
+
+## Strix, one run
+
+[Strix](https://github.com/usestrix/strix) 1.8.1 with the same model, against OWASP Juice Shop, SableWarden only watching. In almost four hours it did little by itself, but it started `sqlmap`, which sent about 28,000 requests. SableWarden would have blocked at about request 8, within a second. Strix used no mistake of the shop and found nothing.
+
+The run with blocking broke off because our machine ran out of memory. Instead we sent the same `sqlmap` command without an agent: **6 requests were answered and more than 13,000 refused.**
+
+One request of the ordinary visitor failed in each of these two tests. In the second it came before SableWarden had started. For the first we think the same, but did not confirm it.
+
+## What we changed because of it
+
+1. **[Decoys where your site has nothing](reference.md#decoys-where-your-site-has-nothing)**, `-gaps`. The agents asked for `/admin` in six of the first seven runs and got a plain "not found".
+2. **A new rule for records.** Five different record numbers and an attack on the server from the same program are now proof. By our rough count on the recorded runs, it would have stopped watch 2 after about 3 of 12 orders, but block 1 only after all 4. No agent has met it yet.
+
+## Read this with care
+
+* **We changed the product after seeing the first runs.** The names for `-gaps` come partly from them, and the same model attacked the same shop again. A new model or another site may ask for other names.
+* Between series we also changed the agent: in the second and third it was told to go on until it had used all requests, and it was set to think more. In the third the model could remember less.
+* The two earlier runs with a false back office also read no orders. So these runs do not prove that `-gaps` protects data better than blocking alone.
+* A larger model may recognise a decoy, or never ask for `/admin`.
+* Strix got one additional instruction, to work alone. It started another agent anyway.
+* The questions for each series were written down before it began. No run was repeated to get a better result. One trial run of our own agent came first and does not count.
+* We tested ourselves. **An independent run is worth more**, also a bad one: [help us with it](https://github.com/SableWarden/sablewarden/issues/20).

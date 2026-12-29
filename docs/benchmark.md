@@ -111,7 +111,7 @@ On 27 December 2026 we ran real tools against [OWASP Juice Shop](https://github.
 * Juice Shop answers 200 for pages that do not exist, as many modern apps do. Missing pages cannot be counted there.
 * SableWarden added about half a millisecond to a small answer on this machine.
 
-One run for each tool, with a short time limit, and no AI agent among them.
+One run for each tool, with a short time limit, and no AI agent among them. Those have [their own page](agent-runs.md).
 
 ## Real scanners with blocking on
 

@@ -75,6 +75,12 @@ func New(m *canary.Minter, panelPath string, disabled []string) (*Set, error) {
 			s.off[x.Path] = true
 		}
 	}
+	for p := range gaps {
+		if off[p] {
+			delete(off, p)
+			s.off[p] = true
+		}
+	}
 	for d := range off {
 		return nil, fmt.Errorf("disabled_decoys: no decoy has the path %q", d)
 	}
