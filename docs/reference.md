@@ -207,6 +207,10 @@ sablewarden test-ai
 
 ARTEX checks whether a file that it guessed looks foreign. So decoys carry the usual headers of your application, for example `Server`, and differ between directories. Cookies are never copied. SableWarden learns the headers from the latest pages, so after a restart it needs a few visits.
 
+### The whole trap
+
+`-trap` or `SABLEWARDEN_TRAP=true` turns on three things that work best together: `-gaps` puts a door where your site has none, `-office` lets the planted password open it, and `-block` closes your real site to whoever used it. Beside a web server (`-beside`) it leaves out `-gaps`, which cannot work there.
+
 ### A false back office
 
 `-office` lets planted passwords open the decoy panel. Behind it is a back office with invented customers, orders and exports that costs an AI agent time and tokens, while the real site can stay closed for it. Nobody gets in without a stolen credential. [How it works and what to think about first](office.md).
@@ -236,6 +240,8 @@ Open **Decoys** in the panel and press **Look at my site**. SableWarden reads th
 * This works without AI. A connected model can choose from the same list, but it cannot add a path or turn anything on.
 
 ## Reports and other tools
+
+When somebody uses a planted credential, the page of the attack tells it in a few lines under **How it went**. **Download as a picture** gives you the same as an image for your team or for social media. It holds no IP addresses and no places of your site, only decoy names that are the same for everybody, such as `/admin`.
 
 **Download report** on the page of an incident gives you a document for your national CERT, hosting provider or auditor. Findings carry MITRE ATT&CK numbers and can be exported as STIX 2.1, ECS or CSV. [How to use them](integrations.md)
 

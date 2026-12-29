@@ -89,3 +89,23 @@ func TestCloudflare(t *testing.T) {
 		t.Error("a broken token was accepted")
 	}
 }
+
+func TestTrap(t *testing.T) {
+	t.Setenv("SABLEWARDEN_TRAP", "true")
+	for _, beside := range []bool{false, true} {
+		c, err := Load("")
+		if err != nil {
+			t.Fatal(err)
+		}
+		c.Beside = beside
+		if !beside {
+			c.Upstream = "http://127.0.0.1:3000"
+		}
+		if err := c.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		if !c.Blocking.Enabled || !c.Office || c.Gaps == beside {
+			t.Errorf("beside %v: blocking %v, office %v, gaps %v", beside, c.Blocking.Enabled, c.Office, c.Gaps)
+		}
+	}
+}

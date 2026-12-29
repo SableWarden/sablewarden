@@ -28,13 +28,14 @@ export function read(env) {
 		console.error("FINDINGS_KEY must have at least 24 letters and digits, so the page with findings is off"); // never write the key itself
 		key = "";
 	}
+	const trap = oneOf("TRAP", ["on", "off"], "off") === "on"; // the three below together
 	return {
 		key,
-		blocking: oneOf("BLOCKING", ["on", "off"], "off") === "on",
+		blocking: oneOf("BLOCKING", ["on", "off"], "off") === "on" || trap,
 		blockFor: minutes * 60e3,
 		panel,
-		office: oneOf("OFFICE", ["on", "off"], "off") === "on",
-		gaps: oneOf("GAPS", ["on", "off"], "off") === "on",
+		office: oneOf("OFFICE", ["on", "off"], "off") === "on" || trap,
+		gaps: oneOf("GAPS", ["on", "off"], "off") === "on" || trap,
 		decoys: paths("DECOYS").filter((p) => data.decoy.catalog.some((f) => f.path === p) || complain("DECOYS", p, "a path from the catalog")),
 		disabled: paths("DISABLED_DECOYS"),
 		ignore: list(env.IGNORE).map((r) => range(r) ?? complain("IGNORE", r, "a list of addresses and ranges")).filter(Boolean),

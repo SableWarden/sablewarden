@@ -103,7 +103,7 @@ With a wrong key your own app answers, so a stranger does not learn that the pag
 
 ## Decoys where your site has nothing
 
-With `"GAPS": "on"` a program that asks for `/admin`, `/api/users` or `/config.json` finds a form or a short text with a planted password or key, but only when your app itself says 404. AI agents try such names on every site. Turn on `OFFICE` and `BLOCKING` too: then the password opens the false back office and closes your real site to whoever used it.
+With `"GAPS": "on"` a program that asks for `/admin`, `/api/users` or `/config.json` finds a form or a short text with a planted password or key, but only when your app itself says 404. AI agents try such names on every site. With `"TRAP": "on"` you turn on `OFFICE` and `BLOCKING` too: then the password opens the false back office and closes your real site to whoever used it.
 
 A program that tries one record number after another, such as `/api/orders/1004`, finds a planted password in the answer about a missing one. The status stays 404 and the words of your app stay. [More about it](reference.md#decoys-where-your-site-has-nothing)
 
@@ -130,6 +130,7 @@ They are in `wrangler.jsonc`, under `vars`. Deploy again after a change.
 
 | Name | Meaning |
 |---|---|
+| `TRAP` | `on` turns on `BLOCKING`, `OFFICE` and `GAPS` together, whatever they say |
 | `BLOCKING` | `on` blocks proven attackers. `off` only writes what would be blocked |
 | `BLOCK_MINUTES` | Length of a block, from 1 to 1440 minutes |
 | `IGNORE` | Addresses and ranges that are never checked, separated with spaces |
