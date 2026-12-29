@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -69,6 +70,7 @@ func TestErrorsDoNotLeakTheSecretURL(t *testing.T) {
 	var out bytes.Buffer
 	n := New(config.Alerts{MinLevel: "high", Webhook: "http://127.0.0.1:1/SECRET"}, slog.New(slog.NewTextHandler(&out, nil)))
 	n.http.Transport = &http.Transport{}
+	n.pauses = nil
 	n.Notify(ev("192.0.2.1", "high"))
 	n.Close(context.Background())
 	if out.Len() == 0 || strings.Contains(out.String(), "SECRET") {
@@ -90,5 +92,36 @@ func TestOwnerIsToldThatAlertsStop(t *testing.T) {
 	n.Close(context.Background())
 	if len(got) != hourlyLimit+1 || !strings.Contains(got[len(got)-1], "hide an attack") {
 		t.Fatal(len(got), got[len(got)-1])
+	}
+}
+
+// The service of the owner can be away for a moment, and then the alert must not be lost.
+func TestAlertsAreTriedAgain(t *testing.T) {
+	for name, c := range map[string]struct {
+		answers []int // to the first requests, then 200
+		events  int
+		want    int // requests
+	}{
+		"away for a moment":        {[]int{503, 429}, 1, 3},
+		"wrong address":            {[]int{404}, 1, 1},
+		"away for longer":          {[]int{500, 500, 500}, 2, 4},
+		"away, and the same again": {[]int{500}, 3, 2},
+	} {
+		var asked atomic.Int64
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			if i := int(asked.Add(1)) - 1; i < len(c.answers) {
+				w.WriteHeader(c.answers[i])
+			}
+		}))
+		n := New(config.Alerts{MinLevel: "high", Language: "en", Webhook: srv.URL}, slog.New(slog.DiscardHandler))
+		n.pauses = []time.Duration{time.Millisecond, time.Millisecond}
+		for range c.events {
+			n.Notify(ev("192.0.2.1", "high"))
+		}
+		n.Close(context.Background())
+		srv.Close()
+		if got := int(asked.Load()); got != c.want {
+			t.Errorf("%s: %d requests, not %d", name, got, c.want)
+		}
 	}
 }

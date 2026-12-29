@@ -60,21 +60,50 @@ export function choose(state, e, language, now) {
 	return text(e, language);
 }
 
+// forget lets the next finding try again after a message that nobody took.
+export function forget(state, e) {
+	delete state.sent[`${e.client} ${e.level}`];
+	state.muted = false;
+}
+
 export const hasChannel = (env) => Boolean(env.ALERT_WEBHOOK || env.DISCORD_WEBHOOK || env.TELEGRAM_TOKEN);
 
-export async function send(env, message, event) {
+const pauses = [1000, 5000]; // before another try
+const longestPause = 15e3;
+
+// post sends one message and tries again when the service is only away for a moment.
+async function post(url, body, wait) {
+	for (let i = 0; ; i++) {
+		let pause = pauses[i];
+		let problem;
+		try {
+			const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10e3) });
+			await r.body?.cancel();
+			if (r.ok) return "";
+			problem = `HTTP ${r.status}`;
+			if (r.status !== 429 && r.status < 500) return problem; // a wrong address or token does not get better
+			pause = Math.max(pause, Math.min(1000 * (Number(r.headers.get("Retry-After")) || 0), longestPause));
+		} catch (e) {
+			problem = e.name; // the message could hold the secret address
+		}
+		if (i >= pauses.length) return problem;
+		await wait(pause);
+	}
+}
+
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// send tells all channels and reports whether at least one of them took the message.
+export async function send(env, message, event, wait = sleep) {
 	const channels = [
 		["discord", env.DISCORD_WEBHOOK, { content: message, allowed_mentions: { parse: [] } }],
 		["telegram", env.TELEGRAM_TOKEN && `https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, { chat_id: env.TELEGRAM_CHAT, text: message, link_preview_options: { is_disabled: true } }],
 		["webhook", env.ALERT_WEBHOOK, { text: message, event }],
 	].filter(([, url]) => url);
-	await Promise.all(channels.map(async ([name, url, body]) => {
-		try {
-			const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10e3) });
-			await r.body?.cancel();
-			if (!r.ok) console.error(`alert not delivered by ${name}: HTTP ${r.status}`);
-		} catch (e) {
-			console.error(`alert not delivered by ${name}: ${e.name}`); // the message could hold the secret address
-		}
+	const taken = await Promise.all(channels.map(async ([name, url, body]) => {
+		const problem = await post(url, body, wait);
+		if (problem) console.error(`alert not delivered by ${name}: ${problem}`);
+		return !problem;
 	}));
+	return taken.includes(true);
 }

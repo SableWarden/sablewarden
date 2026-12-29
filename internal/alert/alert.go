@@ -11,7 +11,10 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/SableWarden/sablewarden/internal/config"
@@ -40,12 +43,13 @@ type Notifier struct {
 	sent    map[string]time.Time
 	recent  []time.Time
 	muted   bool
+	pauses  []time.Duration // before another try
 }
 
 // New starts the background worker.
 func New(cfg config.Alerts, log *slog.Logger) *Notifier {
 	n := &Notifier{cfg: cfg, queue: make(chan detect.Event, 256), done: make(chan struct{}),
-		http: &http.Client{Timeout: 10 * time.Second}, log: log, sent: map[string]time.Time{}}
+		http: &http.Client{Timeout: 10 * time.Second}, log: log, sent: map[string]time.Time{}, pauses: []time.Duration{time.Second, 5 * time.Second}}
 	if cfg.DiscordWebhook != "" {
 		n.senders = append(n.senders, sender{"discord", cfg.DiscordWebhook, func(t string, _ detect.Event) any {
 			return map[string]any{"content": t, "allowed_mentions": map[string]any{"parse": []string{}}}
@@ -108,13 +112,56 @@ func (n *Notifier) run() {
 			// Somebody may cause many alerts on purpose, to hide the one that matters.
 			text = quiet[n.cfg.Language]
 		}
-		for _, s := range n.senders {
-			if err := n.post(s, text, e); err != nil {
-				n.log.Error("alert not delivered", "channel", s.name, "error", err)
-			}
+		if !n.deliver(text, e) {
+			// Nobody was told, so the next finding may try.
+			delete(n.sent, e.Client+" "+e.Level)
+			n.muted = false
 		}
 	}
 }
+
+// deliver sends one message to all channels at once, so a dead one does not hold up the
+// others. It reports whether at least one of them took it.
+func (n *Notifier) deliver(text string, e detect.Event) bool {
+	var wg sync.WaitGroup
+	var taken atomic.Bool
+	for _, s := range n.senders {
+		wg.Go(func() {
+			err := n.post(s, text, e)
+			for _, pause := range n.pauses {
+				var f *failure
+				if err == nil || errors.As(err, &f) && !f.passes() {
+					break // a wrong address or token does not get better
+				}
+				if f != nil {
+					pause = max(pause, f.after)
+				}
+				time.Sleep(pause)
+				err = n.post(s, text, e)
+			}
+			if err != nil {
+				n.log.Error("alert not delivered", "channel", s.name, "error", err)
+				return
+			}
+			taken.Store(true)
+		})
+	}
+	wg.Wait()
+	return taken.Load()
+}
+
+// failure is an answer that says no.
+type failure struct {
+	status int
+	after  time.Duration // how long the service asks to wait
+}
+
+func (f *failure) Error() string { return fmt.Sprintf("HTTP %d", f.status) }
+
+// passes reports whether the same message can work a little later.
+func (f *failure) passes() bool { return f.status == http.StatusTooManyRequests || f.status >= 500 }
+
+const longestPause = 30 * time.Second
 
 var quiet = map[string]string{
 	"en": "SableWarden: many alerts in one hour, so further ones are not sent for now. This can be done on purpose to hide an attack. Look at the panel.",
@@ -164,7 +211,8 @@ func (n *Notifier) post(s sender, text string, e detect.Event) error {
 	defer resp.Body.Close()
 	io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 	if resp.StatusCode >= 300 {
-		return fmt.Errorf("HTTP %d", resp.StatusCode)
+		seconds, _ := strconv.ParseFloat(resp.Header.Get("Retry-After"), 64)
+		return &failure{resp.StatusCode, time.Duration(min(max(seconds, 0), longestPause.Seconds()) * float64(time.Second))}
 	}
 	return nil
 }
