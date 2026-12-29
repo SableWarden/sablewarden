@@ -27,6 +27,7 @@ const (
 	// MaxManual is the longest block a person can set.
 	MaxManual     = 7 * 24 * time.Hour
 	maxExceptions = 1000
+	maxActions    = 1000 // of the audit log that wait for a slow disk
 )
 
 // Block is one blocked visitor.
@@ -84,6 +85,14 @@ type List struct {
 	mu         sync.RWMutex
 	blocks     map[netip.Addr]*entry
 	exceptions []Exception
+
+	// Visitors wait for mu, so nobody may hold it while the disk works. What has to be
+	// written is noted here and done by write.
+	changed bool
+	actions []Action
+	dropped int
+	writing bool
+	disk    sync.Mutex // one writer at a time, always taken before mu
 }
 
 type state struct {
@@ -236,6 +245,7 @@ func (l *List) Add(c netip.Addr, d time.Duration) error {
 	if d < time.Minute || d > MaxManual {
 		return errors.New("a block must last from one minute to seven days")
 	}
+	defer l.Flush() // a person waits until it is stored
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
@@ -260,6 +270,7 @@ func (l *List) set(c netip.Addr, reason, by string, now time.Time, d time.Durati
 // Undo removes a block and keeps the address exempt for a day, so that it does not
 // return at once.
 func (l *List) Undo(c netip.Addr) {
+	defer l.Flush() // a person waits until it is stored
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.purge(l.now())
@@ -271,6 +282,7 @@ func (l *List) Undo(c netip.Addr) {
 
 // UndoAll removes every block.
 func (l *List) UndoAll() {
+	defer l.Flush() // a person waits until it is stored
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.purge(l.now())
@@ -303,6 +315,7 @@ func (l *List) Except(p netip.Prefix, d time.Duration) error {
 	if p.Addr().Is6() && p.Bits() > 64 { // visitors are known only by their /64
 		p = netip.PrefixFrom(p.Addr(), 64).Masked()
 	}
+	defer l.Flush() // a person waits until it is stored
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.purge(l.now())
@@ -338,6 +351,7 @@ func (l *List) Except(p netip.Prefix, d time.Duration) error {
 
 // Unexcept removes an exception.
 func (l *List) Unexcept(p netip.Prefix) {
+	defer l.Flush() // a person waits until it is stored
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	kept := l.exceptions[:0:0]
@@ -431,25 +445,83 @@ func (l *List) protected(c netip.Addr) bool {
 var shared = append(cloudflare.Ranges(), netip.MustParsePrefix("2001:4860:4801::/48"))
 
 func (l *List) audit(a Action) {
-	if l.opt.Audit != nil {
-		a.Time = l.now().UTC()
-		l.opt.Audit(a)
+	if l.opt.Audit == nil {
+		return
+	}
+	if len(l.actions) >= maxActions {
+		l.dropped++
+		return
+	}
+	a.Time = l.now().UTC()
+	l.actions = append(l.actions, a)
+	l.wake()
+}
+
+// save notes that the file is out of date.
+func (l *List) save() {
+	if l.opt.File != "" {
+		l.changed = true
+		l.wake()
 	}
 }
 
-// save replaces the file in one step. A failure is logged: protection goes on in memory.
-func (l *List) save() {
-	if l.opt.File == "" {
+// wake starts a writer when there is none. The caller holds mu.
+func (l *List) wake() {
+	if l.writing {
 		return
 	}
-	b, err := json.MarshalIndent(l.snapshot(), "", "  ")
-	if err == nil {
-		tmp := l.opt.File + ".tmp"
-		if err = os.WriteFile(tmp, b, 0o600); err == nil {
-			err = os.Rename(tmp, l.opt.File)
+	l.writing = true
+	go func() {
+		for l.write() {
+		}
+	}()
+}
+
+// Flush returns when everything up to now is on the disk.
+func (l *List) Flush() { l.write() }
+
+// write brings the disk up to date once. It reports false when there was nothing to do,
+// and the next change then starts a new writer.
+func (l *List) write() bool {
+	l.disk.Lock()
+	defer l.disk.Unlock()
+	l.mu.Lock()
+	if !l.changed && len(l.actions) == 0 {
+		l.writing = false
+		l.mu.Unlock()
+		return false
+	}
+	changed, actions, dropped := l.changed, l.actions, l.dropped
+	l.changed, l.actions, l.dropped = false, nil, 0
+	var s state
+	if changed {
+		s = l.snapshot()
+	}
+	l.mu.Unlock()
+
+	if changed {
+		if err := l.store(s); err != nil {
+			l.opt.Log.Error("blocks not saved, they will be lost after a restart", "error", err)
 		}
 	}
-	if err != nil {
-		l.opt.Log.Error("blocks not saved, they will be lost after a restart", "error", err)
+	for _, a := range actions {
+		l.opt.Audit(a)
 	}
+	if dropped > 0 {
+		l.opt.Log.Error("the disk is too slow, so some actions are missing in the audit log", "missing", dropped)
+	}
+	return true
+}
+
+// store replaces the file in one step. After a failure protection goes on in memory.
+func (l *List) store(s state) error {
+	b, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := l.opt.File + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, l.opt.File)
 }

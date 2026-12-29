@@ -285,7 +285,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request) {
 	p.sessions[sha256.Sum256([]byte(id))] = now.Add(sessionLife)
 	p.mu.Unlock()
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: id, Path: "/", MaxAge: int(sessionLife / time.Second), HttpOnly: true, SameSite: http.SameSiteStrictMode,
-		Secure: r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"}) // the panel itself speaks plain HTTP
+		Secure: r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")}) // the panel itself speaks plain HTTP
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
