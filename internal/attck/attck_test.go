@@ -12,7 +12,7 @@ import (
 // Every signal must be mapped, or be left out on purpose with an empty entry.
 func TestEverySignalIsCovered(t *testing.T) {
 	pkgs, n := token.NewFileSet(), 0
-	for _, name := range []string{"detect.go", "behaviour.go"} {
+	for _, name := range []string{"detect.go", "behaviour.go", "numbers.go"} {
 		f, err := parser.ParseFile(pkgs, "../detect/"+name, nil, 0)
 		if err != nil {
 			t.Fatal(err)

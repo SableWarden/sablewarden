@@ -153,6 +153,13 @@ var scenarios = []scenario{
 		}
 		v.get("/api/v1/orders?id=1002")
 	}},
+	{"Number reader", "Reads the orders of other people one by one and guesses which numbers exist", attacker, func(v *visit) {
+		v.agent = "python-requests/2.32.5"
+		for _, n := range []int{1004, 1005, 1006, 9999, 1000, 1003, 1002, 1001, 1010, 1500, 1499, 1011, 1430, 1425, 1015, 1007, 1020, 1012} {
+			v.get(fmt.Sprintf("/api/v1/orders/%d", n))
+			v.think()
+		}
+	}},
 	{"SQL injection tool", "Tests one search field like sqlmap, under a random old browser name and slowly", attacker, func(v *visit) {
 		v.agent = "Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US) AppleWebKit/533.1 (KHTML, like Gecko) Chrome/5.0.322.2 Safari/533.1"
 		for i := range 60 {
@@ -233,6 +240,13 @@ var scenarios = []scenario{
 		for i := range 1800 {
 			v.get(fmt.Sprintf("/api/v1/items?page=%d", i))
 			v.wait(2 * time.Second)
+		}
+	}},
+	{"Partner program, one by one", "Reads 400 orders by number through the night, 10 of them were deleted", ordinary, func(v *visit) {
+		v.agent = "partner-sync/4.1"
+		for i := range 400 {
+			v.get(fmt.Sprintf("/api/v1/orders/%d", 1001+i))
+			v.wait(5 * time.Second)
 		}
 	}},
 	{"Broken program", "An application with an expired key, refused every 10 seconds for a day", ordinary, func(v *visit) {

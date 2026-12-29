@@ -134,6 +134,7 @@ type hour struct {
 	inject         set // different attacks on the server sent by a tool
 	logins         int
 	guesses        int // refused logins on a page for signing in
+	walks          map[string]*walk
 }
 
 // set holds hashes, so a visitor cannot fill the memory with long addresses.
@@ -223,12 +224,22 @@ func (e *Engine) Seen(r Request) {
 func (e *Engine) Status(r Request, status int) {
 	missing := (status == 403 || status == 404 || status == 405) && !Static(r.Path)
 	refused := status == 401 && r.Method == "POST"
-	if !missing && !refused {
+	numbers := ""
+	if (r.Program || r.FalseBrowser) && !r.Referred && status != 401 && !Static(r.Path) {
+		numbers = form(r.Path)
+	}
+	if !missing && !refused && numbers == "" {
 		return
 	}
 	e.update(r, func(c *client, now time.Time) (out []Event) {
+		if numbers != "" {
+			out = c.guesses(out, now, r, numbers, missing)
+		}
 		if refused {
 			return c.login(out, now, r)
+		}
+		if !missing {
+			return out
 		}
 		if scannerUA(strings.ToLower(r.UserAgent)) != "" { // it even says that it is one
 			out = c.series(out, now, r, r.Path)

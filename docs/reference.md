@@ -48,6 +48,7 @@ What was found, also without the panel:
 | 20 missing or forbidden pages in a minute | 15 |
 | 40 different pages in a minute | 10 |
 | 300 requests in a minute | 10 |
+| 10 different record numbers in an hour at one kind of address, such as `/orders/7`, from a program that follows no links, 3 of them missing or forbidden | 10 |
 | Steps with pauses, like a model that thinks, only beside another finding | 10 |
 | 5 different attack requests in an hour that only a program can have sent | 60 |
 | 2 different attacks on the server in an hour from a program, such as SQL injection | 80 |
