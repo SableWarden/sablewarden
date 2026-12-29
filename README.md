@@ -6,7 +6,7 @@
 
 [Guides](docs/README.md) | [Reference](docs/reference.md) | [How ARTEX works](docs/artex.md) | [Roadmap](ROADMAP.md) | [Help us shape it](#help-us-shape-it)
 
-![The panel with sample data](docs/panel.png)
+![A short film: an attacker looks for the admin door, and a false house stands up in front of it. Its back is plywood with the word decoy](docs/trap.webp)
 
 ## Were you attacked already?
 
@@ -26,6 +26,28 @@ It also says what to do next. Then follow [When you are attacked](docs/incident.
 
 Files for ARM, macOS and Windows, with checksums, are on the [release page](https://github.com/SableWarden/sablewarden/releases/latest). Or [build it yourself](docs/reference.md#build-it-yourself).
 
+## Set the trap
+
+This is what the film shows. With the program from above, and your application on port 3000:
+
+```bash
+./bin/sablewarden run -upstream http://127.0.0.1:3000 -listen :8080 -block -gaps -office
+```
+
+* `-gaps` puts a door where your site has none, such as `/admin`, with a planted password beside it.
+* `-office` lets that password open [a false back office](docs/office.md) full of invented customers and orders.
+* `-block` closes your real site to whoever used it, for a limited time.
+
+Knock on the door yourself, and then open the same address in a browser:
+
+```bash
+curl http://127.0.0.1:8080/admin
+```
+
+The program gets the decoy, the browser gets your own page. SableWarden never blocks private addresses, so a try from the same machine does not close the site.
+
+Leave out `-block` if you want to watch first. [How `-gaps` decides, and where it does not work](docs/reference.md#decoys-where-your-site-has-nothing)
+
 ## What an attacker meets
 
 | The attacker | SableWarden |
@@ -37,7 +59,7 @@ Files for ARM, macOS and Windows, with checksums, are on the [release page](http
 | comes back | can be sent to a copy of your application without real data, which you prepare |
 | signs in to the fake admin panel | can be let into [a false back office](docs/office.md) that costs an AI agent time and tokens |
 
-**At first it only watches.** You see what it would block and turn blocking on when you agree. SableWarden never attacks back.
+**Without `-block` it only watches.** You see what it would block and turn blocking on when you agree. SableWarden never attacks back.
 
 ## Protect a site
 
@@ -57,6 +79,8 @@ Look at it first. The demo brings its own test site:
 If it stands in front, make sure that the application cannot be reached past it.
 
 ## What else is inside
+
+![The panel with sample data](docs/panel.png)
 
 * **[Panel](docs/reference.md#panel)** on your server, and [alerts](docs/reference.md#alerts) to Discord, Telegram or a webhook.
 * **[One attack, many addresses](docs/reference.md#attacks-from-many-addresses).** Findings that belong together become one story: how far it got and what usually comes next.
