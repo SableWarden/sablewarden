@@ -24,7 +24,7 @@ func run(t *testing.T, logs ...string) *Result {
 	for _, l := range logs {
 		in = append(in, strings.NewReader(l))
 	}
-	r, err := Check(in...)
+	r, err := Check(nil, in...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestLogsAreReadTogetherInOrder(t *testing.T) {
 	w := gzip.NewWriter(&z)
 	io.WriteString(w, old)
 	w.Close()
-	r, err := Check(strings.NewReader(entry(time.Hour, "192.0.2.2", "GET /", 200, 1, "-", browser)+"nonsense\n"+strings.Repeat("a", 3*maxLine)), &z)
+	r, err := Check(nil, strings.NewReader(entry(time.Hour, "192.0.2.2", "GET /", 200, 1, "-", browser)+"nonsense\n"+strings.Repeat("a", 3*maxLine)), &z)
 	if err != nil {
 		t.Fatal(err)
 	}

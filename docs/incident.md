@@ -14,6 +14,22 @@ sablewarden check /var/log/nginx/access.log*
 
 It lists secret files that your site answered, sign ins that may have worked and the addresses behind them. If SableWarden was running at that time, its decoys are in the list too, and their secrets are false. Logs hold no forms and no headers, so a clean result is not proof that nobody got in.
 
+### Was it an address that somebody warned about?
+
+Download a list and give it to `check`. It can be a text file with one address or range a line, or a CSV file with a column named `value`, `ip` or `address`. This is the one of [ThreatDefence](https://github.com/ThreatDefence/agentic-attack-detections), which names the publisher of each entry:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/HEAD/iocs/indicators.csv
+```
+
+```bash
+sablewarden check -list indicators.csv /var/log/nginx/access.log*
+```
+
+**A match is a hint, not proof.** Addresses change hands, and a VPN or a company shares one between many people. So `check` also says whether that visitor attacked you, and a match alone never puts anybody on the block list. No match proves little too, because attackers change addresses.
+
+To ask only about ARTEX, with many sources at once, look at [HaveIBeenArtexed](https://github.com/ferlosec/haveibeenartexed).
+
 ## What the alert means
 
 | You see | It usually means | Do |

@@ -47,6 +47,15 @@ type SignIn struct {
 	At            time.Time
 }
 
+// Found is a visitor whose address is on the list.
+type Found struct {
+	Listed
+	Client      netip.Addr
+	Requests    int
+	First, Last time.Time
+	Attacked    bool // the logs also show it as an attacker
+}
+
 // Result is everything that the logs show.
 type Result struct {
 	Lines, Unknown int
@@ -55,8 +64,9 @@ type Result struct {
 	Opened         []Opened
 	Same           int // answers to secret paths that look like one page for everything
 	SignIns        []SignIn
-	Proxied        bool // most addresses belong to Cloudflare, so visitors are hidden
-	Local          bool // most addresses are private, so a proxy hides the visitors
+	Found          []Found // visitors on the list, the busiest first
+	Proxied        bool    // most addresses belong to Cloudflare, so visitors are hidden
+	Local          bool    // most addresses are private, so a proxy hides the visitors
 }
 
 // secret are paths that no ordinary visitor opens. A site that answers them with their
@@ -84,8 +94,8 @@ type tries struct {
 	status []int
 }
 
-// Check reads the logs together in the order of time.
-func Check(readers ...io.Reader) (*Result, error) {
+// Check reads the logs together in the order of time. The list may be nil.
+func Check(list *List, readers ...io.Reader) (*Result, error) {
 	var sources []*source
 	for _, r := range readers {
 		s, err := open(r)
@@ -120,6 +130,7 @@ func Check(readers ...io.Reader) (*Result, error) {
 	opened := map[string]*Opened{}
 	sizes := map[int]map[string]bool{} // secret paths by the size of their answer
 	pages := map[int]bool{}            // sizes of the start page
+	found := map[netip.Addr]*Found{}
 	proxied, local := 0, 0
 	edge := cloudflare.Ranges()
 	active := sources[:0:0]
@@ -150,6 +161,21 @@ func Check(readers ...io.Reader) (*Result, error) {
 			proxied++
 		} else if l.client.IsPrivate() || l.client.IsLoopback() {
 			local++
+		}
+
+		if list != nil {
+			a := l.client.Unmap().WithZone("")
+			f := found[a]
+			if f == nil && len(found) < maxVisitors {
+				if e, ok := list.find(a); ok {
+					f = &Found{Listed: e, Client: a, First: l.at}
+					found[a] = f
+				}
+			}
+			if f != nil {
+				f.Requests++
+				f.Last = l.at
+			}
 		}
 
 		address, query, _ := strings.Cut(l.uri, "?")
@@ -235,13 +261,22 @@ func Check(readers ...io.Reader) (*Result, error) {
 		res.Opened = append(res.Opened, *o)
 	}
 	slices.SortFunc(res.Opened, func(a, b Opened) int { return cmp.Or(a.At.Compare(b.At), cmp.Compare(a.Path, b.Path)) })
+	attackers := map[netip.Addr]bool{}
 	for _, v := range all {
 		v.Secrets = len(v.wanted)
 		res.SignIns = append(res.SignIns, v.odd()...)
 		if v.Secrets >= 3 || detect.Rank(v.Level) >= detect.Rank("medium") {
 			res.Visitors = append(res.Visitors, v.Visitor)
+			attackers[v.Client] = true
 		}
 	}
+	for _, f := range found {
+		f.Attacked = attackers[detect.Key(f.Client)]
+		res.Found = append(res.Found, *f)
+	}
+	slices.SortFunc(res.Found, func(a, b Found) int {
+		return cmp.Or(cmp.Compare(b.Requests, a.Requests), a.Client.Compare(b.Client))
+	})
 	slices.SortFunc(res.Visitors, func(a, b Visitor) int {
 		return cmp.Or(cmp.Compare(b.Score, a.Score), cmp.Compare(b.Secrets, a.Secrets), a.Client.Compare(b.Client))
 	})

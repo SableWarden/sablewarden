@@ -20,6 +20,7 @@ const maxShown = 15
 func check(args []string, stdin io.Reader, w io.Writer) error {
 	fs := flag.NewFlagSet("check", flag.ExitOnError)
 	block := fs.String("block", "", "print only the addresses to block: nginx, cloudflare or list")
+	known := fs.String("list", "", "a file with addresses to look for, such as a published list of attackers")
 	fs.Parse(args)
 	switch *block {
 	case "", "nginx", "cloudflare", "list":
@@ -42,7 +43,18 @@ func check(args []string, stdin io.Reader, w io.Writer) error {
 		defer f.Close()
 		in = append(in, f)
 	}
-	r, err := logs.Check(in...)
+	var list *logs.List
+	if *known != "" {
+		f, err := os.Open(*known)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		if list, err = logs.ReadList(f); err != nil {
+			return fmt.Errorf("%s: %w", *known, err)
+		}
+	}
+	r, err := logs.Check(list, in...)
 	if err != nil {
 		return err
 	}
@@ -56,7 +68,7 @@ func check(args []string, stdin io.Reader, w io.Writer) error {
 		blockList(w, *block, r.Block())
 		return nil
 	}
-	return tell(w, r)
+	return tell(w, r, list)
 }
 
 func blockList(w io.Writer, kind string, list []netip.Prefix) {
@@ -79,7 +91,7 @@ func blockList(w io.Writer, kind string, list []netip.Prefix) {
 	}
 }
 
-func tell(w io.Writer, r *logs.Result) error {
+func tell(w io.Writer, r *logs.Result, list *logs.List) error {
 	p := func(format string, a ...any) { fmt.Fprintf(w, format+"\n", a...) }
 	const stamp = "2006-01-02 15:04"
 	p("%d requests from %s to %s UTC.", r.Lines-r.Unknown, r.First.UTC().Format(stamp), r.Last.UTC().Format(stamp))
@@ -146,6 +158,10 @@ func tell(w io.Writer, r *logs.Result) error {
 		}
 	}
 
+	if list != nil {
+		onList(p, r, list)
+	}
+
 	p("\nWHAT TO DO NOW")
 	n := 1
 	step := func(s string, a ...any) { p("%d. "+s, append([]any{n}, a...)...); n++ }
@@ -160,4 +176,37 @@ func tell(w io.Writer, r *logs.Result) error {
 	step("Be warned about the next one: https://github.com/SableWarden/sablewarden/blob/main/docs/beside.md")
 	p("\nA log does not show what was sent in forms and headers. So this can prove that you were attacked, but never that you are safe.")
 	return nil
+}
+
+// onList says who is on the list that the owner gave. It is only a hint, so it never
+// changes who gets blocked.
+func onList(p func(string, ...any), r *logs.Result, list *logs.List) {
+	p("\nON YOUR LIST")
+	if len(r.Found) == 0 {
+		p("Nobody from your list of %d is in these logs. Attackers change addresses, so this proves little.", list.Len())
+		return
+	}
+	p("Visitors that are on your list: %d, of %d entries. This is a hint and no proof: addresses change hands, and many people can share one.", len(r.Found), list.Len())
+	const day = "2006-01-02 15:04"
+	for i, f := range r.Found {
+		if i == maxShown {
+			p("  and %d more", len(r.Found)-i)
+			break
+		}
+		p("  %s  %d requests, %s to %s", f.Client, f.Requests, f.First.UTC().Format(day), f.Last.UTC().Format(day))
+		if f.Note != "" {
+			p("      the list says: %s", detect.Clean(f.Note, 160))
+		}
+		if f.Confidence != "" {
+			p("      how sure the list is: %s", detect.Clean(f.Confidence, 20))
+		}
+		if !f.Until.IsZero() && f.First.After(f.Until.AddDate(0, 0, 1)) {
+			p("      but this entry was meant to be checked again by %s, before the visit", f.Until.Format("2006-01-02"))
+		}
+		if f.Attacked {
+			p("      it also attacked, see WHO. Look at this one first")
+		} else {
+			p("      nothing else in the logs speaks against it")
+		}
+	}
 }
