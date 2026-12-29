@@ -326,17 +326,19 @@ func (c *Client) find(ctx context.Context) error {
 		c.zone = &z
 		return nil
 	}
+	var found *zone // not the one from before, which may be out of date
 	for name := c.opt.Host; strings.Contains(name, "."); _, name, _ = strings.Cut(name, ".") {
 		var zones []zone
 		if err := c.call(ctx, http.MethodGet, "/zones?name="+url.QueryEscape(name), nil, &zones); err != nil {
 			return err
 		}
 		for _, z := range zones {
-			if z.Name == name && id(z.ID) && (c.zone == nil || c.zone.Status != "active" || z.Status == "active") {
-				c.zone = &z
+			if z.Name == name && id(z.ID) && (found == nil || found.Status != "active") {
+				found = &z
 			}
 		}
-		if c.zone != nil {
+		if found != nil {
+			c.zone = found
 			return nil
 		}
 	}

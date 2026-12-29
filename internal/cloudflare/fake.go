@@ -1,6 +1,7 @@
 package cloudflare
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -19,6 +20,8 @@ type Fake struct {
 	Sets   map[string][]Rule // by phase
 	Writes int
 	Deny   string // part of a path that the token may not use
+	Status string // of the domain, active when empty
+	Paused bool
 	last   int
 }
 
@@ -41,7 +44,7 @@ func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		answer(403, nil, "Authentication error", 10000)
 		return
 	}
-	domain := map[string]any{"id": FakeZone, "name": f.Name, "status": "active", "paused": false, "plan": map[string]any{"name": "Free Website"}}
+	domain := map[string]any{"id": FakeZone, "name": f.Name, "status": cmp.Or(f.Status, "active"), "paused": f.Paused, "plan": map[string]any{"name": "Free Website"}}
 	if r.Method != http.MethodGet {
 		f.Writes++
 	}
