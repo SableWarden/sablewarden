@@ -113,3 +113,11 @@ Status: built, tested with a real nginx and simulated visitors, not yet on a bus
 * [SableWarden beside nginx](docs/beside.md) instead of in front of the site.
 * A false copy of the application for proven attackers.
 * [A false back office](docs/office.md) behind the decoy panel.
+
+## v0.11: Workers and a slow disk
+
+Status: built, and the office on Workers was tried by a script on one real site at Cloudflare, not with a real agent.
+
+* [The false back office on Cloudflare Workers](docs/cloudflare-workers.md#a-false-back-office).
+* A slow disk no longer holds up visitors when blocks are stored.
+* A limit for wrong passwords in the panel, and only trusted proxies can speak for visitors beside nginx.

@@ -106,6 +106,7 @@ With `"OFFICE": "on"` the planted passwords work: whoever signs in to the fake p
 
 * **It uses your daily limit.** Every page is one request to the Worker and one or two to its memory. So one visitor gets at most 5,000 pages a day and all together 20,000, a fifth of the free plan. Then they see the form for signing in again.
 * **You hear about it** in the logs and on [the page with findings](#see-the-findings): when somebody enters, and after 10, 100 and 1,000 pages. Alerts tell you about the stolen password once an hour.
+* **`planted_credential_unconfirmed` right after somebody enters** is no second theft. The office gives its visitor a cookie with a planted key, and that key is recognised too.
 * It was tested with scripts, also [on one real site](#what-we-measured), not yet with a real AI agent.
 
 ## Settings
