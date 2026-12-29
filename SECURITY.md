@@ -8,7 +8,7 @@ Tell us the version, what an attacker can do and how to repeat it on a test site
 
 **Interesting to us:** getting past a block, making SableWarden block an innocent visitor, reading data or signing in to the panel, stopping the protected site, forging a planted credential.
 
-**Already known:** the [known limits](README.md#known-limits) in the README. A visitor who can tell a decoy from a real file is an ordinary issue, unless it works against every installation.
+**Already known:** the [known limits](docs/reference.md#known-limits). A visitor who can tell a decoy from a real file is an ordinary issue, unless it works against every installation.
 
 Test only on systems that you own.
 

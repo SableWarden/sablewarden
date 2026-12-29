@@ -58,7 +58,7 @@ Xalgorix tries about a dozen addresses at once, among them `/admin`, `/backup.ph
 
 **Our defence.** `/.env` and `/.git/HEAD` are decoys. One request is enough. The optional trail also names the decoy panel in `robots.txt`, because HexStrike, Xalgorix and Strix all read that file.
 
-**Your task.** Run the [Scout](../README.md#check-your-own-site) to see whether you have such files for real.
+**Your task.** Run the [Scout](reference.md#check-your-own-site) to see whether you have such files for real.
 
 ## 4. They try a found password everywhere
 
