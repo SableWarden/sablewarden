@@ -292,7 +292,7 @@ test("a server behind the DNS of the site is reached without a binding", async (
 
 test("a program finds a decoy where the site has nothing", { timeout: 60e3 }, async () => {
 	assert.equal(await (await ask("/admin", "203.0.113.70")).text(), "own page"); // off by default
-	const trap = await start({ GAPS: "on", OFFICE: "on", BLOCKING: "on", IGNORE: "192.0.2.0/24", PANEL_PATH: "/staff/old-panel", FINDINGS_KEY: key, DNS_URL: new URL("/dns", outside.url).href });
+	const trap = await start({ TRAP: "on", IGNORE: "192.0.2.0/24", PANEL_PATH: "/staff/old-panel", FINDINGS_KEY: key, DNS_URL: new URL("/dns", outside.url).href });
 	try {
 		const from = (path, ip, init) => ask(path, ip, init, trap);
 		const own = [

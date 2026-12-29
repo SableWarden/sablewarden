@@ -55,6 +55,7 @@ unless you turn on automatic blocking.
   sablewarden run -upstream URL -slow                 slow down suspicious visitors
   sablewarden run -upstream URL -office               planted passwords open a false back office
   sablewarden run -upstream URL -trail                lead agents from robots.txt to the decoy panel
+  sablewarden run -upstream URL -trap                 the whole trap: -block, -gaps and -office together
   sablewarden run -upstream URL -gaps                 decoys at /admin and the like, if your site has nothing there
   sablewarden password                               show the panel password
   sablewarden report                                summarise what was seen
@@ -126,6 +127,7 @@ func run(args []string) error {
 	slow := fs.Bool("slow", false, "slow down suspicious visitors who ask too fast")
 	trail := fs.Bool("trail", false, "name the decoy panel in robots.txt")
 	gaps := fs.Bool("gaps", false, "answer programs with a decoy at names such as /admin when the application has nothing there")
+	trap := fs.Bool("trap", false, "the whole trap: -block, -gaps and -office together")
 	beside := fs.Bool("beside", false, "nginx carries the traffic and sends copies, see \"sablewarden nginx\"")
 	shadow := fs.String("shadow", "", "URL of a copy of the application with false data, for proven attackers")
 	backOffice := fs.Bool("office", false, "let planted credentials open a false back office that costs an AI agent time and tokens")
@@ -138,6 +140,7 @@ func run(args []string) error {
 	cfg.Beside = cfg.Beside || *beside
 	cfg.Trail = cfg.Trail || *trail
 	cfg.Gaps = cfg.Gaps || *gaps
+	cfg.Trap = cfg.Trap || *trap
 	cfg.Slow = cfg.Slow || *slow
 	cfg.Blocking.Enabled = cfg.Blocking.Enabled || *blocking
 	for v, dst := range map[*string]*string{listen: &cfg.Listen, upstream: &cfg.Upstream, shadow: &cfg.Shadow, data: &cfg.DataDir} {
@@ -240,7 +243,7 @@ func run(args []string) error {
 		handler.Refuse(junk)
 	}
 	srv := proxy.Server(handler)
-	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", address(cfg.UpstreamURL), "beside", cfg.Beside, "shadow", address(cfg.ShadowURL), "alerts", strings.Join(notifier.Channels(), ","), "fake_panel", cfg.PanelPath)
+	log.Info("sablewarden is running", "blocking", cfg.Blocking.Enabled, "slow", cfg.Slow, "office", cfg.Office, "gaps", cfg.Gaps, "ai", cfg.AI.Provider, "listen", ln.Addr().String(), "upstream", address(cfg.UpstreamURL), "beside", cfg.Beside, "shadow", address(cfg.ShadowURL), "alerts", strings.Join(notifier.Channels(), ","), "fake_panel", cfg.PanelPath)
 
 	var panelServer *http.Server
 	if cfg.Panel != "off" {
