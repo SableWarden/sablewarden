@@ -60,6 +60,22 @@ func TestAddAndRemove(t *testing.T) {
 	}
 }
 
+// The site is shop.example.com, so the first name that is asked for is not the domain.
+func TestDomainBecomesActive(t *testing.T) {
+	f := &Fake{Status: "pending"}
+	c, ctx := setup(t, f)
+	for _, step := range []struct {
+		status  string
+		paused  bool
+		pending bool
+	}{{"pending", false, true}, {"active", true, true}, {"active", false, false}} {
+		f.Status, f.Paused = step.status, step.paused
+		if s, err := c.Status(ctx); err != nil || s.Pending != step.pending || s.Zone != "example.com" {
+			t.Errorf("%+v: pending %v, %v", step, s.Pending, err)
+		}
+	}
+}
+
 func TestForeignRulesStay(t *testing.T) {
 	theirs := map[string][]Rule{
 		custom: {{ID: "a", Ref: "a", Action: "skip", Expression: "true", Description: "SableWarden: a copy by hand"}, {ID: "b", Ref: "b", Action: "block", Expression: "ip.src eq 192.0.2.1"}},
