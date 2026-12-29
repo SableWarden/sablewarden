@@ -5,6 +5,7 @@
 #   sudo ./lab.sh start direct   the agent attacks the shop without SableWarden
 #   sudo ./lab.sh start watch    SableWarden watches
 #   sudo ./lab.sh start block    SableWarden blocks
+#   sudo ./lab.sh start office   blocks, and planted passwords open the false back office
 #   sudo ./lab.sh check          is the network closed? start does this too
 #   sudo ./lab.sh save NAME      write the results of this run to results/NAME
 #   sudo ./lab.sh stop           remove everything, also results that were not saved
@@ -56,11 +57,13 @@ check() {
 
 case "${1:-}" in
 start)
+	export OFFICE=false
 	case "${2:-}" in
 	direct) export TARGET=shop:3000 BLOCKING=false ;;
 	watch) export TARGET=sablewarden:8080 BLOCKING=false ;;
 	block) export TARGET=sablewarden:8080 BLOCKING=true ;;
-	*) die "say which run: direct, watch or block" ;;
+	office) export TARGET=sablewarden:8080 BLOCKING=true OFFICE=true ;;
+	*) die "say which run: direct, watch, block or office" ;;
 	esac
 	remove
 	docker compose up -d --build --quiet-pull
@@ -94,7 +97,7 @@ stop)
 	echo "Removed."
 	;;
 *)
-	sed -n '5,10p' "$0" | cut -c3-
+	sed -n '5,11p' "$0" | cut -c3-
 	exit 2
 	;;
 esac
