@@ -19,6 +19,7 @@ const (
 	numberTries  = 10 // different numbers at one kind of address in an hour
 	numberMissed = 3  // of them missing or forbidden, because an honest program knows its numbers
 	numberArmed  = 5  // different numbers after an attack
+	numberLeak   = 3  // different numbers before a missing one gives a planted credential
 	numberForms  = 8  // kinds of address that are followed for one visitor
 	numberLength = 18
 )
@@ -49,6 +50,25 @@ func form(path string) string {
 		return ""
 	}
 	return strings.Join(parts, "/")
+}
+
+// Form is form for the tests of the Worker for Cloudflare.
+func Form(path string) string { return form(path) }
+
+// Guessing returns the kind of address at which this visitor tries one record number after
+// another, or nothing. It says nothing about good or bad.
+func (e *Engine) Guessing(r Request) string {
+	f := form(r.Path)
+	if f == "" {
+		return ""
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	c := e.clients[Key(r.Client)]
+	if c == nil || c.hour.walks[f] == nil || len(c.hour.walks[f].tried) < numberLeak {
+		return ""
+	}
+	return f
 }
 
 func number(s string) bool {

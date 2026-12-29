@@ -47,7 +47,7 @@ var addresses = []string{"203.0.113.9", "198.51.100.255", "0.0.0.1", "2001:db8::
 
 // Examples returns requests and texts with the decision of the program.
 func Examples() []byte {
-	return encode(map[string]any{"texts": texts(), "agents": agents(), "probes": probes(), "tokens": tokens(), "decoys": decoys(), "gaps": gaps(), "requests": requests(), "visits": visits(), "alerts": alerts()})
+	return encode(map[string]any{"texts": texts(), "agents": agents(), "probes": probes(), "tokens": tokens(), "decoys": decoys(), "gaps": gaps(), "forms": forms(), "requests": requests(), "visits": visits(), "alerts": alerts()})
 }
 
 func texts() any {
@@ -244,7 +244,7 @@ func requests() any {
 // step is one thing that a visitor does.
 type step struct {
 	After   int      `json:"after"` // seconds since the step before
-	Do      string   `json:"do"`    // content, decoy, gap, canary or seen
+	Do      string   `json:"do"`    // content, decoy, gap, records, canary or seen
 	UA      string   `json:"ua,omitempty"`
 	Path    string   `json:"path"`
 	Method  string   `json:"method,omitempty"`
@@ -260,6 +260,14 @@ type step struct {
 
 	Events   []detect.Event `json:"events"`
 	Evidence string         `json:"evidence"` // the reason for a block, if any
+}
+
+func forms() any {
+	out := map[string]string{}
+	for _, p := range []string{"/", "/orders/7", "/orders/7/", "/api/v1/users/12/orders/9", "/api/v2/users", "/page/3", "/Pages/3", "/2026/12/29/post", "/2026/post", "/a/1234567890123456789", "/a/123456789012345678", "/a/7b", "/a/-7", "//7", "/7", "/a/7/x", "/offset/10/7"} {
+		out[p] = detect.Form(p)
+	}
+	return out
 }
 
 func visits() any {
@@ -287,7 +295,8 @@ func visits() any {
 		"names that many sites have": repeat(7, func(i int) step {
 			return step{After: 2, Do: "gap", Path: fmt.Sprint("/admin", i), Kind: fmt.Sprint("/admin", i%6), Program: true, Own: true}
 		}),
-		"gap and thief": {{Do: "gap", Path: "/admin", Kind: "/admin", Program: true, Own: true}, {After: 4, Do: "canary", Path: "/x/login", Kind: "admin_password", Origin: "203.0.113.9", Proof: true}},
+		"attack and records": append(repeat(1, attack(true, true, "SQL injection")), step{After: 9, Do: "records", Path: "/orders/4", Program: true, Own: true}, step{After: 9, Do: "records", Path: "/orders/4", Program: true, Own: true}),
+		"gap and thief":      {{Do: "gap", Path: "/admin", Kind: "/admin", Program: true, Own: true}, {After: 4, Do: "canary", Path: "/x/login", Kind: "admin_password", Origin: "203.0.113.9", Proof: true}},
 		"program at decoys": repeat(6, func(i int) step {
 			return step{After: 2, Do: "decoy", Path: fmt.Sprintf("/%d/.env", i), Kind: "/.env", Program: true, Own: true}
 		}),
@@ -324,6 +333,11 @@ func visits() any {
 				e.Decoy(q, s.Kind)
 			case "gap":
 				e.Gap(q, s.Kind)
+			case "records": // the Worker counts the numbers before it reports them
+				for i := range 5 {
+					q.Path = fmt.Sprint(s.Path[:len(s.Path)-1], i)
+					e.Status(q, 200)
+				}
 			case "office":
 				e.Office(q, s.Kind)
 			case "canary":

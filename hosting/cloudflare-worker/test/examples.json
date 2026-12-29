@@ -1216,6 +1216,25 @@
 			"length": 0
 		}
 	],
+	"forms": {
+		"/": "",
+		"//7": "//{n}",
+		"/2026/12/29/post": "",
+		"/2026/post": "/{n}/post",
+		"/7": "/{n}",
+		"/Pages/3": "",
+		"/a/-7": "",
+		"/a/123456789012345678": "/a/{n}",
+		"/a/1234567890123456789": "",
+		"/a/7/x": "/a/{n}/x",
+		"/a/7b": "",
+		"/api/v1/users/12/orders/9": "/api/v1/users/{n}/orders/{n}",
+		"/api/v2/users": "",
+		"/offset/10/7": "",
+		"/orders/7": "/orders/{n}",
+		"/orders/7/": "/orders/{n}/",
+		"/page/3": ""
+	},
 	"gaps": [
 		{
 			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
@@ -4150,6 +4169,71 @@
 		}
 	],
 	"visits": {
+		"attack and records": [
+			{
+				"after": 3,
+				"do": "content",
+				"path": "/search",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kinds": [
+					"SQL injection"
+				],
+				"request": "/search?0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:03Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "attack_pattern",
+						"detail": "tried an attack: SQL injection",
+						"signals": [
+							"attack_pattern"
+						],
+						"method": "GET",
+						"path": "/search"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 9,
+				"do": "records",
+				"path": "/orders/4",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"events": [
+					{
+						"time": "2026-12-01T09:00:12Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "reads_records_after_attack",
+						"detail": "sent an attack on the server and tried 5 or more record numbers in the same hour",
+						"signals": [
+							"attack_pattern",
+							"reads_records_after_attack"
+						],
+						"method": "GET",
+						"path": "/orders/4"
+					}
+				],
+				"evidence": "reads_records_after_attack"
+			},
+			{
+				"after": 9,
+				"do": "records",
+				"path": "/orders/4",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"events": [],
+				"evidence": "reads_records_after_attack"
+			}
+		],
 		"back office": [
 			{
 				"after": 0,

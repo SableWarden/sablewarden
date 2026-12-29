@@ -10,6 +10,8 @@ export default {
 		}
 		if (url.pathname === "/") return new Response("<h1>Shop</h1>", { headers: { "Content-Type": "text/html", "X-Powered-By": "ShopEngine", "Set-Cookie": "a=b" } });
 		if (/^\/(?:admin|api\/users|article)\/?$/i.test(url.pathname)) return new Response("own page", { status: 404, headers: { "Content-Type": "text/html", ETag: '"1"', "Cache-Control": "public, max-age=600", "X-Powered-By": "ShopEngine" } });
+		if (/^\/orders\/9\d*$/.test(url.pathname)) return Response.json({ error: "no such order" }, { status: 404, headers: { ETag: '"1"' } });
+		if (/^\/invoice\/9\d*$/.test(url.pathname)) return new Response("<p>no such invoice</p>", { status: 404, headers: { "Content-Type": "text/html" } });
 		if (url.pathname === "/ignores-body") return new Response("ok");
 		const body = await request.arrayBuffer();
 		const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", body))].map((x) => x.toString(16).padStart(2, "0")).join("");
