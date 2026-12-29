@@ -85,7 +85,7 @@ func Tell(events []detect.Event, lang string) *Story {
 	}
 	if e, names := find(detect.SigGap); e != nil {
 		if names == "" {
-			add(*e, false, t("Tried a door that does not exist", "Spróbował drzwi, których nie ma"))
+			add(*e, false, t("Asked for something we do not have", "Zapytał o coś, czego nie mamy"))
 		} else {
 			add(*e, false, t("Tried ", "Spróbował ")+names+t(", where we have nothing", ", gdzie nic nie mamy"))
 		}
