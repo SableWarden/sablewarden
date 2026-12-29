@@ -80,8 +80,12 @@ func Tell(events []detect.Event, lang string) *Story {
 		}
 		return from, strings.Join(list, t(" and ", " i "))
 	}
-	if i := slices.IndexFunc(mine, func(e detect.Event) bool { return e.Tool != "" }); i >= 0 {
-		add(mine[0], false, t("Came in and called itself ", "Wszedł i przedstawił się jako ")+mine[i].Tool)
+	for _, e := range mine {
+		// Only a name that it gave itself. Marks of a tool in a request are our guess.
+		if tool := detect.AgentTool(strings.ToLower(e.UserAgent)); tool != "" {
+			add(mine[0], false, t("Came in and called itself ", "Wszedł i przedstawił się jako ")+tool)
+			break
+		}
 	}
 	if e, names := find(detect.SigGap); e != nil {
 		if names == "" {

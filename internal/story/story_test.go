@@ -19,7 +19,7 @@ func attack() []detect.Event {
 		{Time: at, Client: taker, Signal: detect.SigGap, Path: "/Admin/"},
 		{Time: at, Client: taker, Signal: detect.SigGap, Path: "/api/users"},
 		{Time: at, Client: "192.0.2.1", Signal: detect.SigDecoy, Path: "/.env", Tool: "Stranger"},
-		{Time: at.Add(time.Minute), Client: taker, Signal: detect.SigDecoy, Path: "/corp/previous-admin", Tool: "ARTEX"},
+		{Time: at.Add(time.Minute), Client: taker, Signal: detect.SigDecoy, Path: "/corp/previous-admin", Tool: "ARTEX", UserAgent: "artex/1.0"},
 		{Time: at.Add(3 * time.Minute), Client: user, LinkedTo: taker, Signal: detect.SigCanary, Detail: "used a planted admin_password that was given to " + taker, Path: "/corp/previous-admin/login", Action: "blocked"},
 		{Time: at.Add(3 * time.Minute), Client: user, Signal: detect.SigOffice, Detail: "entered the false back office with a planted credential"},
 		{Time: at.Add(9 * time.Minute), Client: user, Signal: detect.SigOffice, Detail: "read 10 pages of the false back office, at least about 4 thousand tokens"},
@@ -78,6 +78,11 @@ func TestTell(t *testing.T) {
 		if got := decoy.Public(path); got != want {
 			t.Errorf("%s is shown as %q", path, got)
 		}
+	}
+	marked := attack()
+	marked[3].UserAgent = "curl/8" // the tool is known only from a mark in the request
+	if s := text(Tell(marked, "en")); strings.Contains(s, "ARTEX") {
+		t.Errorf("it never said so:\n%s", s)
 	}
 	if Tell(attack()[:4], "en") != nil {
 		t.Error("a story without proof")
