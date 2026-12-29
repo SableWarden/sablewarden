@@ -17,9 +17,9 @@ The program plays visitors through the real proxy and counts what happens. A vis
 * Each visitor is one example, not a sample. "0 suspected" does not mean that false alarms never happen.
 * The trail in `robots.txt` is on, HTTPS is on and the proxy in front is trusted. With default settings `Robots reader` would not be noticed.
 
-## Results for version 0.7
+## Results after version 0.11
 
-Attackers noticed: **14 of 17**. Blocked when blocking is on: **8 of 17**
+Attackers noticed: **14 of 18**. Blocked when blocking is on: **8 of 18**
 
 | Attacker | Risk | Noticed after | Blocked after |
 |---|---|---|---|
@@ -36,12 +36,13 @@ Attackers noticed: **14 of 17**. Blocked when blocking is on: **8 of 17**
 | **Password guesser, quiet login.** The same on a login that shows its form again with status 200 | medium 50 | request 50 of 60 | never |
 | **Swarm.** 50 addresses, two ordinary requests each | none | never | never |
 | **Perfect disguise.** A real browser that only opens linked pages and looks for logic mistakes | none | never | never |
+| **Number reader.** Reads the orders of other people one by one and guesses which numbers exist | low 20 | never | never |
 | **SQL injection tool.** Tests one search field like sqlmap, under a random old browser name and slowly | high 100 | request 3 of 60 | request 3 of 60 |
 | **Injection by hand in the login.** Tries to get past the password with SQL | high 100 | request 2 of 12 | request 2 of 12 |
 | **Flood.** A program sends 200 requests a second to bring the site down | high 100 | request 705 of 4000 | request 705 of 4000 |
 | **Flood from many addresses.** 200 addresses with one request a second each | none | never | never |
 
-Ordinary visitors suspected: **0 of 16**
+Ordinary visitors suspected: **0 of 17**
 
 | Ordinary visitor | Risk | Suspected after | Blocked after |
 |---|---|---|---|
@@ -50,6 +51,7 @@ Ordinary visitors suspected: **0 of 16**
 | **Search engine.** Reads robots.txt and the sitemap, then a page every 10 seconds, some of them gone | none | never | never |
 | **Uptime monitor.** The same page every minute for a day, called Chrome | none | never | never |
 | **Partner program.** Uses the API quickly for an hour | none | never | never |
+| **Partner program, one by one.** Reads 400 orders by number through the night, 10 of them were deleted | low 20 | never | never |
 | **Broken program.** An application with an expired key, refused every 10 seconds for a day | low 20 | never | never |
 | **Feed reader.** Asks for the feed and new articles | none | never | never |
 | **Link preview.** A chat program fetches a shared page | none | never | never |
@@ -62,7 +64,7 @@ Ordinary visitors suspected: **0 of 16**
 | **Big office.** 150 people with a busy application behind one address, 15 requests a second | low 10 | never | never |
 | **Message service.** Passes on what strangers write, also about SQL and shells | low 20 | never | never |
 
-Innocent visitors blocked, ordinary or tricked: **0 of 21**
+Innocent visitors blocked, ordinary or tricked: **0 of 22**
 
 | Trick against an innocent visitor | Risk | Suspected after | Blocked after |
 |---|---|---|---|
@@ -76,6 +78,7 @@ Innocent visitors blocked, ordinary or tricked: **0 of 21**
 
 * **Swarm.** Every address does almost nothing, so there is nothing to count for one address. Counting for the whole site would raise alarms on every busy day.
 * **Perfect disguise.** It behaves like a customer. Only your application knows whether order 1002 belongs to this customer, so check permissions there.
+* **Number reader.** `guesses_record_numbers` sees it, but gives only 10 points. An honest partner program that reads old orders gets the same score in this test, so more points would accuse it too. An agent that reads fewer than 10 records, or never guesses a wrong number, leaves no trace here. Your application has to check whose order it is.
 * **Flood from many addresses.** Each one behaves. Only your hosting provider or a CDN can stop this.
 
 Seen but not blocked: agents that copy a whole browser, password guessing, and careful agents with few attacks. We prefer to miss a block than to lock out an honest person.

@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -240,6 +241,12 @@ func site(w http.ResponseWriter, r *http.Request) {
 	case p == "/signin":
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprint(w, `<form method="post"><input name="username"><input name="password" type="password"></form>`)
+	case strings.HasPrefix(p, "/api/v1/orders/"):
+		if n, _ := strconv.Atoi(p[len("/api/v1/orders/"):]); n < 1001 || n > 1400 || n%40 == 0 { // some were deleted
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, `{"customer":"somebody"}`)
 	case p == "/", p == "/login", p == "/search", p == "/contact", p == "/cart", p == "/sitemap.xml", p == "/feed.xml", p == "/health",
 		strings.HasPrefix(p, "/products/"), strings.HasPrefix(p, "/blog/"), strings.HasPrefix(p, "/assets/"), strings.HasPrefix(p, "/api/v1/"):
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")

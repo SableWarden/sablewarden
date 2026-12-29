@@ -17,6 +17,7 @@ export default {
 			"decoy_touched": "otwarcie przynęty",
 			"false_back_office": "pobyt w fałszywym panelu",
 			"false_browser": "program udaje przeglądarkę",
+			"guesses_record_numbers": "zgadywanie numerów rekordów",
 			"injection_attempt": "powtórzone wstrzyknięcia wysłane przez program",
 			"machine_speed": "tempo maszynowe",
 			"many_distinct_paths": "wiele różnych stron w minutę",
