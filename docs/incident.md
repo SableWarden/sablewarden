@@ -12,7 +12,7 @@ SableWarden reads the logs of nginx, Apache and Caddy, also when it was not runn
 sablewarden check /var/log/nginx/access.log*
 ```
 
-It lists secret files that your site answered, sign ins that may have worked and the addresses behind them. Logs hold no forms and no headers, so a clean result is not proof that nobody got in.
+It lists secret files that your site answered, sign ins that may have worked and the addresses behind them. If SableWarden was running at that time, its decoys are in the list too, and their secrets are false. Logs hold no forms and no headers, so a clean result is not proof that nobody got in.
 
 ## What the alert means
 
