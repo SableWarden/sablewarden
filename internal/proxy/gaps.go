@@ -20,15 +20,8 @@ var saysRobot = regexp.MustCompile(`(?i)bot\b|bot/|crawl|spider|slurp|monitor|up
 // People keep the page of the application, and so do programs that sign in or say that
 // they are a robot. A request that the application answers is never touched.
 func (h *Handler) fillGap(r *http.Response, q detect.Request) {
-	in := r.Request
-	if !h.cfg.Gaps || r.StatusCode != http.StatusNotFound || in.Method != http.MethodGet && in.Method != http.MethodHead ||
-		!q.Program && !q.FalseBrowser || q.Referred || saysRobot.MatchString(q.UserAgent) {
+	if !h.cfg.Gaps || r.StatusCode != http.StatusNotFound || !fillable(r.Request, q) {
 		return
-	}
-	for k := range secretHeaders {
-		if in.Header.Get(k) != "" {
-			return
-		}
 	}
 	name, kind, text := h.decoys.Gap(q.Path, detect.Key(q.Client))
 	if name == "" {
@@ -46,4 +39,17 @@ func (h *Handler) fillGap(r *http.Response, q detect.Request) {
 	r.Header.Set("Content-Type", kind)
 	r.Header.Set("Cache-Control", "no-store") // a cache must not show it to people
 	r.Header.Set("X-Robots-Tag", "noindex")
+}
+
+// fillable reports whether a decoy may answer this request when the application has nothing.
+func fillable(r *http.Request, q detect.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead || !q.Program && !q.FalseBrowser || q.Referred || saysRobot.MatchString(q.UserAgent) {
+		return false
+	}
+	for k := range secretHeaders {
+		if r.Header.Get(k) != "" {
+			return false
+		}
+	}
+	return true
 }

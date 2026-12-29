@@ -47,6 +47,7 @@ export class Decoys {
 	// added are paths from the catalog, disabled are paths that the application uses.
 	constructor(minter, panel, places, added = [], disabled = []) {
 		Object.assign(this, { minter, panel, places });
+		this.gaps = shared.gaps.filter((f) => !disabled.includes(f.path));
 		this.files = [...shared.defaults, ...shared.catalog.filter((f) => added.includes(f.path))].filter((f) => !disabled.includes(f.path));
 	}
 
@@ -54,6 +55,14 @@ export class Decoys {
 		const p = clean(path);
 		if (p === this.panel || p.startsWith(this.panel + "/")) return this.panel;
 		return this.files.find((f) => p === f.path || (f.anywhere && p.endsWith(f.path)))?.path ?? "";
+	}
+
+	// gap returns what a visitor finds at a name such as /admin when the application has
+	// nothing there, or null when attack agents have no special interest in the name.
+	async gap(path, address) {
+		const p = path.replace(/\/$/, "").toLowerCase();
+		const file = this.gaps.find((f) => f.path === p);
+		return file ? { name: file.path, type: file.type, text: await this.render(file.text, address, file.path) } : null;
 	}
 
 	async render(text, address, asked) {

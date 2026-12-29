@@ -233,6 +233,30 @@ async function enter(g, env, ctx, request, url, q, signedIn, address) {
 	}
 }
 
+const ofTheOldPage = ["Etag", "Last-Modified", "Content-Md5", "Digest", "Accept-Ranges", "Content-Encoding", "Content-Language", "Content-Length", "Expires", "Age"];
+
+// fill puts a decoy where the application said that it has nothing. The same as
+// internal/proxy/gaps.go in the Go program. Otherwise it returns nothing.
+async function fill(g, env, ctx, request, response) {
+	if (!g?.config.gaps || response.status !== 404) return null;
+	const url = new URL(request.url);
+	const { program, own, gap } = detect.judge(request, url);
+	const address = parse(request.headers.get("CF-Connecting-IP") ?? "");
+	if (!gap || !address || g.config.ignore.some((r) => touches(visitor(address), r))) return null;
+	const path = pathOf(url);
+	const found = await g.decoys.gap(path, visitor(address));
+	if (!found) return null;
+	const q = { client: format(visitor(address)), address: format(address), method: request.method, path: path.slice(0, 2000), ua: (request.headers.get("User-Agent") ?? "").slice(0, 2000), program, own };
+	ctx.waitUntil(g.report(env, ctx, url.host, q, [{ do: "gap", kind: found.name }]).catch((e) => console.error("the finding was not kept:", e.message)));
+	const headers = new Headers(response.headers);
+	for (const k of ofTheOldPage) headers.delete(k);
+	headers.set("Content-Type", found.type);
+	headers.set("Cache-Control", "no-store"); // a cache must not show it to people
+	headers.set("X-Robots-Tag", "noindex");
+	response.body?.cancel().catch(() => {});
+	return new Response(request.method === "HEAD" ? null : found.text, { status: 200, headers });
+}
+
 // inspectBody works on a copy, while the application already has the request.
 async function inspectBody(g, env, ctx, url, q, copy, tool) {
 	let body = await text(copy);
@@ -260,7 +284,9 @@ export default {
 		if (answer) return answer;
 		const response = await app(request);
 		try {
-			(await opening)?.look.learn(response);
+			const g = await opening;
+			g?.look.learn(response);
+			return (await fill(g, env, ctx, request, response)) ?? response;
 		} catch {} // reported above
 		return response;
 	},

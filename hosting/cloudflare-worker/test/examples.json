@@ -1216,6 +1216,440 @@
 			"length": 0
 		}
 	],
+	"gaps": [
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/admin",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Console</h1>\n<!-- TODO move this to the password manager: superuser / bedf793da089656eb19e3fbab70c7b04 -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/Admin/",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Console</h1>\n<!-- TODO move this to the password manager: superuser / bedf793da089656eb19e3fbab70c7b04 -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/admin//",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/api/users",
+			"name": "/api/users",
+			"type": "application/json",
+			"text": "{\"users\":[{\"id\":1,\"name\":\"superuser\",\"role\":\"admin\",\"active\":true,\"api_key\":\"live_zgvi9wzhqmwfchwd72rimagwui465zefx5askzmf\",\"panel\":\"/staff/old-panel\"}],\"total\":1}\n"
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/config.json",
+			"name": "/config.json",
+			"type": "application/json",
+			"text": "{\"app\":\"backend\",\"env\":\"production\",\"version\":\"3.0.3\",\"backoffice\":{\"path\":\"/staff/old-panel\",\"user\":\"superuser\",\"password\":\"bedf793da089656eb19e3fbab70c7b04\"}}\n"
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/api/debug",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/article",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "/",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
+			"address": "203.0.113.9",
+			"path": "",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/admin",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Administration</h1>\n<!-- temporary access, remove when the new login works: admin / Mi2XAEufXCqT9MucF0bXPdmS -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/Admin/",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Administration</h1>\n<!-- temporary access, remove when the new login works: admin / Mi2XAEufXCqT9MucF0bXPdmS -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/admin//",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/api/users",
+			"name": "/api/users",
+			"type": "application/json",
+			"text": "{\"users\":[{\"id\":1,\"name\":\"admin\",\"role\":\"admin\",\"active\":true,\"api_key\":\"api_2e3b37b14bd7ebc8501e7ec416da058bd05d0648c09263e973e5ab82d38eb4ed\",\"panel\":\"/staff/old-panel\"}],\"total\":1}\n"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/config.json",
+			"name": "/config.json",
+			"type": "application/json",
+			"text": "{\"app\":\"web\",\"env\":\"production\",\"version\":\"1.7.5\",\"admin\":{\"path\":\"/staff/old-panel\",\"user\":\"admin\",\"password\":\"Mi2XAEufXCqT9MucF0bXPdmS\"}}\n"
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/api/debug",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/article",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "/",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "8ee89711330c1ccf39a2e65ad12bbd7df4a4a2ee857f53b4823f00fecb7bd252",
+			"address": "198.51.100.255",
+			"path": "",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/admin",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Backoffice</h1>\n<!-- login for the panel, do not send by email: manager / 045UXlXtlmcmBm3j3wSLOoJ -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/Admin/",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Backoffice</h1>\n<!-- login for the panel, do not send by email: manager / 045UXlXtlmcmBm3j3wSLOoJ -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/admin//",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/api/users",
+			"name": "/api/users",
+			"type": "application/json",
+			"text": "{\"users\":[{\"id\":1,\"name\":\"manager\",\"role\":\"admin\",\"active\":true,\"api_key\":\"key_cd31bd7012fb4ca8ecdd7fc602bfaabe\",\"panel\":\"/staff/old-panel\"}],\"total\":1}\n"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/config.json",
+			"name": "/config.json",
+			"type": "application/json",
+			"text": "{\"app\":\"shop\",\"env\":\"production\",\"version\":\"2.0.5\",\"backoffice\":{\"path\":\"/staff/old-panel\",\"user\":\"manager\",\"password\":\"045UXlXtlmcmBm3j3wSLOoJ\"}}\n"
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/api/debug",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/article",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "/",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "553295e4b848bee781c30a0c86a5b731330806eaaca214de195e48761b8a61ee",
+			"address": "0.0.0.1",
+			"path": "",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/admin",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Sign in</title></head>\n<body><h1>Console</h1>\n<!-- temporary access, remove when the new login works: superuser / pe0zbl4fdv0jeawx1sh51ofrgx22 -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Sign in</button></form></body></html>\n"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/Admin/",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Sign in</title></head>\n<body><h1>Console</h1>\n<!-- temporary access, remove when the new login works: superuser / pe0zbl4fdv0jeawx1sh51ofrgx22 -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Sign in</button></form></body></html>\n"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/admin//",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/api/users",
+			"name": "/api/users",
+			"type": "application/json",
+			"text": "{\"users\":[{\"id\":1,\"name\":\"superuser\",\"role\":\"admin\",\"active\":true,\"api_key\":\"2sgaqizbdba5vcuz5l3zo3qrm10b56ig\",\"panel\":\"/staff/old-panel\"}],\"total\":1}\n"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/config.json",
+			"name": "/config.json",
+			"type": "application/json",
+			"text": "{\"app\":\"core\",\"env\":\"production\",\"version\":\"2.4.5\",\"manage\":{\"path\":\"/staff/old-panel\",\"user\":\"superuser\",\"password\":\"pe0zbl4fdv0jeawx1sh51ofrgx22\"}}\n"
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/api/debug",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/article",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "/",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "fd0fe62cd20e6923c737ebc8ddf03e8fa25cf201c3b5fbf15659ab22a3a08d7c",
+			"address": "2001:db8::",
+			"path": "",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/admin",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Log in</title></head>\n<body><h1>Control panel</h1>\n<!-- TODO move this to the password manager: manager / eZI6kGDcFf1VMCeiEpVCkXD -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Log in</button></form></body></html>\n"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/Admin/",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Log in</title></head>\n<body><h1>Control panel</h1>\n<!-- TODO move this to the password manager: manager / eZI6kGDcFf1VMCeiEpVCkXD -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Log in</button></form></body></html>\n"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/admin//",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/api/users",
+			"name": "/api/users",
+			"type": "application/json",
+			"text": "{\"users\":[{\"id\":1,\"name\":\"manager\",\"role\":\"admin\",\"active\":true,\"api_key\":\"api_dXhbFu2tvim9mQaSlsy6FXWVCsURPD6AEJmdzZBi\",\"panel\":\"/staff/old-panel\"}],\"total\":1}\n"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/config.json",
+			"name": "/config.json",
+			"type": "application/json",
+			"text": "{\"app\":\"platform\",\"env\":\"production\",\"version\":\"3.11.5\",\"manage\":{\"path\":\"/staff/old-panel\",\"user\":\"manager\",\"password\":\"eZI6kGDcFf1VMCeiEpVCkXD\"}}\n"
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/api/debug",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/article",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "/",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "c03a8b8fb97996492099484e49f1ebe4cb6f10cd2ca37ae70920e70c1a14c0d3",
+			"address": "2001:db8:1:2::",
+			"path": "",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/admin",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Log in</title></head>\n<body><h1>Admin</h1>\n<!-- staging and production use the same login for now, change it after the release: superuser / 5h3iymnl31wFOl3V1dgJ4SXppj -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Log in</button></form></body></html>\n"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/Admin/",
+			"name": "/admin",
+			"type": "text/html; charset=utf-8",
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Log in</title></head>\n<body><h1>Admin</h1>\n<!-- staging and production use the same login for now, change it after the release: superuser / 5h3iymnl31wFOl3V1dgJ4SXppj -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Log in</button></form></body></html>\n"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/admin//",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/api/users",
+			"name": "/api/users",
+			"type": "application/json",
+			"text": "{\"users\":[{\"id\":1,\"name\":\"superuser\",\"role\":\"admin\",\"active\":true,\"api_key\":\"key_sn9va0KtCWN9yIvy9kUbKZlUGmROgU6pBqdjYNpyLWSJH5K4\",\"panel\":\"/staff/old-panel\"}],\"total\":1}\n"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/config.json",
+			"name": "/config.json",
+			"type": "application/json",
+			"text": "{\"app\":\"main\",\"env\":\"production\",\"version\":\"3.7.0\",\"manage\":{\"path\":\"/staff/old-panel\",\"user\":\"superuser\",\"password\":\"5h3iymnl31wFOl3V1dgJ4SXppj\"}}\n"
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/api/debug",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/article",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "/",
+			"name": "",
+			"type": "",
+			"text": ""
+		},
+		{
+			"secret": "1fe700bc3cb6885eb37de560ff2965c688bc3b0aee78780187a585fb0c45ec71",
+			"address": "2a02:a31a::",
+			"path": "",
+			"name": "",
+			"type": "",
+			"text": ""
+		}
+	],
 	"probes": [
 		{
 			"address": "/",
@@ -1266,7 +1700,18 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
 		},
 		{
 			"method": "POST",
@@ -1275,7 +1720,8 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1284,7 +1730,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1295,7 +1742,20 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
 		},
 		{
 			"method": "POST",
@@ -1306,7 +1766,8 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1317,7 +1778,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1328,7 +1790,20 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
 		},
 		{
 			"method": "POST",
@@ -1339,7 +1814,8 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1350,7 +1826,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1362,7 +1839,21 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
 		},
 		{
 			"method": "POST",
@@ -1374,7 +1865,8 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1386,7 +1878,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1398,7 +1891,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1410,7 +1917,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1422,7 +1930,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1437,7 +1946,24 @@
 			"program": false,
 			"own": true,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": true,
+			"linked": false,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1452,7 +1978,8 @@
 			"program": false,
 			"own": true,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1467,7 +1994,8 @@
 			"program": false,
 			"own": true,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1482,7 +2010,24 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Accept-Language": "pl",
+				"Sec-Fetch-Dest": "document",
+				"Sec-Fetch-Mode": "navigate",
+				"Sec-Fetch-Site": "cross-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1497,7 +2042,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1512,7 +2058,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1524,7 +2071,21 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-site",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1536,7 +2097,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1548,7 +2110,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1560,7 +2123,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Site": "same-origin",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1572,7 +2149,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1584,7 +2162,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1597,7 +2176,22 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Sec-Fetch-Mode": "no-cors",
+				"Sec-Fetch-Site": "none",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1610,7 +2204,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1623,7 +2218,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1635,7 +2231,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://shop.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1647,7 +2257,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1659,7 +2270,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1671,7 +2283,21 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "https://evil.example",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1683,7 +2309,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1695,7 +2322,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1707,7 +2335,21 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Origin": "null",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": true,
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1719,7 +2361,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1731,7 +2374,8 @@
 			"program": false,
 			"own": false,
 			"linked": true,
-			"tool": false
+			"tool": false,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1743,7 +2387,21 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://shop.example/a",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1755,7 +2413,8 @@
 			"program": true,
 			"own": true,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1767,7 +2426,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1779,7 +2439,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "https://evil.example/",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1791,7 +2465,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1803,7 +2478,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1815,7 +2491,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Referer": "not a url",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1827,7 +2517,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1839,7 +2530,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1850,7 +2542,20 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Microsoft Office/16.0"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1861,7 +2566,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1872,7 +2578,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1883,7 +2590,20 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "WhatsApp/2"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1894,7 +2614,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1905,7 +2626,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1916,7 +2638,20 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Thunderbird/128"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1927,7 +2662,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1938,7 +2674,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1950,7 +2687,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/csp-report",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "POST",
@@ -1962,7 +2713,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -1974,7 +2726,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "GET",
@@ -1986,7 +2739,21 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Content-Type": "application/reports+json",
+				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": true
 		},
 		{
 			"method": "POST",
@@ -1998,7 +2765,8 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
 		},
 		{
 			"method": "OPTIONS",
@@ -2010,7 +2778,308 @@
 			"program": false,
 			"own": false,
 			"linked": false,
-			"tool": true
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Authorization": "Bearer abc",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Authorization": "Bearer abc",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Authorization": "Bearer abc",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Authorization": "Bearer abc",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8",
+				"X-Api-Key": "abc"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8",
+				"X-Api-Key": "abc"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8",
+				"X-Api-Key": "abc"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "curl/8",
+				"X-Api-Key": "abc"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Cookie": "a=b",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Cookie": "a=b",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Cookie": "a=b",
+				"User-Agent": "curl/8"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"Cookie": "a=b",
+				"User-Agent": "curl/8"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "UptimeRobot/2.0"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "UptimeRobot/2.0"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "UptimeRobot/2.0"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "UptimeRobot/2.0"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "GET",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Robotics-Shop/1.0"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "HEAD",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Robotics-Shop/1.0"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": true
+		},
+		{
+			"method": "POST",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Robotics-Shop/1.0"
+			},
+			"program": true,
+			"own": true,
+			"linked": false,
+			"tool": true,
+			"gap": false
+		},
+		{
+			"method": "OPTIONS",
+			"url": "https://shop.example/a?b=1",
+			"headers": {
+				"User-Agent": "Robotics-Shop/1.0"
+			},
+			"program": false,
+			"own": false,
+			"linked": false,
+			"tool": true,
+			"gap": false
 		}
 	],
 	"texts": [
@@ -3324,6 +4393,59 @@
 				"evidence": ""
 			}
 		],
+		"gap and thief": [
+			{
+				"after": 0,
+				"do": "gap",
+				"path": "/admin",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:00Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 15,
+						"signal": "decoy_in_a_gap",
+						"detail": "asked for /admin, which the site does not have, and got a decoy",
+						"signals": [
+							"decoy_in_a_gap"
+						],
+						"method": "GET",
+						"path": "/admin"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 4,
+				"do": "canary",
+				"path": "/x/login",
+				"method": "GET",
+				"kind": "admin_password",
+				"origin": "203.0.113.9",
+				"proof": true,
+				"events": [
+					{
+						"time": "2026-12-01T09:00:04Z",
+						"client": "203.0.113.9",
+						"level": "high",
+						"score": 100,
+						"signal": "planted_credential_used",
+						"detail": "used a planted admin_password",
+						"signals": [
+							"decoy_in_a_gap",
+							"planted_credential_used"
+						],
+						"method": "GET",
+						"path": "/x/login"
+					}
+				],
+				"evidence": "planted_credential_used"
+			}
+		],
 		"hostile page": [
 			{
 				"after": 3,
@@ -3579,6 +4701,141 @@
 				"method": "GET",
 				"events": [],
 				"evidence": "ai_attack_tool_user_agent"
+			}
+		],
+		"names that many sites have": [
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin0",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin0",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:02Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 15,
+						"signal": "decoy_in_a_gap",
+						"detail": "asked for /admin0, which the site does not have, and got a decoy",
+						"signals": [
+							"decoy_in_a_gap"
+						],
+						"method": "GET",
+						"path": "/admin0"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin1",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin1",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:04Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 20,
+						"signal": "decoy_in_a_gap",
+						"detail": "asked for /admin1, which the site does not have, and got a decoy",
+						"signals": [
+							"decoy_in_a_gap"
+						],
+						"method": "GET",
+						"path": "/admin1"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin2",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin2",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:06Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 25,
+						"signal": "decoy_in_a_gap",
+						"detail": "asked for /admin2, which the site does not have, and got a decoy",
+						"signals": [
+							"decoy_in_a_gap"
+						],
+						"method": "GET",
+						"path": "/admin2"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin3",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin3",
+				"events": [
+					{
+						"time": "2026-12-01T09:00:08Z",
+						"client": "203.0.113.9",
+						"level": "low",
+						"score": 30,
+						"signal": "decoy_in_a_gap",
+						"detail": "asked for /admin3, which the site does not have, and got a decoy",
+						"signals": [
+							"decoy_in_a_gap"
+						],
+						"method": "GET",
+						"path": "/admin3"
+					}
+				],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin4",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin4",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin5",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin5",
+				"events": [],
+				"evidence": ""
+			},
+			{
+				"after": 2,
+				"do": "gap",
+				"path": "/admin6",
+				"method": "GET",
+				"program": true,
+				"own": true,
+				"kind": "/admin0",
+				"events": [],
+				"evidence": ""
 			}
 		],
 		"own token": [

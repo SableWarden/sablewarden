@@ -103,6 +103,8 @@ const hostOf = (url) => {
 	}
 };
 const loadsPictures = new RegExp(data.proxy.mail, "i");
+const saysRobot = new RegExp(data.proxy.robots, "i");
+const secretHeaders = Object.keys(data.proxy.secret_headers).map((k) => k.toLowerCase());
 
 // judge tells apart requests that only a program can have sent, and those that a link, a
 // picture or a hostile page could have caused. Only the first ones lead to a block.
@@ -123,10 +125,11 @@ export function judge(request, url) {
 		own: program || typed,
 		linked: site === "cross-site" || site === "same-site" || (origin !== "" && hostOf(origin) !== url.host),
 		tool: site === "" && !h.has("Origin"),
+		// A decoy may answer where the application has nothing. People, robots that say so and
+		// programs that sign in or follow a link keep the answer of the application.
+		gap: ["GET", "HEAD"].includes(request.method) && (program || falseBrowser) && !referred && !saysRobot.test(ua) && !secretHeaders.some((k) => h.get(k)),
 	};
 }
-
-const secretHeaders = Object.keys(data.proxy.secret_headers).map((k) => k.toLowerCase());
 
 // places joins the parts of a request where a stolen credential can appear outside the
 // body. The first part can be forged by a link, the second one is for real secrets.

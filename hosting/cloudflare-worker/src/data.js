@@ -316,6 +316,230 @@ export default {
 			"{cache}",
 			"{mail}"
 		],
+		"gaps": [
+			{
+				"path": "/admin",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/admin-panel",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/admin.html",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/admin.php",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/admin/dashboard",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/admin/login",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/admin_panel",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/administrator",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/adminpanel",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/api/accounts",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/admin",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/admin/users",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/config",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/customers",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/debug",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/env",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/internal",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/settings",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/user",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/users",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/users/1",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/v1/admin",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/v1/config",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/api/v1/users",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/api/v2/users",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			},
+			{
+				"path": "/backoffice",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/config",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/config.json",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/console",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/cpanel",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/debug",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"app\":\"{app}\",\"env\":\"production\",\"version\":\"{major}.{minor}.{patch}\",\"{admin}\":{\"path\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}}\n"
+			},
+			{
+				"path": "/internal",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/manage",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/management",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/panel",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/staff",
+				"anywhere": false,
+				"type": "text/html; charset=utf-8",
+				"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>\n<!-- {note}: {login} / {admin_password} -->\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n"
+			},
+			{
+				"path": "/users",
+				"anywhere": false,
+				"type": "application/json",
+				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
+			}
+		],
 		"panel": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>{message}\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n",
 		"path": [
 			[
@@ -1217,6 +1441,7 @@ export default {
 			]
 		],
 		"policy": "default-src 'none'; style-src 'sha256-OgsrBlRxeqUPrGBaDo4iseySCDW9TuGb3oHrrZSSqW0='",
+		"robots": "bot\\b|bot/|crawl|spider|slurp|monitor|uptime|pingdom|statuscake|site24x7|facebookexternalhit|preview",
 		"secret_headers": {
 			"Api-Key": true,
 			"Authorization": true,

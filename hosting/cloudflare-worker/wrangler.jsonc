@@ -24,6 +24,7 @@
 		"DISABLED_DECOYS": "", // decoys whose path your application really uses
 		"PANEL_PATH": "", // path of the fake panel, empty for a random one
 		"OFFICE": "off", // "on" lets planted passwords open a false back office
+		"GAPS": "off", // "on" shows programs a decoy at names such as /admin, if your site has nothing there
 		"ALERT_LEVEL": "high",
 		"LANGUAGE": "en" // or "pl"
 	},

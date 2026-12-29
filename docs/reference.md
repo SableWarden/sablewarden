@@ -223,7 +223,7 @@ ARTEX checks whether a file that it guessed looks foreign. So decoys carry the u
 * People in a browser still see your own page. So do programs that follow a link on your site, send a key or say that they are a robot, for example a search engine or a monitoring service. An attacker who says the same sees it too.
 * A name that your application answers with anything but 404 is never touched. Some applications answer every address with the same page and status 200. This does nothing for them.
 * It is off by default, because it changes answers of your site. A program of yours that relies on a 404 at one of these names would get the decoy. Turn off single names with `disabled_decoys`.
-* It does not work with `-beside` or in the Cloudflare Workers version.
+* It does not work with `-beside`. On [Cloudflare Workers](cloudflare-workers.md#decoys-where-your-site-has-nothing) it is called `GAPS`.
 
 ### Decoys that fit your site
 

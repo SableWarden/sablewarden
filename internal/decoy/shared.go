@@ -1,5 +1,10 @@
 package decoy
 
+import (
+	"cmp"
+	"slices"
+)
+
 // Shared returns the lists that the Worker for Cloudflare needs too.
 func Shared() any {
 	type fake struct {
@@ -18,5 +23,10 @@ func Shared() any {
 	for _, x := range catalog {
 		more = append(more, x.file())
 	}
-	return map[string]any{"defaults": list(defaults), "catalog": list(more), "panel": panelHTML, "words": vocabulary, "env": envParts, "path": pathWords}
+	var empty []file
+	for _, f := range gaps {
+		empty = append(empty, f)
+	}
+	slices.SortFunc(empty, func(a, b file) int { return cmp.Compare(a.path, b.path) })
+	return map[string]any{"gaps": list(empty), "defaults": list(defaults), "catalog": list(more), "panel": panelHTML, "words": vocabulary, "env": envParts, "path": pathWords}
 }
