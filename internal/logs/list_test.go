@@ -32,6 +32,10 @@ func TestListsAreRead(t *testing.T) {
 			t.Errorf("%s: %v", a, ok)
 		}
 	}
+	l, err = ReadList(strings.NewReader("name,ip,context\r\n\"a, b\",203.0.113.7,\"open quote\r\n\r\nc,203.0.113.8,x\r\n"))
+	if err != nil || l.Len() != 2 {
+		t.Error("one open quote swallowed the rest of the list:", l, err)
+	}
 	for _, s := range []string{"", "hello\n", "type,value\ndomain,example.com\n"} {
 		if _, err := ReadList(strings.NewReader(s)); err == nil {
 			t.Errorf("%q was taken for a list", s)

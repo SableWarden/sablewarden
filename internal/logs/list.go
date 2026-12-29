@@ -112,19 +112,20 @@ func (l *List) readLines(r io.Reader) error {
 }
 
 func (l *List) readCSV(r io.Reader, columns map[string]int, column int) error {
-	c := csv.NewReader(r)
-	c.FieldsPerRecord, c.LazyQuotes, c.ReuseRecord = -1, true, true
-	for {
+	s := bufio.NewScanner(r)
+	s.Buffer(nil, 1<<20)
+	for s.Scan() {
+		// Every line on its own, so that one open quote cannot swallow the rest of the list.
+		c := csv.NewReader(strings.NewReader(s.Text()))
+		c.LazyQuotes = true
 		row, err := c.Read()
-		if err == io.EOF {
-			return nil
-		} else if err != nil {
-			return err
+		if err != nil {
+			continue // an empty line
 		}
 		get := func(names ...string) string {
 			for _, n := range names {
 				if i, ok := columns[n]; ok && i < len(row) && row[i] != "" {
-					return strings.Clone(row[i])
+					return row[i]
 				}
 			}
 			return ""
@@ -149,6 +150,7 @@ func (l *List) readCSV(r io.Reader, columns map[string]int, column int) error {
 			return err
 		}
 	}
+	return s.Err()
 }
 
 // parseRange also reads addresses such as 203.0.113[.]7, as reports write them.
