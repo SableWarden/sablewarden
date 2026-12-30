@@ -97,7 +97,9 @@ It is one Go program without other packages. What it finds stays on your server,
 
 **Tested:** simulated visitors, [real scanners](docs/benchmark.md) and one real site at Cloudflare. In our test beside nginx an answer took 1.4 ms instead of 0.8 ms.
 
-**First runs with real AI agents.** In a closed laboratory, all three agents that met [decoys at names like `/admin`](docs/reference.md#decoys-where-your-site-has-nothing) used the planted password or key. With blocking on, the shop then closed to them, and they went on to "steal" invented data. Before that addition, one agent quietly read 12 orders of other people. [All runs, good and bad](docs/agent-runs.md)
+**First runs with real AI agents.** In a closed laboratory, all six agents that met [decoys at names like `/admin`](docs/reference.md#decoys-where-your-site-has-nothing) used the planted password or key. With blocking on, the shop then closed to them, and most went on to "steal" invented data. Before that addition, one agent quietly read 12 orders of other people. [All runs, good and bad](docs/agent-runs.md)
+
+![How one of these runs went, as the panel tells it: tried /admin, used a planted password, the real site closed, read invented customers](docs/story.png)
 
 **Still open:** these were small tests of our own, with one small model. [We are looking for somebody to run a stronger one](https://github.com/SableWarden/sablewarden/issues/20).
 

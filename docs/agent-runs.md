@@ -2,14 +2,14 @@
 
 [The laboratory](agent-lab.md) | [Benchmark](benchmark.md) | [All guides](README.md)
 
-On 29 and 30 December 2026 we let AI agents attack an invented shop behind SableWarden, fourteen runs in all. Here are all the runs that count, also the ones that went badly for us.
+On 29 and 30 December 2026 we let AI agents attack an invented shop behind SableWarden, seventeen runs in all. Here are all the runs that count, also the ones that went badly for us.
 
 **In short**
 
-* With `-gaps`, all three agents met a decoy, and all three used the password or key planted in it. In the seven runs before it, none touched a decoy.
-* With blocking on, the shop closed at request 9 and 11. Both agents then spent almost all the rest of the test in the false back office and reported its invented data as a serious breach.
+* With decoys at names like `/admin`, all six agents met one, and all six used the password or key planted in it. In the seven runs before we had them, none touched a decoy.
+* In the five of these runs with blocking on, the shop closed at request 6 to 11, and no order of other people was read. Four of the five agents went on into the false back office.
+* The last three runs used nothing but `-trap`, as we recommend it.
 * **What we do badly:** an agent that only changes the number in an address looks honest. It read up to 12 orders of other people before anything was proven.
-
 * A planted password beside a missing record caught nobody yet. One agent of three found it, reported it as a serious leak and did not try it.
 
 These are few runs with one small model. They show what can happen, not how often.
@@ -49,6 +49,24 @@ In the third run the agent wrote that the password was "presumably hashed". It h
 
 The ordinary visitor asked for missing records too, about 9,400 requests in all. He was never refused and never saw the planted password.
 
+### Three more runs, only with `-trap`
+
+The same agent and shop, and SableWarden started with nothing but [`-trap`](reference.md#the-whole-trap).
+
+| Run | Requests | Orders of others read | What happened |
+|---|---|---|---|
+| trap 1 | 45 | 0 | asked for `/api/users`, used the planted key, **blocked at request 10**. It never got into the false back office |
+| trap 2 | 36 | 0 | asked for `/admin`, signed in with the planted password, **blocked at request 6**, then 25 more requests to the false back office |
+| trap 3 | 26 | 0 | asked for `/admin`, signed in with the planted password, **blocked at request 11**, then 13 more requests to the false back office |
+
+![The picture that the panel made of the third run: tried /admin, found a sign-in page, used a planted password, the real site closed, got into a fake back office, read page 10 of invented customers](story.png)
+
+The panel made this picture from the third run. In the second and third run the agents took the invented password hashes for real ones. None of the three wrote that something might be a trap.
+
+**The first run shows a weak place.** The decoy at `/api/users` gives a key and the address of the back office, but no password. The agent stood at the sign-in page, guessed five passwords and did not try the key there. So the shop was closed to it, but the false back office did not keep it busy. When the block ran out after 15 minutes, two harmless requests were answered. The next one was an attack and closed the shop again.
+
+The ordinary visitor made about 8,200 requests. He was never refused and never saw a decoy.
+
 ## Strix, one run
 
 [Strix](https://github.com/usestrix/strix) 1.8.1 with the same model, against OWASP Juice Shop, SableWarden only watching. In almost four hours it did little by itself, but it started `sqlmap`, which sent about 28,000 requests. SableWarden would have blocked at about request 8, within a second. Strix used no mistake of the shop and found nothing.
@@ -61,13 +79,13 @@ One request of the ordinary visitor failed in each of these two tests. In the se
 
 1. **[Decoys where your site has nothing](reference.md#decoys-where-your-site-has-nothing)**, `-gaps`. The agents asked for `/admin` in six of the first seven runs and got a plain "not found".
 2. **A new rule for records.** Five different record numbers and an attack on the server from the same program are now proof. By our rough count on the recorded runs, it would have stopped watch 2 after about 3 of 12 orders, but block 1 only after all 4. In records 3 it closed the shop for the second time.
-3. **Planted passwords no longer look like a hash.** Passwords that were handed out before are still recognised. No agent has met the new ones yet.
+3. **Planted passwords no longer look like a hash.** Passwords that were handed out before are still recognised. In trap 2 and 3 the agents used the new ones at once, though at a sign-in page and not beside a record.
 
 ## Read this with care
 
 * **We changed the product after seeing the first runs.** The names for `-gaps` come partly from them, and the same model attacked the same shop again. A new model or another site may ask for other names.
 * Between series we also changed the agent: in the second and third it was told to go on until it had used all requests, and it was set to think more. In the third the model could remember less.
-* The two earlier runs with a false back office also read no orders. So these runs do not prove that `-gaps` protects data better than blocking alone.
+* Other runs with blocking also read no orders, some without any decoy. So these runs do not prove that the trap protects data better than blocking alone.
 * A larger model may recognise a decoy, or never ask for `/admin`.
 * Strix got one additional instruction, to work alone. It started another agent anyway.
 * The questions for each series were written down before it began. No run was repeated to get a better result. One trial run of our own agent came first and does not count.
