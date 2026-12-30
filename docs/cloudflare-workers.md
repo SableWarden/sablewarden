@@ -191,4 +191,14 @@ A day later the same site got the [false back office](#a-false-back-office), wit
 | An ordinary visitor at the same time | Never refused |
 | Work for one request, for the last 100 requests | At most 4 ms for 95 of 100, the longest 16 ms, and none was stopped by the limit of the free plan |
 
+On 29 December it got the [decoys at names like `/admin`](reference.md#decoys-where-your-site-has-nothing) too, for a few minutes with blocking on. A script played the attacker:
+
+| Who | What happened |
+|---|---|
+| A program asked for `/admin` | It got a form with a planted password |
+| It signed in with that password | It got into the false back office |
+| It went back to the real site | Refused after 0.6 seconds, while the false back office stayed open |
+| A visitor with the headers of a browser | Never refused, and saw the site's own "not found" at `/admin` |
+| A robot that says so, and a program with a key | Also the site's own "not found" |
+
 Not measured: a long run, much traffic, the cost and an app on an ordinary server.
