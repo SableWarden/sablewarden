@@ -31,8 +31,10 @@ Files for ARM, macOS and Windows, with checksums, are on the [release page](http
 This is what the film shows. With the program from above, and your application on port 3000:
 
 ```bash
-./bin/sablewarden run -upstream http://127.0.0.1:3000 -listen :8080 -block -gaps -office
+./bin/sablewarden run -upstream http://127.0.0.1:3000 -listen :8080 -trap
 ```
+
+`-trap` turns on three things at once:
 
 * `-gaps` puts a door where your site has none, such as `/admin`, with a planted password beside it.
 * `-office` lets that password open [a false back office](docs/office.md) full of invented customers and orders.
@@ -46,7 +48,7 @@ curl http://127.0.0.1:8080/admin
 
 The program gets the decoy, the browser gets your own page. SableWarden never blocks private addresses, so a try from the same machine does not close the site.
 
-Leave out `-block` if you want to watch first. [How `-gaps` decides, and where it does not work](docs/reference.md#decoys-where-your-site-has-nothing)
+Use `-gaps -office` instead if you want to watch first and block nobody. [How `-gaps` decides, and where it does not work](docs/reference.md#decoys-where-your-site-has-nothing)
 
 ## What an attacker meets
 
@@ -73,7 +75,7 @@ Look at it first. The demo brings its own test site:
 |---|---|---|
 | nginx on your server | Beside your site. If SableWarden stops, the site goes on | [Beside nginx](docs/beside.md) |
 | Any application on your server, or Docker | In front of it: `sablewarden run -upstream http://127.0.0.1:3000 -listen :8080` | [In front of an application](docs/reference.md#in-front-of-an-application) |
-| Cloudflare Workers | A smaller version at Cloudflare. It needs more tests | [Workers](docs/cloudflare-workers.md) |
+| Cloudflare Workers | A smaller version at Cloudflare, with the same trap: `"TRAP": "on"`. It needs more tests | [Workers](docs/cloudflare-workers.md) |
 | Vercel, Netlify, Render and others | Ready rules and files | [Other hosting](docs/hosting.md) |
 
 If it stands in front, make sure that the application cannot be reached past it.

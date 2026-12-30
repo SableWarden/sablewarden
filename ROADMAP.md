@@ -88,7 +88,7 @@ Status: public, tested with two AI models on one small app.
 
 [Why this direction](docs/direction.md)
 
-* Runs of real agents in a closed network. [The plan and the laboratory](docs/agent-lab.md) are ready, no agent has run yet.
+* Runs of stronger agents. [So far](docs/agent-runs.md) one small model and Strix attacked our laboratory. [We are looking for somebody who wants to run a stronger one](https://github.com/SableWarden/sablewarden/issues/20).
 * Sharing proven attackers between installations that choose it.
 
 ## Rules for every AI feature
@@ -130,3 +130,12 @@ Status: built, and tried with one small AI agent in our own laboratory. Not yet 
 * A program that attacks and then reads records by number is blocked.
 * [All runs with real agents](docs/agent-runs.md), good and bad.
 * Alerts try again when the channel does not answer.
+
+## v0.13: the trap in one word
+
+Status: built, and tried with one small AI agent in our own laboratory. Not yet with a strong model or on a busy site.
+
+* [`-trap`](docs/reference.md#the-whole-trap) turns on the decoys, the false back office and blocking together, also on Cloudflare Workers.
+* The panel tells how an attack went, and makes a picture of it without addresses.
+* A planted password beside a missing record. It has caught nobody yet.
+* Decoys where the site has nothing, and the rule for records after an attack, on Cloudflare Workers.
