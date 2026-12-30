@@ -1,11 +1,12 @@
 // What one visitor did in the last hour, and how suspicious that is. The same points as
 // internal/detect/detect.go in the Go program.
+import data from "./data.js";
 import { agentTool, scanner } from "./detect.js";
 
 const hour = 3600e3;
-const strongSignals = ["planted_credential_used", "planted_credential_unconfirmed", "ai_attack_tool_user_agent", "attack_series", "injection_attempt"];
-const proofs = ["planted_credential_used", "ai_attack_tool_user_agent", "attack_series", "injection_attempt"];
-const serverSide = ["SQL injection", "reading server files", "running commands", "reaching internal addresses", "template injection", "token without a signature"];
+const strongSignals = ["planted_credential_used", "planted_credential_unconfirmed", "ai_attack_tool_user_agent", "attack_series", "injection_attempt", "reads_records_after_attack"];
+const proofs = ["planted_credential_used", "ai_attack_tool_user_agent", "attack_series", "injection_attempt", "reads_records_after_attack"];
+export const serverSide = data.detect.server_side;
 const rank = { low: 1, medium: 2, high: 3 };
 
 export const atLeast = (level, wanted) => rank[level] >= (rank[wanted] ?? 3);
@@ -83,6 +84,11 @@ export class Record {
 	// so this is a hint and never a reason to block.
 	gap(q, { kind }) {
 		this.add("decoy_in_a_gap", 15, 5, kind, `asked for ${kind}, which the site does not have, and got a decoy`);
+	}
+
+	// records is a program that attacked the server and also reads records by number.
+	records() {
+		this.add("reads_records_after_attack", 80, 0, "", "sent an attack on the server and tried 5 or more record numbers in the same hour");
 	}
 
 	canary(q, { kind, origin, proof }) {

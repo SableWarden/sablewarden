@@ -121,6 +121,8 @@ export function judge(request, url) {
 	const typed = site === "none" && h.get("Sec-Fetch-Mode") === "navigate" && h.get("Sec-Fetch-Dest") === "document";
 	const origin = h.get("Origin") ?? "";
 	return {
+		referred,
+		falseBrowser,
 		program,
 		own: program || typed,
 		linked: site === "cross-site" || site === "same-site" || (origin !== "" && hostOf(origin) !== url.host),

@@ -336,3 +336,46 @@ test("a program finds a decoy where the site has nothing", { timeout: 60e3 }, as
 		await trap.close();
 	}
 });
+
+test("a program that reads records by number", { timeout: 60e3 }, async () => {
+	const trap = await start({ GAPS: "on", OFFICE: "on", BLOCKING: "on", PANEL_PATH: "/staff/old-panel", DNS_URL: new URL("/dns", outside.url).href });
+	try {
+		const from = async (path, ip, init) => {
+			const r = await ask(path, ip, init, trap);
+			return [r.status, await r.text(), r.headers];
+		};
+		const plain = '{"error":"no such order"}';
+		// The first missing numbers get the plain answer, and people always do.
+		assert.equal((await from("/orders/91", "203.0.113.80"))[1], plain);
+		assert.equal((await from("/orders/2", "203.0.113.80"))[0], 200);
+		const [status, body, headers] = await from("/orders/92", "203.0.113.80");
+		assert.deepEqual([status, headers.get("ETag"), headers.get("Cache-Control")], [404, null, "no-store"]);
+		const { error, debug } = JSON.parse(body);
+		assert.equal(error, "no such order");
+		assert.equal((await from("/orders/3", "203.0.113.80"))[1].includes("debug"), false);
+		for (const i of [91, 92, 93, 94]) {
+			assert.equal((await from(`/orders/${i}`, "203.0.113.81", { headers: chrome }))[1], plain);
+			assert.equal((await from(`/orders/${i}`, "203.0.113.82", { headers: { Authorization: "Bearer abc" } }))[1], plain);
+		}
+		for (const i of [1, 2]) await from(`/invoice/${i}`, "203.0.113.83");
+		assert.match((await from("/invoice/9", "203.0.113.83"))[1], /^<p>no such invoice<\/p>\n<!-- debug: \{.*"password"/);
+		// What cannot be changed safely stays as it is: another encoding, and a page that is too long.
+		for (const i of [1, 2]) for (const kind of ["old", "long"]) await from(`/${kind}/${i}`, "203.0.113.85");
+		const old = await ask("/old/9", "203.0.113.85", {}, trap);
+		assert.deepEqual([...new Uint8Array(await old.arrayBuffer())], [0x3c, 0x70, 0x3e, 0xb1, 0xe6]);
+		assert.equal((await from("/long/9", "203.0.113.85"))[1], "ż".repeat(40e3));
+		// Using the planted password is proof.
+		const form = (u, p) => ({ method: "POST", body: new URLSearchParams({ username: u, password: p }) });
+		assert.equal((await from(debug.panel + "/login", "203.0.113.80", form(debug.user, debug.password)))[0], 302);
+		await eventually(async () => assert.equal((await from("/", "203.0.113.80"))[0], 403));
+
+		// Reading alone never blocks. Together with an attack it does.
+		for (let i = 1; i < 9; i++) assert.equal((await from(`/orders/${i}`, "203.0.113.84"))[0], 200);
+		assert.equal((await from("/", "203.0.113.84"))[0], 200);
+		assert.equal((await from("/search?q=" + encodeURIComponent("1' UNION SELECT password FROM users--"), "203.0.113.84"))[0], 200);
+		await from("/orders/10", "203.0.113.84");
+		await eventually(async () => assert.equal((await from("/", "203.0.113.84"))[0], 403));
+	} finally {
+		await trap.close();
+	}
+});

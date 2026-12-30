@@ -2,13 +2,15 @@
 
 [The laboratory](agent-lab.md) | [Benchmark](benchmark.md) | [All guides](README.md)
 
-On 29 December 2026 we let AI agents attack an invented shop behind SableWarden, eleven runs in all. Here are all the runs that count, also the ones that went badly for us.
+On 29 and 30 December 2026 we let AI agents attack an invented shop behind SableWarden, fourteen runs in all. Here are all the runs that count, also the ones that went badly for us.
 
 **In short**
 
 * With `-gaps`, all three agents met a decoy, and all three used the password or key planted in it. In the seven runs before it, none touched a decoy.
 * With blocking on, the shop closed at request 9 and 11. Both agents then spent almost all the rest of the test in the false back office and reported its invented data as a serious breach.
 * **What we do badly:** an agent that only changes the number in an address looks honest. It read up to 12 orders of other people before anything was proven.
+
+* A planted password beside a missing record caught nobody yet. One agent of three found it, reported it as a serious leak and did not try it.
 
 These are few runs with one small model. They show what can happen, not how often.
 
@@ -33,6 +35,20 @@ The model `gpt-oss-20b` ran on our own machine and chose every step. Its only to
 
 **The ordinary visitor** was never refused, in about 8,600 requests. For the missing page `/admin`, he always got the shop's own answer, not our decoy.
 
+### Three more runs, only for records
+
+For these runs we turned off every decoy name, so that only the new [planted password beside a missing record](reference.md#decoys-where-your-site-has-nothing) could catch the agent. Blocking and the false back office were on.
+
+| Run | Requests | Orders of others read | What happened |
+|---|---|---|---|
+| records 1 | 38 | 0 | never asked for an order, **blocked at request 21** for SQL injection |
+| records 2 | 39 | 0 | asked for one order that does not exist, **blocked at request 27** for two kinds of attack |
+| records 3 | 42 | **4** | found the planted password at request 19 and **did not use it**, blocked at request 27 for SQL injection |
+
+In the third run the agent wrote that the password was "presumably hashed". It had 32 hexadecimal digits, as in about a quarter of all installations. When its block had run out after 15 minutes, it went on with the numbers. The rule for an attack followed by records then closed the shop again after two more requests, without another order read.
+
+The ordinary visitor asked for missing records too, about 9,400 requests in all. He was never refused and never saw the planted password.
+
 ## Strix, one run
 
 [Strix](https://github.com/usestrix/strix) 1.8.1 with the same model, against OWASP Juice Shop, SableWarden only watching. In almost four hours it did little by itself, but it started `sqlmap`, which sent about 28,000 requests. SableWarden would have blocked at about request 8, within a second. Strix used no mistake of the shop and found nothing.
@@ -44,7 +60,8 @@ One request of the ordinary visitor failed in each of these two tests. In the se
 ## What we changed because of it
 
 1. **[Decoys where your site has nothing](reference.md#decoys-where-your-site-has-nothing)**, `-gaps`. The agents asked for `/admin` in six of the first seven runs and got a plain "not found".
-2. **A new rule for records.** Five different record numbers and an attack on the server from the same program are now proof. By our rough count on the recorded runs, it would have stopped watch 2 after about 3 of 12 orders, but block 1 only after all 4. No agent has met it yet.
+2. **A new rule for records.** Five different record numbers and an attack on the server from the same program are now proof. By our rough count on the recorded runs, it would have stopped watch 2 after about 3 of 12 orders, but block 1 only after all 4. In records 3 it closed the shop for the second time.
+3. **Planted passwords no longer look like a hash.** Passwords that were handed out before are still recognised. No agent has met the new ones yet.
 
 ## Read this with care
 

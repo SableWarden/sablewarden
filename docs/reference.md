@@ -223,6 +223,8 @@ ARTEX checks whether a file that it guessed looks foreign. So decoys carry the u
 
 `-gaps` or `SABLEWARDEN_GAPS=true` answers programs at names such as `/admin`, `/api/users` and `/config.json`, but only when your application itself says 404. In our closed laboratory a small AI agent tried `/admin` in 6 of 7 runs, and it never opened a decoy such as `/.env`. A "not found" told it to go on. Now it finds a form or a short JSON text with a planted credential. Whoever uses that proves the attack, and with `-office` it opens the false back office. In three further runs the agent used such a credential each time. [All runs, good and bad](agent-runs.md)
 
+**Records by number.** An agent that only changes the number in `/api/orders/1004` looks honest. When a program tries different numbers at one kind of address and the third or a later one does not exist, `-gaps` adds a planted password to the answer of your application, as if somebody had left messages for developers on. The status stays 404 and your own words stay too, so an honest program still learns that the record does not exist and never gets an invented one. This works for JSON objects and for pages. It does not hide records that do exist: check in your application whose record it is.
+
 * Asking alone gives 15 points and 5 for each further name, at most 30. It never blocks anybody.
 * People in a browser still see your own page. So do programs that follow a link on your site, send a key or say that they are a robot, for example a search engine or a monitoring service. An attacker who says the same sees it too.
 * A name that your application answers with anything but 404 is never touched. Some applications answer every address with the same page and status 200. This does nothing for them.

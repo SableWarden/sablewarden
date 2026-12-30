@@ -83,6 +83,9 @@ func TestShapesDifferBetweenInstallations(t *testing.T) {
 		}
 		own := map[int]bool{}
 		for _, k := range m.kinds {
+			if k.was != "" && k.set == k.was {
+				continue // never handed out
+			}
 			tok := m.Token(k.name, addr)
 			if h, ok := m.Find("x " + tok); !ok || h.Kind != k.name || h.Origin != addr {
 				t.Fatalf("site %d does not know its own %s %q", i, k.name, tok)
@@ -139,5 +142,21 @@ func TestOldCredentialsStillLeadBack(t *testing.T) {
 		if h, ok := m.Find("password=" + old); !ok || h.Kind != k.name || h.Origin != addr {
 			t.Errorf("%s: %v %v", k.name, h, ok)
 		}
+	}
+}
+
+// Whoever stole a password from version 0.12 can still be caught with it.
+func TestKnowsPasswordsThatLookedLikeHashes(t *testing.T) {
+	m, err := New([]byte(strings.Repeat("\x01", 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := netip.MustParseAddr("203.0.113.9")
+	h, ok := m.Find("password=4097712db9238603e0a6a14d56a1b3b7")
+	if !ok || h.Kind != "admin_password" || h.Origin != addr {
+		t.Errorf("old password: %v %v", h, ok)
+	}
+	if now := m.Token("admin_password", addr); len(now) != 32 || strings.Trim(now, hexSet) == "" {
+		t.Errorf("%q still looks like a hash", now)
 	}
 }

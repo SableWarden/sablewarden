@@ -1,6 +1,9 @@
 package detect
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Shared returns the lists that the Worker for Cloudflare needs too.
 func Shared() any {
@@ -42,7 +45,17 @@ func Shared() any {
 		}
 		rules = append(rules, r)
 	}
-	return map[string]any{"tools": tools, "scanners": named, "rules": rules, "unsigned": unsigned.String(), "sign_in": signIn.String()}
+	var pages []string
+	for p := range paging {
+		pages = append(pages, p)
+	}
+	slices.Sort(pages)
+	var server []string
+	for k := range serverSide {
+		server = append(server, k)
+	}
+	slices.Sort(server)
+	return map[string]any{"paging": pages, "server_side": server, "tools": tools, "scanners": named, "rules": rules, "unsigned": unsigned.String(), "sign_in": signIn.String()}
 }
 
 var slowPairs = []struct {

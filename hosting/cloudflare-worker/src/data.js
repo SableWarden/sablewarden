@@ -108,7 +108,7 @@ export default {
 		],
 		"passwords": [
 			{
-				"set": "0123456789abcdef",
+				"set": "0123456789abcdefghijklmnopqrstuvwxyz",
 				"lengths": [
 					32
 				]
@@ -540,6 +540,7 @@ export default {
 				"text": "{\"users\":[{\"id\":1,\"name\":\"{login}\",\"role\":\"admin\",\"active\":true,\"api_key\":\"{api_key}\",\"panel\":\"{panel}\"}],\"total\":1}\n"
 			}
 		],
+		"leak": "{\"env\":\"production\",\"panel\":\"{panel}\",\"user\":\"{login}\",\"password\":\"{admin_password}\"}",
 		"panel": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>{signin}</title></head>\n<body><h1>{heading}</h1>{message}\n<form method=\"post\" action=\"{panel}/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>{signin}</button></form></body></html>\n",
 		"path": [
 			[
@@ -848,6 +849,19 @@ export default {
 		]
 	},
 	"detect": {
+		"paging": [
+			"archive",
+			"archives",
+			"date",
+			"from",
+			"limit",
+			"offset",
+			"p",
+			"page",
+			"pages",
+			"start",
+			"year"
+		],
 		"rules": [
 			{
 				"kind": "reading server files",
@@ -1032,6 +1046,14 @@ export default {
 				"bbot",
 				"bbot"
 			]
+		],
+		"server_side": [
+			"SQL injection",
+			"reaching internal addresses",
+			"reading server files",
+			"running commands",
+			"template injection",
+			"token without a signature"
 		],
 		"sign_in": "log-?in|sign-?in|logon|session|password",
 		"tools": [

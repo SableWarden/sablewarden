@@ -28,5 +28,5 @@ func Shared() any {
 		empty = append(empty, f)
 	}
 	slices.SortFunc(empty, func(a, b file) int { return cmp.Compare(a.path, b.path) })
-	return map[string]any{"gaps": list(empty), "defaults": list(defaults), "catalog": list(more), "panel": panelHTML, "words": vocabulary, "env": envParts, "path": pathWords}
+	return map[string]any{"leak": leak, "gaps": list(empty), "defaults": list(defaults), "catalog": list(more), "panel": panelHTML, "words": vocabulary, "env": envParts, "path": pathWords}
 }

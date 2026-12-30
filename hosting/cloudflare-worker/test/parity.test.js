@@ -10,6 +10,7 @@ import { Decoys, words } from "../src/decoy.js";
 import * as detect from "../src/detect.js";
 import { format, parse } from "../src/ip.js";
 import { Record } from "../src/record.js";
+import { form, withLeak } from "../src/walk.js";
 
 const examples = JSON.parse(readFileSync(new URL("examples.json", import.meta.url)));
 
@@ -38,6 +39,14 @@ test("user agents and marks of tools", () => {
 		const found = detect.probe(x.address, new Headers(x.headers ?? {}));
 		assert.deepEqual([found?.mark ?? "", found?.tool ?? ""], [x.mark, x.tool], JSON.stringify(x));
 	}
+});
+
+test("numbers of records", () => {
+	for (const [path, shape] of Object.entries(examples.forms)) assert.equal(form(path), shape, path);
+	for (const [body, want] of [['{"error":"x"}\n', '{"error":"x","debug":{"a":1}}\n'], [" { } ", ' { "debug":{"a":1}} '], ['{"debug":1}', null], ["[1]", null], ["{broken}", null], ["", null]]) {
+		assert.equal(withLeak(body, '{"a":1}', true), want, body);
+	}
+	assert.equal(withLeak("<p>no</p>", '{"a":1}', false), '<p>no</p>\n<!-- debug: {"a":1} -->\n');
 });
 
 test("who sent a request", () => {

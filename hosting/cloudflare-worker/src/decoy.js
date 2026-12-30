@@ -65,6 +65,11 @@ export class Decoys {
 		return file ? { name: file.path, type: file.type, text: await this.render(file.text, address, file.path) } : null;
 	}
 
+	// leak is a JSON object with a planted credential for an answer about a missing record.
+	leak(address) {
+		return this.render(data.decoy.leak, address, "");
+	}
+
 	async render(text, address, asked) {
 		const ready = fill(text, this.places);
 		const places = {};

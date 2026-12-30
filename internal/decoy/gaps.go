@@ -27,6 +27,13 @@ const gapUsers = `{"users":[{"id":1,"name":"{login}","role":"admin","active":tru
 const gapSettings = `{"app":"{app}","env":"production","version":"{major}.{minor}.{patch}","{admin}":{"path":"{panel}","user":"{login}","password":"{admin_password}"}}
 `
 
+// leak goes into the answer of the application about a record that does not exist, as if
+// somebody had left the messages for developers on.
+const leak = `{"env":"production","panel":"{panel}","user":"{login}","password":"{admin_password}"}`
+
+// Leak returns a JSON object with a planted credential for this visitor.
+func (s *Set) Leak(visitor netip.Addr) string { return s.render(leak, visitor, "") }
+
 var gaps = map[string]file{}
 
 func init() {

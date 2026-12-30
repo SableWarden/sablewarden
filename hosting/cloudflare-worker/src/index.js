@@ -10,8 +10,9 @@ import { format, parse, touches, visitor } from "./ip.js";
 import { Look } from "./look.js";
 import { Office, told } from "./office.js";
 import { opens, page } from "./page.js";
-import { atLeast } from "./record.js";
+import { atLeast, serverSide } from "./record.js";
 import { stop } from "./stop.js";
+import { form, Walks, withLeak } from "./walk.js";
 
 export { Site, Visitor } from "./state.js";
 
@@ -30,6 +31,7 @@ class Guard {
 	seen = new Map(); // client and user agent, to report a name only now and then
 	reports = new Map();
 	look = new Look();
+	walks = new Walks();
 	looked = false;
 
 	static async open(env) {
@@ -72,6 +74,7 @@ class Guard {
 
 	// report sends the steps of a visitor to their memory and returns the end of a block.
 	async report(env, ctx, host, q, steps) {
+		if (q.program && steps.some((s) => s.request && s.kinds?.some((k) => serverSide.includes(k)))) this.walks.arm(q.client, q.ua);
 		const now = Date.now();
 		if (this.seen.size > 5000) this.seen.clear();
 		if (this.reports.size > 5000) this.reports.clear();
@@ -235,19 +238,30 @@ async function enter(g, env, ctx, request, url, q, signedIn, address) {
 
 const ofTheOldPage = ["Etag", "Last-Modified", "Content-Md5", "Digest", "Accept-Ranges", "Content-Encoding", "Content-Language", "Content-Length", "Expires", "Age"];
 
-// fill puts a decoy where the application said that it has nothing. The same as
+// after looks at the answer of the application. It counts records that a program reads by
+// number, and puts a decoy where the application said that it has nothing. The same as
 // internal/proxy/gaps.go in the Go program. Otherwise it returns nothing.
-async function fill(g, env, ctx, request, response) {
-	if (!g?.config.gaps || response.status !== 404) return null;
+async function after(g, env, ctx, request, response) {
+	const missing = g?.config.gaps && response.status === 404;
 	const url = new URL(request.url);
-	const { program, own, gap } = detect.judge(request, url);
-	const address = parse(request.headers.get("CF-Connecting-IP") ?? "");
-	if (!gap || !address || g.config.ignore.some((r) => touches(visitor(address), r))) return null;
 	const path = pathOf(url);
-	const found = await g.decoys.gap(path, visitor(address));
-	if (!found) return null;
+	const shape = response.status !== 401 && !detect.isStatic(path) ? form(path) : "";
+	if (!g || (!missing && !shape)) return null;
+	const { program, own, gap, referred, falseBrowser } = detect.judge(request, url);
+	const address = parse(request.headers.get("CF-Connecting-IP") ?? "");
+	if ((!program && !falseBrowser) || referred || !address || g.config.ignore.some((r) => touches(visitor(address), r))) return null;
 	const q = { client: format(visitor(address)), address: format(address), method: request.method, path: path.slice(0, 2000), ua: (request.headers.get("User-Agent") ?? "").slice(0, 2000), program, own };
-	ctx.waitUntil(g.report(env, ctx, url.host, q, [{ do: "gap", kind: found.name }]).catch((e) => console.error("the finding was not kept:", e.message)));
+	const tell = (step) => ctx.waitUntil(g.report(env, ctx, url.host, q, [step]).catch((e) => console.error("the finding was not kept:", e.message)));
+	const { leak, proof } = shape ? g.walks.step(q.client, q.ua, path, shape) : {};
+	if (proof) tell({ do: "records" });
+	if (!missing || !gap) return null;
+	const found = await g.decoys.gap(path, visitor(address));
+	if (!found) {
+		const changed = leak && request.method === "GET" && (await leaked(g, response, visitor(address)));
+		if (changed) tell({ do: "gap", kind: shape });
+		return changed || null;
+	}
+	tell({ do: "gap", kind: found.name });
 	const headers = new Headers(response.headers);
 	for (const k of ofTheOldPage) headers.delete(k);
 	headers.set("Content-Type", found.type);
@@ -255,6 +269,44 @@ async function fill(g, env, ctx, request, response) {
 	headers.set("X-Robots-Tag", "noindex");
 	response.body?.cancel().catch(() => {});
 	return new Response(request.method === "HEAD" ? null : found.text, { status: 200, headers });
+}
+
+// whole reads an answer of the application. It returns nothing if the answer is too long,
+// breaks off or is not UTF-8, because then a changed copy would damage it.
+async function whole(stream) {
+	const reader = stream.getReader();
+	const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+	let out = "";
+	let size = 0;
+	try {
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) return out + decoder.decode();
+			size += value.length;
+			if (size > maxBody) return null;
+			out += decoder.decode(value, { stream: true });
+		}
+	} catch {
+		return null;
+	} finally {
+		reader.cancel().catch(() => {});
+	}
+}
+
+// leaked adds a planted credential to the words of the application about a missing record.
+// The status stays 404, so an honest program never takes an invented record for a real one.
+async function leaked(g, response, address) {
+	const type = response.headers.get("Content-Type") ?? "";
+	const length = Number(response.headers.get("Content-Length") ?? 0);
+	if ((!type.includes("json") && !type.startsWith("text/html")) || length > maxBody || !response.body) return null;
+	const body = await whole(response.clone().body);
+	const words = body === null ? null : withLeak(body, await g.decoys.leak(address), type.includes("json"));
+	if (words === null) return null;
+	const headers = new Headers(response.headers);
+	for (const k of ofTheOldPage) if (k !== "Content-Language") headers.delete(k);
+	headers.set("Cache-Control", "no-store");
+	response.body.cancel().catch(() => {});
+	return new Response(words, { status: response.status, headers });
 }
 
 // inspectBody works on a copy, while the application already has the request.
@@ -286,7 +338,7 @@ export default {
 		try {
 			const g = await opening;
 			g?.look.learn(response);
-			return (await fill(g, env, ctx, request, response)) ?? response;
+			return (await after(g, env, ctx, request, response)) ?? response;
 		} catch {} // reported above
 		return response;
 	},
