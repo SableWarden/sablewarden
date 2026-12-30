@@ -428,7 +428,7 @@
 			"address": "203.0.113.9",
 			"path": "/.env",
 			"name": "/.env",
-			"hash": "6376d3082e12c43f9db48eb786abd9cf71a7cc72b95238c2c808d0e90cf227e8",
+			"hash": "3518e042efd1daa8928b17f05c6e075fea1a3ad62a81c8e87cd5dca2e17e1444",
 			"date": "Sun, 14 Jun 2026 15:56:43 GMT",
 			"length": 404
 		},
@@ -437,7 +437,7 @@
 			"address": "198.51.100.255",
 			"path": "/.env.production",
 			"name": "/.env.production",
-			"hash": "0e7ac26e064906b01ca52562cc40b30a6bb1006850f441a91b0b19bab8bb99a4",
+			"hash": "af82cacc9829f07cc148348a7ebd088e66ad8c7e4becfbd5acc8c5aac3d27b2a",
 			"date": "Mon, 27 Apr 2026 09:22:32 GMT",
 			"length": 404
 		},
@@ -446,7 +446,7 @@
 			"address": "0.0.0.1",
 			"path": "/.env.backup",
 			"name": "/.env.backup",
-			"hash": "a3b2599702bcdd1b947dbe3c0f54f9b620e1ffab7d6b5f01581c574a56f96c69",
+			"hash": "449d2732bae6baf1b2f204a0e55d26f8a44ea734c40880419ba9273115233ea7",
 			"date": "Sat, 14 Mar 2026 12:42:49 GMT",
 			"length": 404
 		},
@@ -473,7 +473,7 @@
 			"address": "2a02:a31a::",
 			"path": "/backup.sql",
 			"name": "/backup.sql",
-			"hash": "bb8bb05a5a5ffdb16f48554d4c4dae88517ab586e34e14c64eb77f35bfb84044",
+			"hash": "cc01f273b0f9dab7b591cf7877e1a2c2d38433908717d95790055a9329e089b7",
 			"date": "Thu, 20 Aug 2026 01:51:10 GMT",
 			"length": 369
 		},
@@ -545,7 +545,7 @@
 			"address": "198.51.100.255",
 			"path": "/docker-compose.yml",
 			"name": "/docker-compose.yml",
-			"hash": "c11b1e8d6ed5c2af9808d5f68bb9d8f93cafa08b03c8e6c049582c096f860427",
+			"hash": "00082ce45089e8896b3390074d9d96670c41dcdea5c0b7a7728ec705807cf015",
 			"date": "Wed, 01 Jul 2026 07:15:54 GMT",
 			"length": 339
 		},
@@ -554,7 +554,7 @@
 			"address": "0.0.0.1",
 			"path": "/dump.sql",
 			"name": "/dump.sql",
-			"hash": "2a5d7b99a9f917f3e501280005d65cb2557b6f0ee38d2f5024103f9bbeefba7d",
+			"hash": "a0f067131c603626c03d7f21b8d75daec6be2efd83a1f269e80d760c9033861a",
 			"date": "Wed, 18 Mar 2026 00:23:01 GMT",
 			"length": 309
 		},
@@ -563,7 +563,7 @@
 			"address": "2001:db8::",
 			"path": "/credentials.txt",
 			"name": "/credentials.txt",
-			"hash": "9966c2c6ee96e95d291c17ea058d1ff63fe79a20fe4646ff203d76f9f83b2885",
+			"hash": "fedbd66d61fde736d274d0eb761525107235a2dfabbd6def4c25ba3cb21a2369",
 			"date": "Wed, 12 Aug 2026 06:38:39 GMT",
 			"length": 100
 		},
@@ -572,7 +572,7 @@
 			"address": "2001:db8:1:2::",
 			"path": "/wp-config.php.old",
 			"name": "/wp-config.php.old",
-			"hash": "5d7ef2a4df5b83b151123e4542f27ea3047b2e160136af9094c96dafd65f4b62",
+			"hash": "9aceaa946973c61707188bffb18a410754ad7fdf890295b3c8e232a06e5efaf3",
 			"date": "Tue, 23 Jun 2026 06:20:59 GMT",
 			"length": 272
 		},
@@ -581,7 +581,7 @@
 			"address": "2a02:a31a::",
 			"path": "/wp-content/debug.log",
 			"name": "/wp-content/debug.log",
-			"hash": "2953ad25d111cf51d47d5c768480a05e2a15d473c2aaf839f5da539ce830086f",
+			"hash": "12ff0f7994cae27b95ea208709823740edde644e56c13aa6705a569899d1ebb9",
 			"date": "Mon, 16 Feb 2026 14:02:48 GMT",
 			"length": 311
 		},
@@ -590,7 +590,7 @@
 			"address": "203.0.113.9",
 			"path": "/config.php.bak",
 			"name": "/config.php.bak",
-			"hash": "5a1601bcaa44706ca7779138ea311a75ff403c63fc954e7c6d32e4cbcd82a664",
+			"hash": "7116f1b9abdda85c24be43c2017c588f5fa9f407946040ea2f1ffe32e3025f95",
 			"date": "Mon, 11 May 2026 16:38:43 GMT",
 			"length": 215
 		},
@@ -599,7 +599,7 @@
 			"address": "198.51.100.255",
 			"path": "/storage/logs/laravel.log",
 			"name": "/storage/logs/laravel.log",
-			"hash": "0b2ebe8fed6a357ec0665bb3991f37f483a4ed378971dbd8ec4fefea739e29e7",
+			"hash": "46c42553d7e85374d6d7b698b9e0923200bd246a70586697715646a8791673ce",
 			"date": "Sun, 19 Apr 2026 15:09:02 GMT",
 			"length": 254
 		},
@@ -608,7 +608,7 @@
 			"address": "0.0.0.1",
 			"path": "/.env.local",
 			"name": "/.env.local",
-			"hash": "7ab5d90f7bff782ea913a62cca7e1fd32a471c21bc2c0085e39e28e314101bf8",
+			"hash": "d95dea3881fbb130fcd5d37b0f30533c2eb9a1733123c64b9034d58fd063fec7",
 			"date": "Sun, 15 Mar 2026 18:23:53 GMT",
 			"length": 169
 		},
@@ -617,7 +617,7 @@
 			"address": "2001:db8::",
 			"path": "/config/production.json",
 			"name": "/config/production.json",
-			"hash": "cd1c5e41d5696813289335c5511cc5c519d46277a3ac653022521ea35cf080c9",
+			"hash": "95d2782e321fcafe7f2127349db7f258056bc9964692d4fef3bd06a11b122f35",
 			"date": "Wed, 26 Aug 2026 14:24:46 GMT",
 			"length": 193
 		},
@@ -626,7 +626,7 @@
 			"address": "2001:db8:1:2::",
 			"path": "/local_settings.py",
 			"name": "/local_settings.py",
-			"hash": "e7c79dc3b07f36e83af17cbba6c0cc49e361cde209ebdae05736eeca9d91d7fc",
+			"hash": "11d1052033b742e67f880d5281aebcc841b5025b29da40ccc3028c087054e41e",
 			"date": "Tue, 09 Jun 2026 22:00:52 GMT",
 			"length": 207
 		},
@@ -635,7 +635,7 @@
 			"address": "2a02:a31a::",
 			"path": "/actuator/env",
 			"name": "/actuator/env",
-			"hash": "3f73a0cc8f85d61324a578713f6804709ae4df08ecc62c0dd8b3dfb783a7ffe1",
+			"hash": "98413bcf6f568df606f346eec757f7678be1c04fef124bd2c503cef118af8cbc",
 			"date": "Sat, 09 May 2026 16:23:49 GMT",
 			"length": 322
 		},
@@ -644,7 +644,7 @@
 			"address": "203.0.113.9",
 			"path": "/application.properties",
 			"name": "/application.properties",
-			"hash": "d43b99a4904324abe5fae3fccf31fa25446acf65fba82458312b11e8b6964016",
+			"hash": "6df679a6f8af6118676fc4c24f3319621704fad43eaa49862c0fef8b59bfb270",
 			"date": "Tue, 09 Jun 2026 23:59:04 GMT",
 			"length": 199
 		},
@@ -653,7 +653,7 @@
 			"address": "198.51.100.255",
 			"path": "/appsettings.Production.json",
 			"name": "/appsettings.Production.json",
-			"hash": "138b67fb4cb165effa5b6e7753736f5a0a359f390303d557acf1d6209e9ee8df",
+			"hash": "25e1e3de73ed78bab9eec960785a42dd9af5833eba082b65bf7c217820a13938",
 			"date": "Tue, 02 Jun 2026 02:57:13 GMT",
 			"length": 236
 		},
@@ -662,7 +662,7 @@
 			"address": "0.0.0.1",
 			"path": "/shop/.env",
 			"name": "/.env",
-			"hash": "4c37230f2ed37cd6bc88e056c97f1231c9ac819c5e0ec4794cb2038e552346ef",
+			"hash": "e7b821b9e84f53c6b2e199450e05394459b155a22003b3f57b874e2408d6d9f2",
 			"date": "Sun, 22 Mar 2026 13:16:18 GMT",
 			"length": 404
 		},
@@ -1076,7 +1076,7 @@
 			"address": "0.0.0.1",
 			"path": "/.env.backup",
 			"name": "/.env.backup",
-			"hash": "697a856d7ea479f4539cab9f92882de36dd596298fad1fda6c4fb9fe60a1283c",
+			"hash": "909a55fa2a84c4be6a9e24b0e59aa72d891f479a1e028a267c440113c6f9f18f",
 			"date": "Wed, 12 Aug 2026 19:59:57 GMT",
 			"length": 385
 		},
@@ -1085,7 +1085,7 @@
 			"address": "203.0.113.9",
 			"path": "/wp-config.php.bak",
 			"name": "/wp-config.php.bak",
-			"hash": "9361a0d200ab1ec6608e58b4e687b9c7787d793f926b0d0d3e574d591e01b159",
+			"hash": "1148c05650402137bcdab3f3baf2309f4c95a2a3d0436813870b2cdcc09d55cb",
 			"date": "Tue, 14 Apr 2026 04:00:41 GMT",
 			"length": 172
 		},
@@ -1112,7 +1112,7 @@
 			"address": "203.0.113.9",
 			"path": "/config.php.bak",
 			"name": "/config.php.bak",
-			"hash": "ced8dad13aa04bb632ecca74fa7cc44f00d73818d564c9ee4f8e3cd1c402c595",
+			"hash": "9cccd52191714afaf94d5527cb6989d4ad1258ca52fe34d72636c887107c39a5",
 			"date": "Fri, 10 Jul 2026 03:19:16 GMT",
 			"length": 187
 		},
@@ -1121,7 +1121,7 @@
 			"address": "2001:db8:1:2::",
 			"path": "/local_settings.py",
 			"name": "/local_settings.py",
-			"hash": "b5ec1d0b759ad95ed11c056f3b925fd8275cb54c9dd1fd88f657a5bfc93cc2be",
+			"hash": "953268b279d43da9eccb03fecd2f1bd837eb22b309805f008ca16a7d96d7a2a3",
 			"date": "Wed, 22 Jul 2026 18:03:52 GMT",
 			"length": 202
 		},
@@ -1130,7 +1130,7 @@
 			"address": "0.0.0.1",
 			"path": "/shop/.env",
 			"name": "/.env",
-			"hash": "6969e615c9560fd243896f40d4c430b947f559996d3ac076f5149a6f1e10592f",
+			"hash": "045afec642962360aa95d3bdd4d297149df83cdac960024dfb36db2d1a3ae83e",
 			"date": "Mon, 16 Feb 2026 00:03:48 GMT",
 			"length": 385
 		},
@@ -1242,7 +1242,7 @@
 			"path": "/admin",
 			"name": "/admin",
 			"type": "text/html; charset=utf-8",
-			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Console</h1>\n<!-- TODO move this to the password manager: superuser / bedf793da089656eb19e3fbab70c7b04 -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Console</h1>\n<!-- TODO move this to the password manager: superuser / 8eha9vzfg4mylokwg5wj21ipy0rtj80d -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
 		},
 		{
 			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
@@ -1250,7 +1250,7 @@
 			"path": "/Admin/",
 			"name": "/admin",
 			"type": "text/html; charset=utf-8",
-			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Console</h1>\n<!-- TODO move this to the password manager: superuser / bedf793da089656eb19e3fbab70c7b04 -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
+			"text": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Login</title></head>\n<body><h1>Console</h1>\n<!-- TODO move this to the password manager: superuser / 8eha9vzfg4mylokwg5wj21ipy0rtj80d -->\n<form method=\"post\" action=\"/staff/old-panel/login\">\n<label>Username <input name=\"username\" autocomplete=\"off\"></label>\n<label>Password <input name=\"password\" type=\"password\" autocomplete=\"off\"></label>\n<button>Login</button></form></body></html>\n"
 		},
 		{
 			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
@@ -1274,7 +1274,7 @@
 			"path": "/config.json",
 			"name": "/config.json",
 			"type": "application/json",
-			"text": "{\"app\":\"backend\",\"env\":\"production\",\"version\":\"3.0.3\",\"backoffice\":{\"path\":\"/staff/old-panel\",\"user\":\"superuser\",\"password\":\"bedf793da089656eb19e3fbab70c7b04\"}}\n"
+			"text": "{\"app\":\"backend\",\"env\":\"production\",\"version\":\"3.0.3\",\"backoffice\":{\"path\":\"/staff/old-panel\",\"user\":\"superuser\",\"password\":\"8eha9vzfg4mylokwg5wj21ipy0rtj80d\"}}\n"
 		},
 		{
 			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
@@ -3739,7 +3739,7 @@
 			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
 			"address": "203.0.113.9",
 			"kind": "admin_password",
-			"token": "bedf793da089656eb19e3fbab70c7b04"
+			"token": "8eha9vzfg4mylokwg5wj21ipy0rtj80d"
 		},
 		{
 			"secret": "0fbdca979d729ff1c9c74eddf722ebc97c60e360032ee85a0f81fa618a5f166e",
@@ -3859,7 +3859,7 @@
 			"secret": "12d4bb3da5785963f27f012db3f9a453d0c420e3952bc9516631e7348fcbeda4",
 			"address": "203.0.113.9",
 			"kind": "db_password",
-			"token": "b6250bc59e1abc5d29ce6f2e1a882421"
+			"token": "bseg9k3khaww453sl89fdcjwgkrcbf0y"
 		},
 		{
 			"secret": "bc0b79004a37e113c331688868f23f647b7e81c088de5d521a03a2c66a55b28c",
@@ -3955,7 +3955,7 @@
 			"secret": "04393ef4862f063a274961af5beaf45d2e9cea9e9c60730c7900cb2cb3418146",
 			"address": "203.0.113.9",
 			"kind": "admin_password",
-			"token": "d570d4032a0700224bd78d5a06d4bed3"
+			"token": "ct8vlu6jxz755bsscuvieysbrzcn0xrw"
 		},
 		{
 			"secret": "04393ef4862f063a274961af5beaf45d2e9cea9e9c60730c7900cb2cb3418146",
@@ -3973,7 +3973,7 @@
 			"secret": "ce7d3954f0a3e2f7f9af570cc90036712eaf760d806e964329c558c3e58afb40",
 			"address": "198.51.100.255",
 			"kind": "admin_password",
-			"token": "8de8372c7095a85500cc260f9f3e196b"
+			"token": "os8x793d92yewzwct9lbubudmbnsp56n"
 		},
 		{
 			"secret": "ce7d3954f0a3e2f7f9af570cc90036712eaf760d806e964329c558c3e58afb40",
@@ -4027,7 +4027,7 @@
 			"secret": "2a8afa47496b1d2b1945ffda7e953b275657b9f2f2b36f1e05c843a1ceb59955",
 			"address": "2001:db8:1:2::",
 			"kind": "admin_password",
-			"token": "da0482f439b3f93c03fbf3bb23984317"
+			"token": "m6lcl740zfobzkvnz57koaod7wmvkhst"
 		},
 		{
 			"secret": "2a8afa47496b1d2b1945ffda7e953b275657b9f2f2b36f1e05c843a1ceb59955",
@@ -4099,7 +4099,7 @@
 			"secret": "743c0bdce415cf33bb33d38cb1e9d940fa1310cf94169d38502aa2c826160b5d",
 			"address": "0.0.0.1",
 			"kind": "admin_password",
-			"token": "e66bb420e1b5e5d8f4a87c4dbcea5e76"
+			"token": "7y0y8widzjzbfcvt1tr9vxoxqcplxv7z"
 		},
 		{
 			"secret": "743c0bdce415cf33bb33d38cb1e9d940fa1310cf94169d38502aa2c826160b5d",
@@ -4117,7 +4117,7 @@
 			"secret": "cdd0bddf1904e8c7acfa571b33011dab168b5c3e06f649c38375ab348e04a121",
 			"address": "2001:db8::",
 			"kind": "admin_password",
-			"token": "5ecd8931c138232953a8d0c568497f86"
+			"token": "0uz5dhhfvx2u3ovuwzer285vd9fs2n2q"
 		},
 		{
 			"secret": "cdd0bddf1904e8c7acfa571b33011dab168b5c3e06f649c38375ab348e04a121",

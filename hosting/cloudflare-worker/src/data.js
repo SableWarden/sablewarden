@@ -108,7 +108,7 @@ export default {
 		],
 		"passwords": [
 			{
-				"set": "0123456789abcdef",
+				"set": "0123456789abcdefghijklmnopqrstuvwxyz",
 				"lengths": [
 					32
 				]

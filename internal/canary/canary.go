@@ -59,7 +59,12 @@ func New(secret []byte) (*Minter, error) {
 		if err != nil {
 			return nil, err
 		}
-		m.kinds = append(m.kinds, kindKeys{k, b, derive(secret, "mac:"+k), m.newShape(secret, k)})
+		now := kindKeys{k, b, derive(secret, "mac:"+k), m.newShape(secret, k)}
+		m.kinds = append(m.kinds, now)
+		if now.was != "" { // only recognised, never handed out again
+			now.set, now.digits = now.was, 32
+			m.kinds = append(m.kinds, now)
+		}
 	}
 	return m, nil
 }

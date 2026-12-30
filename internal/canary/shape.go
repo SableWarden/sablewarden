@@ -20,6 +20,7 @@ type shape struct {
 	digits int    // of the encrypted address, the rest up to length is filling
 	length int    // without the prefix
 	set    string // the digits in an order that only this installation knows
+	was    string // the digits of versions up to 0.12, if they were others
 }
 
 const (
@@ -34,8 +35,10 @@ type look struct {
 }
 
 var (
-	keyLooks      = []look{{hexSet, []int{32, 40, 64}}, {lowerSet, []int{32, 36, 40}}, {mixedSet, []int{24, 32, 36, 40, 43, 48}}}
-	passwordLooks = []look{{hexSet, []int{32}}, {lowerSet, []int{25, 26, 28, 30}}, {mixedSet, []int{22, 23, 24, 25, 26, 28, 30, 32}}, {mixedSet, []int{22, 24, 32}}}
+	keyLooks = []look{{hexSet, []int{32, 40, 64}}, {lowerSet, []int{32, 36, 40}}, {mixedSet, []int{24, 32, 36, 40, 43, 48}}}
+	// An agent took a password of 32 hex digits for a hash and never tried it. The length
+	// stays 32, so that nothing else changes in installations that had it.
+	passwordLooks = []look{{lowerSet, []int{32}}, {lowerSet, []int{25, 26, 28, 30}}, {mixedSet, []int{22, 23, 24, 25, 26, 28, 30, 32}}, {mixedSet, []int{22, 24, 32}}}
 	keyPrefixes   = []string{"", "", "", "key_", "live_", "prod_", "api_"}
 )
 
@@ -66,13 +69,20 @@ func chooseShape(secret []byte, kind string, try int) shape {
 	s.length = l.lengths[pick(len(l.lengths))]
 	s.digits = int(math.Ceil(128 / math.Log2(float64(len(l.set)))))
 
-	set := []byte(l.set)
+	s.set = order(secret, kind, l.set)
+	if kind != "api_key" && l.set == lowerSet && s.length == 32 {
+		s.was = order(secret, kind, hexSet)
+	}
+	return s
+}
+
+func order(secret []byte, kind, digits string) string {
+	set := []byte(digits)
 	for i := len(set) - 1; i > 0; i-- {
 		j := int(binary.BigEndian.Uint32(derive(secret, "order:"+kind+string(rune(i)))) % uint32(i+1))
 		set[i], set[j] = set[j], set[i]
 	}
-	s.set = string(set)
-	return s
+	return string(set)
 }
 
 // visitor is the part of an address that a token holds. IPv6 visitors are known by /64.
