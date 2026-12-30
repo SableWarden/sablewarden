@@ -271,14 +271,36 @@ async function after(g, env, ctx, request, response) {
 	return new Response(request.method === "HEAD" ? null : found.text, { status: 200, headers });
 }
 
+// whole reads an answer of the application. It returns nothing if the answer is too long,
+// breaks off or is not UTF-8, because then a changed copy would damage it.
+async function whole(stream) {
+	const reader = stream.getReader();
+	const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+	let out = "";
+	let size = 0;
+	try {
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) return out + decoder.decode();
+			size += value.length;
+			if (size > maxBody) return null;
+			out += decoder.decode(value, { stream: true });
+		}
+	} catch {
+		return null;
+	} finally {
+		reader.cancel().catch(() => {});
+	}
+}
+
 // leaked adds a planted credential to the words of the application about a missing record.
 // The status stays 404, so an honest program never takes an invented record for a real one.
 async function leaked(g, response, address) {
 	const type = response.headers.get("Content-Type") ?? "";
 	const length = Number(response.headers.get("Content-Length") ?? 0);
 	if ((!type.includes("json") && !type.startsWith("text/html")) || length > maxBody || !response.body) return null;
-	const body = await text({ body: response.clone().body, headers: new Headers() }); // already unpacked
-	const words = body.length >= maxBody ? null : withLeak(body, await g.decoys.leak(address), type.includes("json"));
+	const body = await whole(response.clone().body);
+	const words = body === null ? null : withLeak(body, await g.decoys.leak(address), type.includes("json"));
 	if (words === null) return null;
 	const headers = new Headers(response.headers);
 	for (const k of ofTheOldPage) if (k !== "Content-Language") headers.delete(k);

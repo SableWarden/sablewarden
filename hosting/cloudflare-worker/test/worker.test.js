@@ -359,6 +359,11 @@ test("a program that reads records by number", { timeout: 60e3 }, async () => {
 		}
 		for (const i of [1, 2]) await from(`/invoice/${i}`, "203.0.113.83");
 		assert.match((await from("/invoice/9", "203.0.113.83"))[1], /^<p>no such invoice<\/p>\n<!-- debug: \{.*"password"/);
+		// What cannot be changed safely stays as it is: another encoding, and a page that is too long.
+		for (const i of [1, 2]) for (const kind of ["old", "long"]) await from(`/${kind}/${i}`, "203.0.113.85");
+		const old = await ask("/old/9", "203.0.113.85", {}, trap);
+		assert.deepEqual([...new Uint8Array(await old.arrayBuffer())], [0x3c, 0x70, 0x3e, 0xb1, 0xe6]);
+		assert.equal((await from("/long/9", "203.0.113.85"))[1], "ż".repeat(40e3));
 		// Using the planted password is proof.
 		const form = (u, p) => ({ method: "POST", body: new URLSearchParams({ username: u, password: p }) });
 		assert.equal((await from(debug.panel + "/login", "203.0.113.80", form(debug.user, debug.password)))[0], 302);
